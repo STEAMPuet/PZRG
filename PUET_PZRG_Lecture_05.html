@@ -1,0 +1,1772 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PUET — Розроблення архітектурних рішень закладу ресторанного господарства</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{background:var(--bg); color:var(--t); font-family:var(--fb); font-size:15.5px; line-height:1.6; min-height:100vh;}
+::selection{background:var(--p); color:var(--on);}
+h1,h2,h3,h4{font-family:var(--fh); margin:0 0 .5em; line-height:1.15;}
+.frame{max-width:1180px; margin:0 auto; padding:18px 18px 80px;}
+.hud-bar{display:flex; align-items:center; justify-content:space-between; gap:12px; padding:9px 20px; margin-bottom:16px; border-radius:40px; font-size:12.5px; font-weight:700; letter-spacing:.08em;}
+.hud-bar .dot{display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:8px;}
+header.hero{position:relative; overflow:hidden; margin-bottom:22px;}
+.hero-deco{position:absolute; inset:0; width:100%; height:100%;}
+.hero-in{position:relative; z-index:2;}
+.hero-meta{display:flex; flex-wrap:wrap; gap:10px;}
+.chip{padding:7px 16px; border-radius:30px; font-size:13px; font-weight:700;}
+nav.tabs{position:sticky; top:8px; z-index:50; display:flex; flex-wrap:wrap; gap:6px; padding:8px; margin-bottom:22px;}
+nav.tabs button{font-family:var(--fh); font-size:12.5px; font-weight:700; border:0; padding:8px 15px; border-radius:30px; cursor:pointer; transition:.18s;}
+section.panel{display:none; position:relative; overflow:hidden; padding:30px 34px 34px; margin-bottom:22px;}
+section.panel.active{display:block; animation:fadeIn .4s ease;}
+section.panel > *{position:relative; z-index:1;}
+@keyframes fadeIn{from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:none;}}
+@media(max-width:700px){section.panel{padding:22px 16px;}}
+section.panel h2{display:flex; align-items:center; gap:12px; font-size:clamp(18px,2.4vw,24px); margin-bottom:18px;}
+section.panel h2 .idx{flex:none; display:inline-flex; align-items:center; justify-content:center;}
+section.panel h3{font-size:17px; margin-top:26px; display:flex; align-items:center; gap:10px;}
+.lede{color:var(--m); margin:0 0 14px;}
+.lede b{color:var(--t);}
+.acc-item{margin-bottom:10px; border-radius:24px; overflow:hidden;}
+.acc-head{cursor:pointer; padding:13px 20px; display:flex; justify-content:space-between; align-items:center; gap:12px; font-family:var(--fh); font-weight:700; font-size:14.5px; transition:.2s;}
+.acc-head .arrow{flex:none; width:28px; height:28px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:10px; transition:transform .25s;}
+.acc-item.open .arrow{transform:rotate(90deg);}
+.acc-body{max-height:0; overflow:hidden; transition:max-height .3s ease; padding:0 20px;}
+.acc-item.open .acc-body{padding:12px 20px 16px;}
+.acc-body p{margin:0;}
+.grid2{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+.grid3{display:grid; grid-template-columns:repeat(3,1fr); gap:16px;}
+@media(max-width:800px){.grid2,.grid3,.debate-grid{grid-template-columns:1fr !important;}}
+.card{padding:18px 18px 16px; border-radius:24px;}
+.card h4{font-size:15px; margin-bottom:6px;}
+.btn{font-family:var(--fh); font-weight:700; font-size:13px; cursor:pointer; border:0; padding:10px 20px; border-radius:30px; transition:.18s;}
+.btn.small{padding:7px 15px; font-size:12px;}
+.btnrow{display:flex; gap:8px; flex-wrap:wrap; margin:12px 0; align-items:center;}
+.mindmap-wrap{padding:14px; margin:14px 0; border-radius:28px;}
+.mindmap-wrap svg{width:100%; height:auto; display:block;}
+svg text{font-family:var(--fb); font-weight:700;}
+svg .hd{font-family:var(--fh); font-weight:700;}
+.f-p{fill:var(--p);} .f-s{fill:var(--s);} .f-a{fill:var(--a);} .f-l{fill:var(--l);} .f-w{fill:var(--w);}
+.s-p{stroke:var(--p);} .s-a{stroke:var(--a);} .s-l{stroke:var(--l);} .s-m{stroke:var(--m);}
+.t-w{fill:#fff;} .t-p{fill:var(--p);} .t-t{fill:var(--t);}
+.hotspot{cursor:pointer; transition:transform .2s; transform-box:fill-box; transform-origin:center;}
+.hotspot:hover{transform:scale(1.04);}
+.hotspot.sel rect{stroke:var(--t); stroke-width:3; stroke-dasharray:5 5;}
+.tl-dot{cursor:pointer; transition:transform .2s; transform-box:fill-box; transform-origin:center;}
+.tl-dot.sel{transform:scale(1.14);} .tl-dot.off{cursor:default; opacity:.7;}
+.steps{counter-reset:step;}
+.step{position:relative; padding:12px 16px 12px 66px; margin-bottom:8px; border-radius:30px; min-height:50px;}
+.step::before{counter-increment:step; content:counter(step); position:absolute; left:8px; top:50%; transform:translateY(-50%); width:38px; height:38px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-family:var(--fh); font-weight:700;}
+table{border-collapse:separate; border-spacing:0; width:100%; margin:10px 0; font-size:14px; border-radius:22px; overflow:hidden;}
+th,td{padding:10px 13px; text-align:left;}
+th{font-family:var(--fh); font-size:12.5px; font-weight:700;}
+td input{width:100%; border-radius:20px; padding:7px 12px; font-family:inherit; font-size:13.5px;}
+textarea{width:100%; min-height:76px; border-radius:20px; padding:10px 14px; font-family:var(--fb); font-size:14px; resize:vertical;}
+td input:focus,textarea:focus{outline:none;}
+.field label{display:block; font-size:13px; font-weight:700; margin:12px 0 6px;}
+.result-box{padding:14px 20px; margin-top:12px; border-radius:24px; min-height:52px;}
+.sim-stage{padding:12px; border-radius:28px;}
+.sim-log{padding:10px 16px; margin-top:8px; border-radius:20px; font-size:13.5px; min-height:44px;}
+.render-btns{display:flex; gap:8px; flex-wrap:wrap; margin:10px 0;}
+.render-btns button{font-family:var(--fh); font-weight:700; font-size:12px; padding:8px 15px; border-radius:30px; cursor:pointer;}
+.trainer{padding:20px 22px;}
+.tr-cnt{font-family:var(--fh); font-weight:700; font-size:12.5px; letter-spacing:.08em; margin-bottom:6px;}
+.tr-sit{font-size:16.5px; font-weight:700; min-height:52px; margin-bottom:6px;}
+.checks label{display:flex; gap:10px; align-items:flex-start; padding:10px 14px; margin-bottom:7px; border-radius:20px; cursor:pointer; font-size:14px; transition:.15s;}
+.gloss dt{font-family:var(--fh); font-weight:700; font-size:14.5px; margin-top:14px;}
+.gloss dd{margin:4px 0 0; color:var(--m);}
+.debate-grid{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+.debate-card{border-radius:28px; padding:18px 20px;}
+.debate-card ul{padding-left:20px; margin:0 0 6px;}
+.quiz-q{padding:16px 18px; margin-bottom:12px; border-radius:26px;}
+.quiz-q h4{font-size:15px; margin-bottom:10px; font-family:var(--fb); font-weight:800;}
+.quiz-opt{display:block; width:100%; text-align:left; margin-bottom:6px; padding:9px 16px; border-radius:22px; cursor:pointer; font-family:var(--fb); font-size:14px; transition:.15s;}
+.quiz-fb{font-size:13.5px; margin-top:8px; display:none;} .quiz-fb.show{display:block;}
+#quizScoreBar{position:sticky; bottom:10px; padding:12px 22px; border-radius:40px; display:flex; justify-content:space-between; align-items:center; font-family:var(--fh); font-weight:700;}
+footer{text-align:center; font-size:12.5px; font-weight:700; padding:20px 0 0;}
+
+:root{--bg:#f2f2f3; --w:#ffffff; --p:var(--p); --s:#E33C2A; --a:var(--a); --l:#e4e5e8; --t:#18191c; --m:#62656b;
+  --deep:var(--p3); --fh:'Oswald',sans-serif; --fb:'Montserrat',sans-serif;}
+body{background:var(--bg); font-size:15px;}
+h1,h2,h3,h4{text-transform:uppercase; letter-spacing:.03em;}
+.hud-bar,.chip,nav.tabs,nav.tabs button,section.panel,.acc-item,.card,.btn,.mindmap-wrap,.step,table,td input,textarea,.result-box,.sim-stage,.sim-log,.render-btns button,.checks label,.debate-card,.quiz-q,.quiz-opt,#quizScoreBar,header.hero,.render-btns button{border-radius:0 !important;}
+.step::before,.acc-head .arrow{border-radius:0 !important;}
+svg rect{rx:0 !important;}
+.slashes{display:inline-block; width:110px; height:18px; flex:none; background:repeating-linear-gradient(115deg, var(--s) 0 12px, transparent 12px 20px); background-size:40px 100%; animation:slide 1.6s linear infinite;}
+.slashes.dark{background-image:repeating-linear-gradient(115deg, var(--p) 0 12px, transparent 12px 20px);}
+@keyframes slide{to{background-position:40px 0;}}
+
+/* progress bar */
+#prog{position:fixed; left:0; top:0; height:4px; width:0; z-index:200; background:linear-gradient(90deg,var(--s),#ff7a5c);}
+
+/* HUD */
+.hud-bar{background:var(--p); color:rgba(var(--hlrgb),.8); font-family:var(--fh); font-weight:400; letter-spacing:.14em; font-size:12.5px; padding:0; margin-bottom:0; overflow:hidden;}
+.hud-bar > span:first-child{background:var(--s); color:var(--on); padding:9px 36px 9px 16px; clip-path:polygon(0 0,100% 0,calc(100% - 18px) 100%,0 100%);}
+.hud-bar > span:last-child{padding-right:16px;}
+.hud-bar .dot{background:var(--on); animation:blink 1.4s infinite;}
+@keyframes blink{50%{opacity:.2;}}
+
+/* HERO */
+header.hero{background:linear-gradient(155deg,var(--p2) 0%,var(--p) 45%,var(--deep) 100%); color:var(--on); min-height:460px;}
+.hero-in{padding:58px 46px 46px; max-width:660px;}
+.hero-tag{display:inline-block; font-family:var(--fh); letter-spacing:.2em; font-size:13px; text-transform:uppercase; background:var(--s); padding:5px 28px 5px 12px; clip-path:polygon(0 0,100% 0,calc(100% - 14px) 100%,0 100%); margin-bottom:22px;}
+.hero h1{font-size:clamp(40px,6.4vw,76px); font-weight:700; line-height:1; margin-bottom:10px;}
+.hero h1 .w{display:inline-block; overflow:hidden; vertical-align:top; padding-right:.18em;}
+.hero h1 .w > span{display:inline-block; transform:translateY(105%); animation:wordUp .9s cubic-bezier(.2,.8,.2,1) forwards;}
+.hero h1 .w:nth-child(2) > span{color:var(--s); animation-delay:.18s;}
+@keyframes wordUp{to{transform:none;}}
+.hero-script{font-family:var(--fh); font-size:17px; letter-spacing:.16em; text-transform:uppercase; color:var(--pink); margin:0 0 16px; position:relative; padding-top:18px;}
+.hero-script::before{content:""; position:absolute; left:0; top:0; width:0; height:3px; background:var(--on); animation:grow .9s .5s forwards;}
+.hero-script::after{content:""; position:absolute; left:190px; top:0; width:0; height:3px; background:var(--s); animation:grow2 .5s 1.3s forwards;}
+@keyframes grow{to{width:180px;}} @keyframes grow2{to{width:60px;}}
+.hero .sub{color:rgba(var(--hlrgb),.8); max-width:560px; margin:0 0 26px;}
+.hero-meta{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; max-width:620px;}
+.chip{background:var(--s); color:var(--on); padding:12px 12px 10px; font-family:var(--fh); text-transform:uppercase; letter-spacing:.05em; font-weight:400; font-size:12px; position:relative; opacity:0; transform:translateY(20px); animation:fadeUp .6s forwards;}
+.chip:nth-child(even){background:rgba(var(--hlrgb),.12); box-shadow:inset 0 0 0 1px rgba(var(--hlrgb),.25);}
+.chip:nth-child(1){animation-delay:.7s} .chip:nth-child(2){animation-delay:.82s} .chip:nth-child(3){animation-delay:.94s} .chip:nth-child(4){animation-delay:1.06s}
+.chip b{display:block; font-size:32px; line-height:1; font-weight:700; margin-bottom:4px;}
+.chip::after{content:""; position:absolute; right:0; top:0; border-style:solid; border-width:0 14px 14px 0; border-color:transparent var(--deep) transparent transparent;}
+@keyframes fadeUp{to{opacity:1; transform:none;}}
+.hero-deco .sl{transform-box:fill-box; animation:slashIn 1.1s cubic-bezier(.2,.8,.2,1) both;}
+.hero-deco .sl:nth-of-type(2){animation-delay:.15s} .hero-deco .sl:nth-of-type(3){animation-delay:.3s} .hero-deco .sl:nth-of-type(4){animation-delay:.45s}
+@keyframes slashIn{from{transform:translate(260px,-120px); opacity:0;} to{transform:none; opacity:1;}}
+.orb{transform-origin:470px 210px; transform-box:view-box;}
+.orb .d1{animation:spin 12s linear infinite; transform-origin:470px 210px; transform-box:view-box;}
+.orb .d2{animation:spin 8s linear infinite reverse; transform-origin:470px 210px; transform-box:view-box;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.float{animation:float 5s ease-in-out infinite; transform-box:fill-box;}
+@keyframes float{50%{transform:translateY(-12px);}}
+@media(max-width:820px){header.hero .hero-deco{opacity:.35; width:100%;} .hero-in{padding:40px 22px 30px;} .hero-meta{grid-template-columns:repeat(2,1fr);}}
+
+header.hero .hero-deco{left:0; right:0; width:100%;}
+section.panel > table{width:calc(100% - 68px);}
+@media(max-width:700px){section.panel > table{width:calc(100% - 32px);}}
+
+/* nav progress line */
+nav.tabs{border-bottom:0;}
+nav.tabs::after{content:""; position:absolute; left:0; right:0; bottom:-5px; height:5px;
+  background:linear-gradient(90deg, var(--s) 0 var(--pp,0%), var(--p) var(--pp,0%) 100%); transition:background .1s;}
+nav.tabs::before{content:attr(data-pp); position:absolute; right:8px; bottom:-24px; font-family:var(--fh); font-size:11px; letter-spacing:.12em; color:var(--s); background:var(--w); padding:1px 8px; box-shadow:0 2px 6px rgba(var(--prgb),.12);}
+/* scroll-linked */
+.hero-in{translate:0 calc(var(--hs,0) * -70px); opacity:calc(1 - var(--hs,0) * .9);}
+section.panel h2::before{translate:calc(var(--sp,0) * -90px) 0;}
+section.panel h2::after{translate:calc(var(--sp,0) * -40px) 0;}
+.rv-l{opacity:0; transform:translateX(-40px); transition:opacity .6s, transform .6s cubic-bezier(.2,.8,.2,1); transition-delay:var(--d,0s);}
+.rv-l.in{opacity:1; transform:none;}
+tr.rv-r{opacity:0; transform:translateX(30px); transition:opacity .5s, transform .5s; transition-delay:var(--d,0s);}
+tr.rv-r.in{opacity:1; transform:none;}
+.rv-z{opacity:0; transform:scale(.9) rotate(-1.5deg); transition:opacity .6s, transform .6s cubic-bezier(.2,.8,.2,1); transition-delay:var(--d,0s);}
+.rv-z.in{opacity:1; transform:none;}
+/* flip cards */
+.flips{display:grid; grid-template-columns:repeat(4,1fr); gap:14px;}
+@media(max-width:900px){.flips{grid-template-columns:repeat(2,1fr);}}
+@media(max-width:520px){.flips{grid-template-columns:1fr;}}
+.flip{perspective:1100px; height:270px; cursor:pointer;}
+.flip-in{position:relative; width:100%; height:100%; transition:transform .8s cubic-bezier(.2,.8,.2,1); transform-style:preserve-3d;}
+.flip.on .flip-in{transform:rotateY(180deg);}
+.flip:hover:not(.on) .flip-in{transform:rotateY(-10deg);}
+.face{position:absolute; inset:0; backface-visibility:hidden; -webkit-backface-visibility:hidden; padding:22px 20px; display:flex; flex-direction:column; overflow:hidden;}
+.face.front{background:var(--p); color:var(--on);}
+.flip:nth-child(even) .face.front{background:var(--s);}
+.face.front::after{content:""; position:absolute; right:-30px; top:0; bottom:0; width:90px; background:rgba(var(--hlrgb),.12); clip-path:polygon(50% 0,100% 0,50% 100%,0 100%);}
+.face.front .n{font-family:var(--fh); font-size:54px; font-weight:700; line-height:1; color:rgba(var(--hlrgb),.35);}
+.face.front h4{font-family:var(--fh); font-size:21px; font-weight:600; letter-spacing:.04em; margin:auto 0 10px; color:var(--on);}
+.face.front small{font-family:var(--fh); letter-spacing:.12em; text-transform:uppercase; font-size:11.5px; color:rgba(var(--hlrgb),.75);}
+.face.back{background:#fff; color:var(--t); transform:rotateY(180deg); border:2px solid var(--p); border-top:6px solid var(--s); font-size:13.5px; line-height:1.55;}
+.face.back b{font-family:var(--fh); text-transform:uppercase; letter-spacing:.05em; color:var(--s); font-weight:500; margin-bottom:6px; font-size:15px;}
+.face.back small{margin-top:auto; font-family:var(--fh); letter-spacing:.1em; text-transform:uppercase; font-size:11px; color:var(--m);}
+/* timeline + gauge */
+#tlStage .tl-dot.new{animation:dotIn .6s cubic-bezier(.2,.8,.2,1.4) both; transform-box:fill-box; transform-origin:center;}
+@keyframes dotIn{from{transform:scale(0); opacity:0;} to{transform:scale(1); opacity:1;}}
+#tlStage .lbl-new{animation:lblIn .5s .15s both;}
+@keyframes lblIn{from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:none;}}
+#gauge text{transition:opacity .2s;} #gauge .s-a{stroke:var(--s);}
+
+/* marquee */
+.marq{background:var(--p); color:var(--on); overflow:hidden; white-space:nowrap; padding:10px 0; margin-bottom:0;}
+.marq div{display:inline-block; font-family:var(--fh); font-size:20px; letter-spacing:.12em; text-transform:uppercase; animation:marq 30s linear infinite;}
+.marq em{font-style:normal; color:var(--s); margin:0 18px;}
+.marq div{will-change:transform;} .marq{transform:skewY(0); transition:transform .3s;}
+.marq .o{color:transparent; -webkit-text-stroke:1px var(--on);}
+@keyframes marq{to{transform:translateX(-50%);}}
+
+/* NAV */
+nav.tabs{background:var(--w); border-radius:0; border-bottom:4px solid var(--p); padding:10px 12px; gap:4px; top:0; box-shadow:0 8px 18px rgba(var(--prgb),.08); margin-bottom:24px;}
+nav.tabs button{font-family:var(--fh); text-transform:uppercase; letter-spacing:.06em; font-weight:400; font-size:13.5px; color:var(--m); background:transparent; padding:8px 18px; clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%); position:relative; z-index:1;}
+nav.tabs button:hover{color:var(--s);}
+nav.tabs button.active{color:var(--on); background:transparent;}
+#tabInd{position:absolute; z-index:0; background:var(--p); clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%); transition:left .35s cubic-bezier(.2,.8,.2,1), top .35s, width .35s; pointer-events:none;}
+#tabInd::after{content:""; position:absolute; left:10px; bottom:0; width:24px; height:3px; background:var(--s);}
+
+/* PANELS */
+section.panel{background:var(--w); border-top:6px solid var(--p); padding:0 0 34px; box-shadow:0 2px 0 var(--l);}
+section.panel.active{animation:panelIn .55s cubic-bezier(.2,.8,.2,1);}
+@keyframes panelIn{from{opacity:0; transform:translateX(-22px);} to{opacity:1; transform:none;}}
+section.panel > *:not(h2){margin-left:34px; margin-right:34px;}
+@media(max-width:700px){section.panel > *:not(h2){margin-left:16px; margin-right:16px;}}
+section.panel h2{position:relative; overflow:hidden; background:linear-gradient(150deg,var(--p2),var(--deep)); color:var(--on); font-weight:600; letter-spacing:.04em; padding:30px 34px 28px; margin:0 0 24px; min-height:110px; font-size:clamp(19px,2.4vw,27px);}
+section.panel h2::before{content:""; position:absolute; top:0; bottom:0; right:0; width:460px; background:var(--s); clip-path:polygon(52% 0,74% 0,40% 100%,18% 100%); transform:translateX(120%); transition:transform .8s cubic-bezier(.2,.8,.2,1);}
+section.panel h2::after{content:""; position:absolute; top:0; bottom:0; right:0; width:460px; background:rgba(var(--hlrgb),.1); clip-path:polygon(80% 0,100% 0,100% 100%,56% 100%); transform:translateX(120%); transition:transform .9s .1s cubic-bezier(.2,.8,.2,1);}
+section.panel.active h2::before, section.panel.active h2::after{transform:none;}
+section.panel h2 > *{position:relative; z-index:1;}
+section.panel h2{padding-right:300px;}
+@media(max-width:800px){section.panel h2{padding-right:34px;} section.panel h2::before,section.panel h2::after{opacity:.35;}}
+section.panel h2 .idx{font-family:var(--fh); background:var(--s); color:var(--on); padding:6px 28px 6px 14px; font-size:15px; letter-spacing:.08em; clip-path:polygon(0 0,100% 0,calc(100% - 12px) 100%,0 100%); margin-right:4px;}
+section.panel h3{font-size:18px; color:var(--p); font-weight:600;}
+section.panel h3::before{content:""; width:14px; height:14px; background:var(--s); transform:skewX(-14deg); flex:none;}
+section.panel h3::after{content:""; flex:1; height:2px; background:linear-gradient(90deg,var(--l),transparent); transform-origin:left; transform:scaleX(0); transition:transform .8s .2s;}
+section.panel h3.in::after{transform:scaleX(1);}
+.lede{color:var(--m);} .lede b{color:var(--p);}
+
+/* accordion */
+.acc-item{background:var(--soft); margin-bottom:8px;}
+.acc-head{font-family:var(--fh); text-transform:uppercase; letter-spacing:.04em; font-weight:400; font-size:15px; border-left:6px solid var(--s); color:var(--t);}
+.acc-head:hover{color:var(--s);}
+.acc-head .arrow{background:var(--p); color:var(--on);}
+.acc-item.open .acc-head{background:var(--p); color:var(--on);} .acc-item.open .arrow{background:var(--s);}
+
+/* cards */
+.card{background:var(--soft); border-top:5px solid var(--s); transition:transform .3s, box-shadow .3s;}
+.card:hover{transform:translateY(-6px); box-shadow:0 14px 26px rgba(var(--prgb),.14);}
+.grid3 .card:nth-child(2),#evoOut .card:nth-child(2){border-top-color:var(--p);} .grid3 .card:nth-child(3){border-top-color:var(--a);}
+.card h4{color:var(--s); font-size:16px; font-weight:600;}
+#evoOut .card{animation:fadeUp .5s both; opacity:0; transform:translateY(16px);}
+#evoOut .card:nth-child(2){animation-delay:.08s} #evoOut .card:nth-child(3){animation-delay:.16s}
+
+/* buttons with sliding fill */
+.btn{font-family:var(--fh); text-transform:uppercase; letter-spacing:.06em; font-weight:500; font-size:14px; background:var(--s); color:var(--on); padding:10px 24px; clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%); position:relative; overflow:hidden; z-index:0;}
+.btn::before{content:""; position:absolute; inset:0; background:var(--p); transform:translateX(-102%); transition:transform .3s; z-index:-1;}
+.btn:hover::before{transform:none;}
+.btn.ghost{background:var(--l); color:var(--p);} .btn.ghost::before{background:var(--p);} .btn.ghost:hover,.btn.ghost.active{color:var(--on);} .btn.ghost.active{background:var(--p);}
+.btn.right{background:#1f8f55 !important; color:var(--on) !important; animation:pop .4s;} .btn.wrong{background:var(--s) !important; color:var(--on) !important; animation:shake .4s;}
+.ripple{position:absolute; border-radius:50%; background:rgba(var(--hlrgb),.45); transform:scale(0); animation:rip .6s linear; pointer-events:none;}
+@keyframes rip{to{transform:scale(4); opacity:0;}}
+@keyframes pop{40%{transform:scale(1.08);}}
+@keyframes shake{20%,60%{transform:translateX(-6px);} 40%,80%{transform:translateX(6px);}}
+
+/* blocks */
+.mindmap-wrap{background:var(--soft); position:relative;}
+.mindmap-wrap::before{content:""; position:absolute; left:0; top:0; width:70px; height:4px; background:var(--s);}
+.mindmap-wrap svg > *{opacity:0; transform:translateY(14px); transition:opacity .5s, transform .5s;}
+.mindmap-wrap.in svg > *{opacity:1; transform:none;}
+.step{background:var(--soft); padding-left:66px;}
+.step::before{background:var(--s); color:var(--on); left:0; top:0; bottom:0; height:auto; width:50px; transform:none; font-size:18px; content:counter(step,decimal-leading-zero);}
+.step:nth-child(even)::before{background:var(--p);}
+table{background:var(--w);}
+th{background:var(--p); color:var(--on); font-family:var(--fh); font-weight:400; letter-spacing:.06em; text-transform:uppercase; font-size:13px;} th:first-child{background:var(--s);}
+td{border-bottom:1px solid var(--l);} tr:nth-child(even) td{background:var(--soft);}
+tr{transition:background .2s;} tbody tr:hover td{background:var(--l);}
+td input,textarea{border:1px solid var(--l); background:#fff; transition:box-shadow .2s, border-color .2s;}
+td input:focus,textarea:focus{border-color:var(--s); box-shadow:inset 4px 0 0 var(--s);}
+.field label{font-family:var(--fh); text-transform:uppercase; letter-spacing:.05em; font-weight:400; color:var(--m);}
+.result-box{background:var(--p); color:rgba(var(--hlrgb),.9); border-left:8px solid var(--s);}
+.result-box b{color:var(--on); font-family:var(--fh); font-weight:500; letter-spacing:.04em; text-transform:uppercase;}
+.result-box.flash{animation:flash .5s;}
+@keyframes flash{from{transform:translateX(-10px); opacity:.3;} to{transform:none; opacity:1;}}
+.sim-stage{background:var(--soft); position:relative;}
+.sim-log{background:var(--soft); border-left:6px solid var(--p);} .sim-log b{color:var(--s);}
+.render-btns button{font-family:var(--fh); text-transform:uppercase; letter-spacing:.05em; font-weight:400; font-size:13px; background:var(--l); border:0; color:var(--p); clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%); padding:8px 20px; transition:.2s;}
+.render-btns button.active,.render-btns button:hover{background:var(--p); color:var(--on);}
+.trainer{background:var(--p) !important; color:var(--on); position:relative; overflow:hidden;}
+.trainer::after{content:""; position:absolute; right:-40px; top:0; bottom:0; width:170px; background:var(--s); clip-path:polygon(50% 0,100% 0,50% 100%,0 100%); animation:float 6s ease-in-out infinite;}
+.trainer > *{position:relative; z-index:1; max-width:82%;}
+.tr-cnt{font-family:var(--fh); color:var(--pink); letter-spacing:.16em; font-weight:400;}
+.tr-sit{transition:opacity .3s;}
+.trainer .btn.ghost{background:#fff;}
+.checks label{background:var(--soft); border-left:5px solid var(--l); transition:.2s;}
+.checks label:hover{transform:translateX(4px);}
+.checks label.on{border-left-color:var(--s); background:#fdecea;}
+.checks input{accent-color:var(--s);}
+.gloss dt{color:var(--s); font-weight:500;}
+.debate-card{background:var(--soft);} .debate-card.central{border-top:6px solid var(--p);} .debate-card.distrib{border-top:6px solid var(--s);}
+.debate-card.central h4{color:var(--p);} .debate-card.distrib h4{color:var(--s);}
+.quiz-q{background:var(--soft); border-left:6px solid var(--p);} .quiz-q:nth-child(even){border-left-color:var(--s);}
+.quiz-q h4{text-transform:none; letter-spacing:0;}
+.quiz-opt{background:#fff; border:0; box-shadow:inset 3px 0 0 var(--l); color:var(--t);}
+.quiz-opt:hover{box-shadow:inset 7px 0 0 var(--s); transform:translateX(3px);}
+.quiz-opt.correct{background:#e3f3ea; box-shadow:inset 7px 0 0 #1f8f55; font-weight:700; animation:pop .4s;}
+.quiz-opt.wrong{background:#fdecea; box-shadow:inset 7px 0 0 var(--s); animation:shake .4s;}
+#quizScoreBar{background:var(--p); color:var(--on); font-family:var(--fh); font-weight:400; text-transform:uppercase; letter-spacing:.08em; padding:0 0 0 20px; overflow:hidden;}
+#quizScore{background:var(--s); padding:12px 24px 12px 36px; clip-path:polygon(18px 0,100% 0,100% 100%,0 100%); font-size:18px; display:inline-block;}
+#quizScore.bump{animation:pop .4s;}
+footer{background:var(--p); color:rgba(var(--hlrgb),.8); font-family:var(--fh); letter-spacing:.1em; text-transform:uppercase; padding:16px; margin-top:10px;}
+
+/* scroll reveal */
+.rv{opacity:0; transform:translateY(26px); transition:opacity .7s cubic-bezier(.2,.8,.2,1), transform .7s cubic-bezier(.2,.8,.2,1); transition-delay:var(--d,0s);}
+.rv.in{opacity:1; transform:none;}
+/* confetti */
+.cf{position:fixed; width:9px; height:9px; z-index:300; pointer-events:none; animation:cf 900ms ease-out forwards;}
+@keyframes cf{to{transform:translate(var(--x),var(--y)) rotate(540deg); opacity:0;}}
+/* back to top */
+#toTop{position:fixed; right:22px; bottom:22px; width:48px; height:48px; background:var(--s); color:var(--on); border:0; font-size:20px; cursor:pointer; z-index:120;
+  clip-path:polygon(0 0,100% 0,100% 70%,70% 100%,0 100%); transform:translateY(90px); transition:transform .35s;}
+#toTop.show{transform:none;} #toTop:hover{background:var(--p);}
+.tl-dot.sel circle:first-child{animation:pulse 1.2s infinite; transform-box:fill-box; transform-origin:center;}
+@keyframes pulse{50%{opacity:.55;}}
+@media (prefers-reduced-motion: reduce){*{animation:none !important; transition:none !important;} .rv,.chip,.mindmap-wrap svg > *{opacity:1 !important; transform:none !important;} .hero h1 .w > span{transform:none;}}
+
+:root{--soft:#f6f6f7; --gc:rgba(var(--prgb),.11); --gcd:rgba(var(--hlrgb),.17);}
+html[data-theme=dark]{--bg:#0d0e10; --w:#17181b; --soft:#1f2124; --l:#2d3035; --t:#e9ecef; --m:#a3a9b0; --a:var(--a); --gc:rgba(var(--hlrgb),.075); --gcd:rgba(var(--hlrgb),.16);}
+body{transition:background-color .4s, color .4s;}
+.frame{position:relative; z-index:1;}
+#cursorGlow{position:fixed; left:0; top:0; width:620px; height:620px; margin:-310px 0 0 -310px; border-radius:50%; pointer-events:none; z-index:0;
+  background:radial-gradient(circle, rgba(227,60,42,.13), rgba(var(--prgb),.08) 40%, transparent 70%); transition:opacity .3s; opacity:0;}
+html[data-theme=dark] #cursorGlow{background:radial-gradient(circle, rgba(227,60,42,.16), rgba(var(--prgb),.14) 40%, transparent 70%);}
+/* spotlight (Windows-reveal style) */
+.glow{background-image:radial-gradient(var(--gr,300px) circle at var(--mx,-999px) var(--my,-999px), var(--gc), transparent 72%), var(--bgi, linear-gradient(transparent,transparent)) !important;}
+.glow.on-dark{--gc:var(--gcd);}
+.glow::selection{background:var(--s);}
+.glow-edge{position:relative;}
+.glow-edge::marker{content:none;}
+/* static brightness gradients (palette only) */
+.chip{--bgi:linear-gradient(135deg,#ee5a49 0%,#E33C2A 45%,#b92a1a 100%);}
+.chip:nth-child(even){--bgi:linear-gradient(135deg,rgba(var(--hlrgb),.18),rgba(var(--hlrgb),.04));}
+.btn{--bgi:linear-gradient(135deg,#f0624f,#E33C2A 55%,#c4301f);}
+.btn.ghost{--bgi:linear-gradient(135deg,rgba(var(--hlrgb),.55),rgba(var(--hlrgb),0));}
+.result-box{--bgi:linear-gradient(120deg,var(--p2) 0%,var(--p) 50%,var(--p3) 100%);}
+.trainer{--bgi:linear-gradient(135deg,var(--p2),var(--p) 50%,var(--p3));}
+.face.front{--bgi:linear-gradient(150deg,var(--p2),var(--p) 55%,var(--p3));}
+.flip:nth-child(even) .face.front{--bgi:linear-gradient(150deg,#f0624f,#E33C2A 55%,#b92a1a);}
+footer{--bgi:linear-gradient(90deg,var(--p3),var(--p) 50%,var(--p3)); background-size:200% 100%; animation:shimmer 8s linear infinite;}
+.hud-bar{background-image:linear-gradient(90deg,var(--p),var(--p2) 50%,var(--p)); background-size:200% 100%; animation:shimmer 9s linear infinite;}
+#quizScoreBar{background-image:linear-gradient(90deg,var(--p3),var(--p) 40%,var(--p2) 60%,var(--p) 80%,var(--p3)); background-size:200% 100%; animation:shimmer 6s linear infinite;}
+.marq{background-image:linear-gradient(90deg,var(--p3),var(--p) 30%,var(--p2) 50%,var(--p) 70%,var(--p3)); background-size:200% 100%; animation:shimmer 10s linear infinite;}
+@keyframes shimmer{to{background-position:-200% 0;}}
+th{background-image:linear-gradient(180deg,var(--p2),var(--p));} th:first-child{background-image:linear-gradient(180deg,#ee5a49,#E33C2A);}
+.step::before{background-image:linear-gradient(160deg,#ee5a49,#E33C2A 60%,#c4301f);}
+.step:nth-child(even)::before{background-image:linear-gradient(160deg,var(--p2),var(--p) 60%,var(--p3));}
+#tabInd{background-image:linear-gradient(135deg,var(--p2),var(--p) 60%,var(--p3));}
+.card{border-image:linear-gradient(90deg,var(--s),#f0907f) 1; border-image-slice:1; border-width:5px 0 0 0; border-style:solid;}
+.grid3 .card:nth-child(2),#evoOut .card:nth-child(2){border-image:linear-gradient(90deg,var(--p),var(--a)) 1;}
+.grid3 .card:nth-child(3){border-image:linear-gradient(90deg,var(--a),var(--a2)) 1;}
+section.panel{border-image:linear-gradient(90deg,var(--p),var(--p2) 40%,#E33C2A 100%) 1; border-width:6px 0 0 0; border-style:solid;}
+/* tilt */
+.tilt{transition:transform .25s ease-out, box-shadow .25s; will-change:transform;}
+.tilt.tilting{box-shadow:0 16px 30px rgba(0,0,0,.18);}
+/* map nodes */
+.mapnode{cursor:pointer; transition:transform .35s cubic-bezier(.2,.8,.2,1), filter .3s, translate .4s ease-out; transform-box:fill-box; transform-origin:center;}
+.mindmap-wrap svg .mapnode:hover{transform:translateY(-6px) scale(1.06); filter:drop-shadow(0 10px 10px rgba(0,0,0,.32));}
+.mindmap-wrap svg .mapnode.center:hover{transform:scale(1.04);}
+.mapnode:active{transform:scale(.97) !important;}
+.map-hint{font-size:13px; color:var(--s) !important; margin-top:-4px;}
+/* theme toggle */
+.theme-tg{margin-left:auto; display:flex; align-items:center; gap:10px; clip-path:none !important; padding:6px 10px !important; color:var(--m) !important;}
+.theme-tg .sw{position:relative; width:58px; height:28px; background:var(--l); flex:none; clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%); transition:background .3s;}
+.theme-tg .sw i{position:absolute; top:3px; left:6px; width:22px; height:22px; background:linear-gradient(135deg,#f0624f,#E33C2A); clip-path:polygon(5px 0,100% 0,calc(100% - 5px) 100%,0 100%); transition:left .35s cubic-bezier(.2,.8,.2,1); display:flex; align-items:center; justify-content:center; font-size:12px; color:var(--on); font-style:normal;}
+html[data-theme=dark] .theme-tg .sw{background:var(--p);}
+html[data-theme=dark] .theme-tg .sw i{left:30px;}
+::view-transition-old(root),::view-transition-new(root){animation:none; mix-blend-mode:normal;}
+/* dark overrides */
+html[data-theme=dark] nav.tabs{box-shadow:0 8px 18px rgba(0,0,0,.35);}
+html[data-theme=dark] nav.tabs::before{background:var(--w);}
+html[data-theme=dark] section.panel{box-shadow:0 2px 0 #000;}
+html[data-theme=dark] section.panel h3, html[data-theme=dark] .lede b, html[data-theme=dark] .debate-card.central h4{color:var(--on);}
+html[data-theme=dark] .btn.ghost, html[data-theme=dark] .render-btns button{color:var(--on);}
+html[data-theme=dark] .trainer .btn.ghost{color:var(--p);}
+html[data-theme=dark] .quiz-opt{background:var(--w); color:var(--t);}
+html[data-theme=dark] td input, html[data-theme=dark] textarea{background:var(--soft); color:var(--t); border-color:var(--l);}
+html[data-theme=dark] .face.back{background:var(--w); color:var(--t);}
+html[data-theme=dark] tbody tr:hover td{background:var(--l);}
+html[data-theme=dark] .checks label.on{background:rgba(227,60,42,.18);}
+html[data-theme=dark] .quiz-opt.correct{background:rgba(31,143,85,.28);}
+html[data-theme=dark] .quiz-opt.wrong{background:rgba(227,60,42,.24);}
+html[data-theme=dark] #gauge .t-p, html[data-theme=dark] #renderStage .t-t{fill:#fff;}
+html[data-theme=dark] svg .t-p{fill:#fff;}
+html[data-theme=dark] .trainer .btn.ghost:hover{color:var(--on);}
+html[data-theme=dark] .trainer .btn.ghost.right, html[data-theme=dark] .trainer .btn.ghost.wrong{color:var(--on);}
+html[data-theme=dark] .mindmap-wrap .s-m{stroke:#7d848c;}
+html[data-theme=dark] .tl-dot.off text{fill:#a3a9b0 !important;}
+html[data-theme=dark] nav.tabs::after{background:linear-gradient(90deg, var(--s) 0 var(--pp,0%), #2d3035 var(--pp,0%) 100%);}
+html[data-theme=dark] .card:hover, html[data-theme=dark] .tilt.tilting{box-shadow:0 16px 30px rgba(0,0,0,.45);}
+html[data-theme=dark] #cursorGlow{background:radial-gradient(circle, rgba(227,60,42,.12), rgba(var(--prgb),.16) 40%, transparent 70%);}
+html[data-theme=dark] .btn.ghost{background-color:var(--l); --bgi:linear-gradient(135deg,rgba(var(--hlrgb),.10),rgba(var(--hlrgb),0));}
+html[data-theme=dark] .trainer .btn.ghost{background-color:#fff; color:var(--p); --bgi:linear-gradient(135deg,#fff,#e9ecef);}
+html[data-theme=dark] .trainer .btn.ghost:hover{color:var(--on);}
+html[data-theme=dark] #renderStage .f-w{fill:#fff;}
+html[data-theme=dark] .sim-log{border-left-color:var(--s);}
+html[data-theme=dark] .mindmap-wrap svg .mapnode:hover{filter:drop-shadow(0 10px 12px rgba(0,0,0,.55));}
+html[data-theme=dark] .theme-tg .sw{background:#2d3035;}
+
+/* ===== palette v2: graphite primary, inverts in dark ===== */
+:root{--p:#1d1e21; --p2:#3a3c41; --p3:#0f1012; --a:#5a5d63; --a2:#a6a9ae; --deep:#0f1012; --on:#ffffff; --hlrgb:255,255,255; --prgb:29,30,33; --pink:#ffb9ae;
+  --bg:#f2f2f3; --l:#e4e5e8; --t:#18191c; --m:#62656b;}
+html[data-theme=dark]{--p:#e4e5e7; --p2:#ffffff; --p3:#c3c5c9; --a:#9fa3a9; --a2:#6c7076; --deep:#c3c5c9; --on:#141517; --hlrgb:20,21,23; --prgb:228,229,231; --pink:#b8281a;
+  --gc:rgba(255,255,255,.075); --gcd:rgba(20,21,23,.16);}
+html[data-theme=dark] .t-w{fill:var(--on);}
+html[data-theme=dark] svg .t-p{fill:#fff;}
+html[data-theme=dark] .mindmap-wrap .mapnode .f-w + text, html[data-theme=dark] .f-w ~ .t-p{fill:#fff;}
+/* keep white text on red in dark */
+html[data-theme=dark] .chip:nth-child(odd), html[data-theme=dark] .hero-tag, html[data-theme=dark] section.panel h2 .idx, html[data-theme=dark] th:first-child,
+html[data-theme=dark] .hud-bar > span:first-child, html[data-theme=dark] #quizScore, html[data-theme=dark] #toTop, html[data-theme=dark] .btn:not(.ghost),
+html[data-theme=dark] .step:nth-child(odd)::before, html[data-theme=dark] .btn.right, html[data-theme=dark] .btn.wrong{color:#fff;}
+html[data-theme=dark] .btn:not(.ghost):hover{color:var(--on);}
+html[data-theme=dark] .btn.ghost{color:var(--t);}
+html[data-theme=dark] .btn.ghost.active{background-color:var(--p); color:var(--on);} html[data-theme=dark] .btn.ghost:hover, html[data-theme=dark] .btn.ghost.active{color:var(--on);}
+html[data-theme=dark] .render-btns button{color:var(--t);} html[data-theme=dark] .render-btns button.active, html[data-theme=dark] .render-btns button:hover{color:var(--on);}
+html[data-theme=dark] .trainer .btn.ghost{background-color:var(--w); --bgi:linear-gradient(135deg,#25272b,#17181b); color:var(--t);}
+html[data-theme=dark] .trainer .btn.ghost:hover{color:var(--on);}
+html[data-theme=dark] .trainer .btn.ghost.right, html[data-theme=dark] .trainer .btn.ghost.wrong{color:#fff;}
+html[data-theme=dark] .tr-cnt{color:var(--s);}
+html[data-theme=dark] .result-box b em{color:var(--s);}
+html[data-theme=dark] .marq .o{-webkit-text-stroke-color:var(--on);}
+html[data-theme=dark] .theme-tg .sw{background:#2d3035;}
+html[data-theme=dark] .lede b, html[data-theme=dark] section.panel h3{color:#fff;}
+/* ===== hanging tags ===== */
+.result-box b{display:block; margin-bottom:4px;}
+.tagstage{overflow:hidden;}
+.tg-drop{opacity:0; transform-box:fill-box; transform-origin:50% 0;}
+.tagstage.in .tg-drop{animation:tgDrop 1s cubic-bezier(.3,1.45,.5,1) both; animation-delay:var(--dd,0s);}
+@keyframes tgDrop{from{transform:translateY(-180px); opacity:0;} 60%{opacity:1;} to{transform:none; opacity:1;}}
+.tg-sway{transform-box:fill-box; transform-origin:50% 0; animation:sway 4.2s ease-in-out infinite; animation-delay:var(--sd,0s); cursor:pointer;}
+@keyframes sway{0%,100%{transform:rotate(-2.4deg);} 50%{transform:rotate(2.4deg);}}
+.tg-sway:hover{animation:swingBig 1.1s ease-in-out infinite;}
+@keyframes swingBig{0%,100%{transform:rotate(-7deg);} 50%{transform:rotate(7deg);}}
+.tg-sway.sel{animation:tgStop .6s cubic-bezier(.2,.8,.2,1) forwards;}
+@keyframes tgStop{0%{transform:rotate(6deg);} 40%{transform:rotate(-3deg);} 70%{transform:rotate(1.2deg);} 100%{transform:translateY(14px) rotate(0);}}
+.tg-sway .body{transition:stroke-width .3s;}
+.tg-sway.sel .body{stroke:var(--t); stroke-width:4; stroke-dasharray:7 6;}
+.tg-sway.sel .shine{opacity:1;}
+.tg-sway .shine{opacity:0; transition:opacity .4s;}
+.tg-bar-r{transform-box:fill-box; transform-origin:left; transform:scaleX(0); transition:transform 1s cubic-bezier(.2,.8,.2,1);}
+.tagstage.in .tg-bar-r{transform:none;}
+/* ===== sphere dots ===== */
+#renderStage .bar{transition:width .8s cubic-bezier(.2,.8,.2,1);}
+#renderStage .sdot{transform-box:fill-box; transform-origin:center; transition:transform .45s cubic-bezier(.3,1.6,.5,1), opacity .35s; transform:scale(0); opacity:0;}
+#renderStage .sdot.on{transform:scale(1); opacity:1;}
+#renderStage .sdot.off{transform:scale(0); opacity:0; transition:transform .3s ease-in, opacity .3s;}
+
+/* map: animated dashed connectors + diamond centre */
+.mindmap-wrap g.s-m[stroke-dasharray]{animation:mmFlow 2.6s linear infinite;}
+@keyframes mmFlow{to{stroke-dashoffset:-18;}}
+.mapnode.center .mm-dia{transition:transform .5s cubic-bezier(.2,1.4,.4,1); transform-box:fill-box; transform-origin:center;}
+.mapnode.center:hover .mm-dia.f-l{transform:rotate(90deg);}
+/* ===== concept graph ===== */
+:root{--c1:#E33C2A; --c2:var(--p); --c3:#8f1d14; --c4:var(--a); --c5:#a6a9ae;}
+html[data-theme=dark]{--c3:#ff8b7d; --c5:#6c7076;}
+.cg{margin-top:6px;}
+.cg-bar{display:flex; flex-wrap:wrap; gap:8px 10px; align-items:center; margin-bottom:12px;}
+.cg-search{flex:1 1 200px; min-width:0; max-width:300px; font-family:var(--fb); font-size:14px; padding:9px 14px; border:1px solid var(--l); background:var(--w); color:var(--t); clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);}
+.cg-search:focus{outline:none; border-color:var(--s); box-shadow:inset 4px 0 0 var(--s);}
+.cg-chips{display:flex; flex-wrap:wrap; gap:4px;}
+.cg-chip{font-family:var(--fh); text-transform:uppercase; letter-spacing:.05em; font-size:12.5px; cursor:pointer; padding:7px 16px; border:0; background:var(--l); color:var(--m);
+  clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%); display:inline-flex; align-items:center; gap:8px; transition:background .2s, color .2s;}
+.cg-chip i{width:10px; height:10px; background:var(--c, var(--m)); display:inline-block; animation:cgSpin 8s linear infinite;}
+.cg-chip:hover{color:var(--t);}
+.cg-chip.on{background:var(--p); color:var(--on);}
+.cg-chip.on i{box-shadow:0 0 0 2px var(--on);}
+.cg-body{display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:14px; align-items:stretch;}
+.cg-stage{background:var(--soft); border-top:5px solid var(--p); overflow-x:auto; overflow-y:hidden; position:relative;
+  background-image:linear-gradient(rgba(var(--prgb),.05) 1px, transparent 1px), linear-gradient(90deg, rgba(var(--prgb),.05) 1px, transparent 1px); background-size:25px 25px;}
+.cg-stage::before{content:""; position:absolute; left:0; top:-5px; width:70px; height:5px; background:var(--s);}
+.cg-stage svg{display:block; width:100%; min-width:720px; height:auto; user-select:none; -webkit-user-select:none; touch-action:none;}
+.cg .s1{--c:var(--c1);} .cg .s2{--c:var(--c2);} .cg .s3{--c:var(--c3);} .cg .s4{--c:var(--c4);} .cg .s5{--c:var(--c5);}
+.cg-zone{fill:color-mix(in srgb, var(--w) 60%, transparent); stroke:var(--t); stroke-opacity:.75; stroke-width:2.2; stroke-linejoin:round;}
+.cg-zlab{}
+.cg-zone{cursor:move; transition:stroke .2s;}
+.cg-zhead polygon.cg-zlab, .cg-zt, .cg-znotch{cursor:move;}
+.cg-zglow{fill:none; stroke-width:3.5; stroke-linejoin:round; pointer-events:none; opacity:0; transition:opacity .25s;}
+.cg-hdl{fill:transparent; pointer-events:all;}
+.cg-hdl-l,.cg-hdl-r{cursor:ew-resize;} .cg-hdl-t,.cg-hdl-b{cursor:ns-resize;}
+
+.cg-e{pointer-events:none;}
+.cg-zt{pointer-events:none;}
+.cg-zt{fill:var(--bg); font-family:var(--fh); font-size:13px; letter-spacing:.14em;}
+.cg-znotch{fill:var(--s);}
+.cg-run polygon{fill:var(--s);}
+.cg-run{animation:cgRun .9s linear infinite;}
+@keyframes cgRun{to{transform:translateX(14px);}}
+.cg-e{stroke:var(--m); stroke-opacity:.5; stroke-width:1.4; stroke-dasharray:4 6; animation:cgFlow 2.8s linear infinite; transition:stroke-opacity .25s, stroke .25s, stroke-width .25s;}
+@keyframes cgFlow{to{stroke-dashoffset:-20;}}
+.cg-e.on{stroke:var(--s); stroke-opacity:1; stroke-width:2.4; stroke-dasharray:6 6; animation-duration:1.6s;}
+.cg-e.dim{stroke-opacity:.06;}
+.cg-n{cursor:grab; outline:none; transition:opacity .3s;}
+.cg-n:active{cursor:grabbing;}
+.cg-sc{transform-box:fill-box; transform-origin:center; transition:transform .35s cubic-bezier(.2,1.4,.4,1);}
+.cg-sqn{fill:var(--c); transform-box:fill-box; transform-origin:center;
+  animation:cgSpin var(--sp,20s) linear infinite; animation-direction:var(--dir,normal); transition:fill .25s;}
+@keyframes cgSpin{to{transform:rotate(360deg);}}
+.cg-n:hover .cg-sc, .cg-n:focus-visible .cg-sc{transform:scale(1.08);}
+.cg-n.near .cg-sqn, .cg-n.focus .cg-sqn{fill:var(--t);}
+.cg-n.focus .cg-sc{transform:scale(1.1);} .cg-n.sel .cg-sc{transform:scale(1.2);}
+.cg-n.sel .cg-sqn{fill:var(--t); animation-duration:6s;}
+.cg-n text{fill:var(--t); font-family:var(--fb); font-size:12.5px; font-weight:700; paint-order:stroke; stroke:var(--soft); stroke-width:4px; stroke-linejoin:round;}
+.cg-n.dim{opacity:.2;}
+.cg-layer{transition:none; will-change:transform;}
+.cg-zg .cg-zhead{transform-box:fill-box; transform-origin:left center;}
+.cg-stage.in .cg-zhead{animation:cgHead .7s cubic-bezier(.2,.8,.2,1) both; animation-delay:var(--d,0s);}
+@keyframes cgHead{from{opacity:0; transform:translateX(-24px) scaleX(.6);} to{opacity:1; transform:none;}}
+/* entrance */
+.cg-pop{transform-box:fill-box; transform-origin:center;}
+.cg-stage.in .cg-pop{animation:cgPop .7s cubic-bezier(.2,1.4,.4,1) both; animation-delay:var(--d,0s);}
+@keyframes cgPop{from{opacity:0; transform:scale(.3) translateY(12px);} to{opacity:1; transform:none;}}
+.cg-gE{transition:opacity .8s .5s;} .cg-stage:not(.in) .cg-gE{opacity:0;}
+.cg-stage.in .cg-zg{animation:cgFade .6s both; animation-delay:var(--d,0s);}
+.cg-stage:not(.in) .cg-pop, .cg-stage:not(.in) .cg-zg{opacity:0;}
+@keyframes cgFade{from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:none;}}
+/* side panel */
+.cg-panel{background:var(--w); border:1px solid var(--l); border-top:5px solid var(--s); padding:16px 18px; min-width:0; max-height:600px; overflow:auto; box-shadow:0 2px 0 var(--l);}
+.cg-tag{display:inline-flex; align-items:center; gap:8px; font-family:var(--fh); font-size:12px; letter-spacing:.12em; text-transform:uppercase; color:var(--c);}
+.cg-tag i{width:10px; height:10px; background:var(--c); transform:skewX(-14deg);}
+.cg-title{font-family:var(--fh); text-transform:uppercase; letter-spacing:.03em; font-size:20px; font-weight:600; line-height:1.2; margin:8px 0 6px; color:var(--t);}
+.cg-def{margin:0 0 12px; font-size:14.5px; line-height:1.6; color:var(--t);}
+.cg-sub{font-family:var(--fh); font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--m); margin:14px 0 8px; display:flex; align-items:center; gap:8px;}
+.cg-sub::after{content:""; flex:1; height:1px; background:var(--l);}
+.cg-links{list-style:none; padding:0; margin:0; display:grid; gap:6px;}
+.cg-links button{width:100%; text-align:left; cursor:pointer; display:grid; grid-template-columns:auto minmax(0,1fr); gap:2px 10px; align-items:center; padding:8px 10px; border:0; border-left:4px solid var(--c);
+  background:var(--soft); color:var(--t); font-family:var(--fb); transition:background .2s, transform .2s;}
+.cg-links button:hover, .cg-links button:focus-visible{background:color-mix(in srgb, var(--c) 12%, var(--soft)); transform:translateX(4px); outline:none;}
+.cg-links i{grid-row:span 2; width:10px; height:10px; background:var(--c); transform:rotate(45deg);}
+.cg-links b{font-size:13.5px;} .cg-links small{font-size:12px; color:var(--m);}
+.cg-panel > *{animation:cgFade .35s both;}
+.cg-panel > *:nth-child(2){animation-delay:.04s} .cg-panel > *:nth-child(3){animation-delay:.08s} .cg-panel > *:nth-child(4){animation-delay:.12s} .cg-panel > *:nth-child(5){animation-delay:.16s}
+.cg-go{margin-top:14px; width:100%;}
+.cg-hint{font-size:14px; color:var(--m); line-height:1.55; margin:0 0 10px;}
+.cg-stat{display:flex; gap:6px; flex-wrap:wrap; margin:6px 0 4px;}
+.cg-stat span{font-family:var(--fh); letter-spacing:.06em; text-transform:uppercase; font-size:12px; padding:5px 10px; background:var(--soft); color:var(--m);}
+.cg-stat b{color:var(--s); font-size:15px;}
+.cg-flash{animation:cgFlash 1.8s ease !important;}
+@keyframes cgFlash{0%,100%{box-shadow:none;} 25%,60%{box-shadow:0 0 0 4px var(--s);}}
+.cg-swipe{display:none; font-family:var(--fh); letter-spacing:.1em; text-transform:uppercase; font-size:12px; color:var(--m); text-align:center; margin:6px 0 0;}
+@media (max-width:860px){ .cg-body{grid-template-columns:minmax(0,1fr);} .cg-panel{max-height:none;} .cg-swipe{display:block;} }
+
+/* responsive hero deco */
+.hero-deco .hd-dots{opacity:.07;}
+.hero-deco .hd-ring{stroke:rgba(var(--hlrgb),.16); animation:spin 60s linear infinite; transform-box:fill-box; transform-origin:center;}
+.hero-deco .hd-line{stroke:var(--s); opacity:.45;}
+@media(max-width:820px){header.hero .hero-deco{opacity:.42;} .hero-deco .o5{display:none;} .hero-deco .hd-dots{opacity:.14;}}
+
+/* hero title outline: thin gradient stroke (transparent stroke shows the clipped gradient) */
+.hero h1{color:#fff;}
+html[data-theme=dark] .hero h1{color:#000;}
+.hero h1 .w > span{paint-order:stroke fill; -webkit-text-stroke:1.5px transparent; -webkit-background-clip:text; background-clip:text;
+  background-image:linear-gradient(180deg,rgba(61,63,69,.5) 0%,rgba(0,0,0,.5) 60%,rgba(0,0,0,.5) 100%);}
+.hero h1 .w > span{padding:.12em .08em .26em; margin:-.12em -.08em -.26em; background-origin:border-box; background-size:100% 100%;}
+.hero h1 .w:first-child > span{background-image:linear-gradient(165deg,rgba(255,138,112,.5) 0%,rgba(227,60,42,.5) 45%,rgba(168,36,26,.5) 100%);}
+.hero-script{color:#fff;}
+html[data-theme=dark] .hero-script{color:#000;}
+.hero h1 .w{padding-bottom:.08em; margin-bottom:-.08em;}
+.chip:nth-child(even){
+  --bgi:linear-gradient(135deg,rgba(255,255,255,.22) 0%,rgba(255,255,255,.07) 45%,rgba(255,255,255,.03) 100%);
+  background-color:rgba(255,255,255,.04);
+  backdrop-filter:blur(14px) saturate(170%); -webkit-backdrop-filter:blur(14px) saturate(170%);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.28), inset 0 1px 0 rgba(255,255,255,.55), inset 0 -10px 18px rgba(255,255,255,.04), 0 10px 26px rgba(0,0,0,.22) !important;}
+html[data-theme=dark] .chip:nth-child(even){
+  --bgi:linear-gradient(135deg,rgba(255,255,255,.55) 0%,rgba(255,255,255,.25) 45%,rgba(255,255,255,.12) 100%);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.7), inset 0 1px 0 #fff, 0 10px 26px rgba(0,0,0,.12) !important;}
+/* keep the chips' backdrop blur while the hero fades on scroll:
+   opacity on an ancestor cuts backdrop-filter off from the background, so fade the children instead */
+.hero-in{opacity:1;}
+.hero-in > :not(.hero-meta){opacity:calc(1 - var(--hs,0) * .9);}
+/* reflection field labels */
+.think-tag{display:inline-block; font-family:var(--fh); text-transform:uppercase; letter-spacing:.12em; font-size:12.5px; color:var(--on); background:var(--p);
+  padding:5px 26px 5px 12px; clip-path:polygon(0 0,100% 0,calc(100% - 12px) 100%,0 100%); margin:0 0 2px;}
+html[data-theme=dark] .think-tag{color:var(--on);}
+.nosave{font-size:13px; color:var(--m); margin-top:8px; padding:8px 12px; border-left:4px solid var(--s); background:var(--soft);}
+.nosave b{color:var(--s); margin-right:4px;}
+/* orbit dots: contrasting ring so they never merge with the slashes */
+.hero-deco .o3,.hero-deco .o4{stroke:var(--p3); stroke-width:3.5px;}
+.hero-deco .o3{filter:drop-shadow(0 0 4px rgba(var(--prgb),.6));}
+/* redrawn lecture figures */
+.fig-col{cursor:pointer; transition:transform .3s cubic-bezier(.2,.8,.2,1), filter .3s; transform-box:fill-box; transform-origin:center;}
+.fig-col:hover{transform:translateY(-5px); filter:drop-shadow(0 8px 10px rgba(0,0,0,.25));}
+/* calculators */
+.sim-log b{color:var(--s);}
+td input[type=number]{max-width:180px;}
+.hero h1.long{font-size:clamp(34px,5.2vw,62px);}
+/* readability: text contrast in light and dark themes */
+html[data-theme=dark] .debate-card.central h4{color:#fff;}
+.cg-tag.s5{color:#73767c;}
+html[data-theme=dark] .cg-tag.s5{color:#8d9197;}
+/* tilt: hover state comes from the tilt engine (.tilting), not :hover, so edges and corners don't flicker */
+.card:hover:not(.tilting){transform:none; box-shadow:none;}
+.card.tilting{box-shadow:0 14px 26px rgba(var(--prgb),.14);}
+html[data-theme=dark] .card:hover:not(.tilting){box-shadow:none;}
+html[data-theme=dark] .card.tilting{box-shadow:0 16px 30px rgba(0,0,0,.45);}
+.rv-z.tilt{transition:opacity .7s cubic-bezier(.22,1,.36,1), transform .7s cubic-bezier(.22,1,.36,1), box-shadow .35s ease; transition-delay:var(--d,0s),var(--d,0s),0s;}
+.flip:hover:not(.on) .flip-in{transform:none;}
+.flip.tilting:not(.on) .flip-in{transform:rotateY(-8deg);}
+.flip-in{transition:transform .9s cubic-bezier(.45,0,.2,1);}
+/* spotlight coordinates only matter on the element itself: not inheriting them spares restyling every descendant on each mouse move */
+@property --mx{syntax:'*';inherits:false;}
+@property --my{syntax:'*';inherits:false;}
+/* ===== perf: background animations ===== */
+/* shimmer: same gradient and speed as before, but moved by transform on its own layer instead of
+   animating background-position, which repainted these bars on every frame */
+.hud-bar,.marq,footer{position:relative;}
+.hud-bar,.marq,#quizScoreBar,footer{isolation:isolate; overflow:hidden; animation:none; background-image:none; background-size:auto;}
+footer{--bgi:linear-gradient(transparent,transparent);}
+.hud-bar::before,.marq::before,#quizScoreBar::before,footer::before{content:""; position:absolute; top:0; bottom:0; left:0; width:400%; z-index:-1; pointer-events:none;
+  background-size:50% 100%; will-change:transform; animation:shimX 8s linear infinite;}
+@keyframes shimX{from{transform:translateX(-50%);} to{transform:none;}}
+.hud-bar::before{background-image:linear-gradient(90deg,var(--p),var(--p2) 50%,var(--p)); animation-duration:9s;}
+.marq::before{background-image:linear-gradient(90deg,var(--p3),var(--p) 30%,var(--p2) 50%,var(--p) 70%,var(--p3)); animation-duration:10s;}
+#quizScoreBar::before{background-image:linear-gradient(90deg,var(--p3),var(--p) 40%,var(--p2) 60%,var(--p) 80%,var(--p3)); animation-duration:6s;}
+footer::before{background-image:linear-gradient(90deg,var(--p3),var(--p) 50%,var(--p3)); animation-duration:8s;}
+/* footer's cursor spotlight sits above the moving gradient */
+footer::after{content:""; position:absolute; inset:0; z-index:-1; pointer-events:none; --mx:inherit; --my:inherit;
+  background:radial-gradient(var(--gr,300px) circle at var(--mx,-999px) var(--my,-999px), var(--gc), transparent 72%);}
+/* dashed flows are advanced from JS (see the perf script at the end): a CSS stroke-dashoffset
+   animation made Chrome restyle and re-lay-out the whole SVG on every frame */
+.cg-e,.mindmap-wrap g.s-m[stroke-dasharray]{animation:none;}
+/* blocks scrolled out of view (or in hidden tabs) pause their animations */
+.anim-off,.anim-off *,.anim-off::before,.anim-off::after,.anim-off *::before,.anim-off *::after{animation-play-state:paused !important;}
+@media (prefers-reduced-motion: reduce){.hud-bar::before,.marq::before,#quizScoreBar::before,footer::before{animation:none !important;}}
+</style>
+</head>
+<body>
+<div id="prog"></div>
+<div class="frame">
+  <div class="hud-bar"><span><span class="dot"></span>КУРС: ПРОЕКТУВАННЯ ЗАКЛАДІВ РЕСТОРАННОГО ГОСПОДАРСТВА — ОНЛАЙН</span><span>ЛЕКЦІЯ 05</span></div>
+
+  <header class="hero">
+    <svg class="hero-deco" id="heroDeco" viewBox="0 0 600 460" preserveAspectRatio="none" aria-hidden="true">
+  <defs><pattern id="hdDots" width="24" height="24" patternUnits="userSpaceOnUse"><rect x="11" y="11" width="2.4" height="2.4" style="fill:rgba(var(--hlrgb),1)"/></pattern></defs>
+  <rect class="hd-dots" x="0" y="0" width="100%" height="100%" fill="url(#hdDots)"/>
+  <circle class="hd-ring" fill="none" stroke-width="1.5" stroke-dasharray="3 9"/>
+  <line class="hd-line" stroke-width="2"/>
+  <polygon class="sl" style="fill:var(--s)"/>
+  <polygon class="sl" style="fill:var(--on)"/>
+  <polygon class="sl" style="fill:var(--p3)" opacity=".9"/>
+  <polygon class="sl" style="fill:var(--s)"/>
+  <g class="orb">
+    <circle class="o1" fill="none" stroke="rgba(var(--hlrgb),.22)" stroke-width="1.5"/>
+    <circle class="o2" fill="none" stroke="rgba(var(--hlrgb),.14)" stroke-width="1.5" stroke-dasharray="4 6"/>
+    <g class="d1"><circle class="o3" r="9" style="fill:var(--s)"/></g>
+    <g class="d2"><circle class="o4" r="6" style="fill:var(--on)"/></g>
+    <text class="o5" text-anchor="middle" font-family="Oswald" font-weight="700" font-size="34" style="fill:var(--on)">ПЗРГ</text>
+  </g>
+  <g class="float"><rect class="fl" width="34" height="34" fill="none" style="stroke:var(--on)" stroke-width="2"/></g>
+</svg>
+    <div class="hero-in">
+      <span class="hero-tag">Тема 3 · Лекція 1</span>
+      <h1>Архітектурні рішення</h1>
+      <p class="hero-script">Закладу ресторанного господарства</p>
+      <p class="sub">Інтерактивний посібник до лекції: принципи розроблення об'ємно-планувальних рішень, норми висот, коридорів і вертикальних зв'язків, планувальні схеми окремо розміщених будівель, багатоповерхові будівлі, благоустрій території та озеленення.</p>
+      <div class="hero-meta">
+        <span class="chip"><b>3</b> питання лекції</span>
+        <span class="chip"><b>8</b> планувальних схем</span>
+        <span class="chip"><b>2</b> робочі калькулятори</span>
+        <span class="chip"><b>15</b> контрольних питань</span>
+      </div>
+    </div>
+  </header>
+  <div class="marq"><div>Об'ємно-планувальне рішення <em>■</em> <span class="o">Центрична</span> <em>■</em> Поздовжня <em>■</em> <span class="o">Кутова</span> <em>■</em> Поверховість <em>■</em> <span class="o">Благоустрій</span> <em>■</em> Озеленення <em>■</em> Об'ємно-планувальне рішення <em>■</em> <span class="o">Центрична</span> <em>■</em> Поздовжня <em>■</em> <span class="o">Кутова</span> <em>■</em> Поверховість <em>■</em> <span class="o">Благоустрій</span> <em>■</em> Озеленення <em>■</em> Об'ємно-планувальне рішення <em>■</em> <span class="o">Центрична</span> <em>■</em> Поздовжня <em>■</em> <span class="o">Кутова</span> <em>■</em> Поверховість <em>■</em> <span class="o">Благоустрій</span> <em>■</em> Озеленення <em>■</em></div></div>
+
+  <nav class="tabs" id="tabsNav">
+    <button data-t="t-map" class="active">Карта</button>
+    <button data-t="t-theory">Теорія</button>
+    <button data-t="t-task1">01 · Об'ємно-планувальне рішення</button>
+    <button data-t="t-task2">02 · Норми будівлі</button>
+    <button data-t="t-task3">03 · Планувальні схеми</button>
+    <button data-t="t-task4">04 · Поверховість</button>
+    <button data-t="t-task5">05 · Благоустрій</button>
+    <button data-t="t-self">Самостійна</button>
+    <button data-t="t-quiz">Контроль знань</button>
+    <button data-t="t-ref">Довідник</button>
+  </nav>
+
+  <!-- MAP -->
+  <section class="panel active" id="t-map">
+    <h2><span class="idx">MAP</span> Загальна карта лекції</h2>
+    <p class="lede">Мета: засвоїти принципи й послідовність розроблення об'ємно-планувального рішення будівлі ЗРГ і норми, яким воно має відповідати; навчитися обирати планувальну схему окремо розміщеної будівлі; опанувати вимоги до благоустрою та озеленення території закладу.</p>
+    <div class="mindmap-wrap">
+      <svg viewBox="0 0 1100 480" xmlns="http://www.w3.org/2000/svg">
+        <g class="s-m" stroke-width="2.5" fill="none" stroke-dasharray="2 7" stroke-linecap="round">
+          <line x1="550" y1="240" x2="200" y2="70"/><line x1="550" y1="240" x2="900" y2="70"/>
+          <line x1="550" y1="240" x2="180" y2="240"/><line x1="550" y1="240" x2="920" y2="240"/>
+          <line x1="550" y1="240" x2="200" y2="410"/><line x1="550" y1="240" x2="900" y2="410"/>
+        </g>
+        <g class="mapnode center" data-go="t-theory" data-depth="0"><title>До теорії</title><polygon class="f-l mm-dia" points="550,108 682,240 550,372 418,240"/>
+        <polygon class="f-p mm-dia" points="550,128 662,240 550,352 438,240"/>
+
+        <text x="550" y="236" text-anchor="middle" class="t-w hd" font-size="21">АРХІТЕКТУРНІ</text>
+        <text x="550" y="262" text-anchor="middle" class="t-w hd" font-size="21">РІШЕННЯ</text>
+        <text x="550" y="288" text-anchor="middle" class="t-w" font-size="12" font-style="italic">лекція 5</text></g>
+        <g font-size="12.5">
+          <g class="mapnode" data-go="t-task1" data-depth="2"><title>Перейти до розділу</title><rect x="70" y="38" width="260" height="64" rx="32" class="f-s"/><circle cx="102" cy="70" r="20" class="f-w"/><text x="102" y="76" text-anchor="middle" class="t-p hd" font-size="15">01</text><text x="132" y="66" class="t-w hd" font-size="13.5">Планувальне рішення</text><text x="132" y="85" class="t-w" font-size="11">мета · форма · входи</text></g>
+          <g class="mapnode" data-go="t-task2" data-depth="3"><title>Перейти до розділу</title><rect x="770" y="38" width="260" height="64" rx="32" class="f-a"/><circle cx="802" cy="70" r="20" class="f-w"/><text x="802" y="76" text-anchor="middle" class="t-p hd" font-size="15">02</text><text x="832" y="66" class="t-w hd" font-size="13.5">Норми будівлі</text><text x="832" y="85" class="t-w" font-size="11">висоти · коридори · калькулятор</text></g>
+          <g class="mapnode" data-go="t-task3" data-depth="1"><title>Перейти до розділу</title><rect x="50" y="208" width="260" height="64" rx="32" class="f-p"/><circle cx="82" cy="240" r="20" class="f-w"/><text x="82" y="246" text-anchor="middle" class="t-p hd" font-size="15">03</text><text x="112" y="236" class="t-w hd" font-size="13.5">Планувальні схеми</text><text x="112" y="255" class="t-w" font-size="11">8 схем одноповерхових будівель</text></g>
+          <g class="mapnode" data-go="t-task4" data-depth="2"><title>Перейти до розділу</title><rect x="790" y="208" width="260" height="64" rx="32" class="f-s"/><circle cx="822" cy="240" r="20" class="f-w"/><text x="822" y="246" text-anchor="middle" class="t-p hd" font-size="15">04</text><text x="852" y="236" class="t-w hd" font-size="13.5">Поверховість</text><text x="852" y="255" class="t-w" font-size="11">багатоповерхові · сходи · ліфти</text></g>
+          <g class="mapnode" data-go="t-task5" data-depth="3"><title>Перейти до розділу</title><rect x="70" y="378" width="260" height="64" rx="32" class="f-a"/><circle cx="102" cy="410" r="20" class="f-w"/><text x="102" y="416" text-anchor="middle" class="t-p hd" font-size="15">05</text><text x="132" y="406" class="t-w hd" font-size="13.5">Благоустрій</text><text x="132" y="425" class="t-w" font-size="11">ділянка · озеленення · стоянка</text></g>
+          <g class="mapnode" data-go="t-quiz" data-depth="1"><title>Перейти до розділу</title><rect x="770" y="378" width="260" height="64" rx="32" class="f-p"/><circle cx="802" cy="410" r="20" class="f-w"/><text x="802" y="416" text-anchor="middle" class="t-p hd" font-size="15">✓</text><text x="832" y="406" class="t-w hd" font-size="13.5">Контроль</text><text x="832" y="425" class="t-w" font-size="11">самостійна робота · 15 питань</text></g>
+        </g>
+      </svg>
+    </div>
+    <p class="lede map-hint">↗ Схема інтерактивна: натисніть на блок, щоб перейти до відповідного розділу.</p>
+    <div class="grid3">
+      <div class="card"><h4>Матеріали заняття</h4>Конспект лекції «Розроблення архітектурних рішень закладу ресторанного господарства» (тема 3, лекція 1), схеми планувальних рішень і калькулятори норм.</div>
+      <div class="card"><h4>Ключова ідея</h4>Під час компонування окремо розміщених будівель провідними є питання технологічного характеру, але архітектура будівлі має бути виразною й відбивати її призначення. Найприйнятніша форма — прямокутна, близька до квадрата.</div>
+      <div class="card"><h4>Як користуватись</h4>Кожен розділ має ментальну карту-алгоритм та інтерактивну модель. У розділах 02 і 05 — калькулятори за нормами лекції. Наприкінці — самостійна робота і тест.</div>
+    </div>
+
+    <h3>Граф понять лекції</h3>
+    <p class="lede">Карта зв'язків між поняттями: <b>колір</b> — розділ, <b>розмір вузла</b> — кількість зв'язків. Наведіть курсор, щоб побачити сусідів; натисніть — у панелі поруч з'явиться пояснення, список зв'язків і перехід до матеріалу лекції. Вузли можна перетягувати в межах блоку, а самі блоки — переміщувати за рамку чи назву та змінювати їхній розмір, потягнувши за сторону.</p>
+    <div class="cg" id="cgWrap">
+      <div class="cg-bar">
+        <input class="cg-search" id="cgSearch" type="search" placeholder="Пошук поняття…" aria-label="Пошук поняття">
+        <div class="cg-chips" id="cgChips">
+          <button class="cg-chip on" type="button" data-s="0">Усі розділи</button>
+          <button class="cg-chip s1" type="button" data-s="1"><i></i>01 · Рішення</button>
+          <button class="cg-chip s2" type="button" data-s="2"><i></i>02 · Норми</button>
+          <button class="cg-chip s3" type="button" data-s="3"><i></i>03 · Схеми</button>
+          <button class="cg-chip s4" type="button" data-s="4"><i></i>04 · Поверховість</button>
+          <button class="cg-chip s5" type="button" data-s="5"><i></i>05 · Благоустрій</button>
+        </div>
+        <button class="btn ghost small" type="button" id="cgReset">⟲ Скинути</button>
+      </div>
+      <div class="cg-body">
+        <div><div class="cg-stage" id="cgStage"><svg id="cgSvg" viewBox="0 0 1000 700" role="group" aria-label="Граф понять лекції"></svg></div><p class="cg-swipe">← гортайте граф убік →</p></div>
+        <aside class="cg-panel" id="cgPanel" aria-live="polite"></aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- THEORY -->
+  <section class="panel" id="t-theory">
+    <h2><span class="idx">§0</span> Короткі теоретичні відомості</h2>
+    <div class="acc-item"><div class="acc-head"><span>Об'ємно-планувальне рішення</span><span class="arrow">▶</span></div>
+      <div class="acc-body"><p><b>Об'ємно-планувальне рішення</b> — раціональне розміщення приміщень в об'ємі будівлі та розташування в них обладнання згідно з характером і вимогами технологічного процесу, з урахуванням мікроклімату й світлового режиму. Його оформлюють як креслення плану в масштабі <b>М 1:100</b>.</p></div>
+    </div>
+    <div class="acc-item"><div class="acc-head"><span>Конфігурація і поверховість</span><span class="arrow">▶</span></div>
+      <div class="acc-body"><p>Конфігурацію й кількість поверхів обирають залежно від типу й потужності закладу, схеми технологічного процесу, ділянки та клімату. Найраціональніша — <b>прямокутна</b> форма зі співвідношенням сторін <b>1:1, 1:1,5, 1:2</b>. В одноповерховій будівлі всі зони чітко пов'язані, процес іде лише по горизонталі.</p></div>
+    </div>
+    <div class="acc-item"><div class="acc-head"><span>Планувальні схеми</span><span class="arrow">▶</span></div>
+      <div class="acc-body"><p>Для одноповерхових будівель використовують схеми: <b>центричну, поздовжню однобічну й двобічну, Г-подібну, Т-подібну, кутову, поперечну однобічну й двобічну</b>. На верхніх поверхах багатоповерхових будівель — аналогічні схеми, нижній поверх має індивідуальне рішення.</p></div>
+    </div>
+    <div class="acc-item"><div class="acc-head"><span>Благоустрій і озеленення</span><span class="arrow">▶</span></div>
+      <div class="acc-body"><p>Площу ділянки приймають за нормою на 1 місце (28 м² для 50 місць … 10 м² для 300 місць). На ділянці чітко зонують зону для відвідувачів і виробничу зону. Під зелені насадження відводять <b>не менше 15 %</b> ділянки; будинок розміщують <b>не ближче 6 м</b> від червоної лінії.</p></div>
+    </div>
+    <div class="mindmap-wrap">
+      <svg viewBox="0 0 1000 250" xmlns="http://www.w3.org/2000/svg">
+        <g class="s-m" stroke-width="2.5" stroke-dasharray="2 7" stroke-linecap="round"><line x1="500" y1="125" x2="190" y2="55"/><line x1="500" y1="125" x2="190" y2="195"/><line x1="500" y1="125" x2="810" y2="55"/><line x1="500" y1="125" x2="810" y2="195"/></g>
+        <circle cx="500" cy="125" r="84" class="f-l"/><circle cx="500" cy="125" r="68" class="f-p"/>
+        <text x="500" y="120" text-anchor="middle" class="t-w hd" font-size="17">ПЛАНУВАЛЬНІ</text><text x="500" y="143" text-anchor="middle" class="t-w hd" font-size="17">СХЕМИ</text>
+        <g font-size="13">
+          <g class="mapnode" data-go="t-task3" data-c="0" data-depth="2"><title>Відкрити схему</title><rect x="40" y="25" width="270" height="60" rx="30" class="f-s"/><text x="175" y="61" text-anchor="middle" class="t-w hd">01 · Центрична</text></g>
+          <g class="mapnode" data-go="t-task3" data-c="1" data-depth="1"><title>Відкрити схему</title><rect x="40" y="165" width="270" height="60" rx="30" class="f-a"/><text x="175" y="201" text-anchor="middle" class="t-w hd">02 · Поздовжня однобічна</text></g>
+          <g class="mapnode" data-go="t-task3" data-c="2" data-depth="2"><title>Відкрити схему</title><rect x="690" y="25" width="270" height="60" rx="30" class="f-a"/><text x="825" y="61" text-anchor="middle" class="t-w hd">03 · Поздовжня двобічна</text></g>
+          <g class="mapnode" data-go="t-task3" data-c="5" data-depth="1"><title>Відкрити схему</title><rect x="690" y="165" width="270" height="60" rx="30" class="f-s"/><text x="825" y="201" text-anchor="middle" class="t-w hd">06 · Кутова</text></g>
+        </g>
+      </svg>
+    </div>
+  </section>
+
+  <!-- TASK 1 -->
+  <section class="panel" id="t-task1">
+    <h2><span class="idx">01</span> Принципи об'ємно-планувального рішення</h2>
+    <p class="lede"><b>Мета:</b> засвоїти мету й послідовність розроблення об'ємно-планувального рішення, вимоги до конфігурації будівлі, входів і доступності для маломобільних відвідувачів.</p>
+    <h3>Алгоритм дій</h3>
+    <div class="mindmap-wrap"><svg id="flow1" viewBox="0 0 1000 170"></svg></div>
+    <h3>Інтерактив: ключові принципи</h3>
+    <p class="lede">Ярлики легенько гойдаються. Наведіть — розгойдаються сильніше; натисніть — побачите, що вимагає цей принцип.</p>
+    <div class="sim-stage tagstage" id="tagStage"><svg id="tagsSvg" viewBox="0 0 760 330" width="100%"></svg></div>
+    <div id="tagOut" class="result-box">Оберіть ярлик — він зупиниться, а тут з'явиться пояснення.</div>
+    <div id="flipGrid" style="display:none"></div><svg id="precStage" style="display:none"></svg><div id="anatomyOut" style="display:none"></div>
+    <h3>Робочий бланк аналізу</h3>
+    <p class="think-tag">✎ Поле для роздумів</p>
+    <table>
+      <tr><th>Крок розроблення</th><th>Рішення для вашого закладу</th><th>Чим обґрунтовано</th></tr>
+      <tr><td>Конфігурація і поверховість</td><td><input type="text"></td><td><input type="text"></td></tr>
+      <tr><td>Вертикальні зв'язки</td><td><input type="text"></td><td><input type="text"></td></tr>
+      <tr><td>Зони будівлі</td><td><input type="text"></td><td><input type="text"></td></tr>
+      <tr><td>Входи й тамбури</td><td><input type="text"></td><td><input type="text"></td></tr>
+      <tr><td>Горизонтальні зв'язки (коридори)</td><td><input type="text"></td><td><input type="text"></td></tr>
+      <tr><td>Приміщення по зонах</td><td><input type="text"></td><td><input type="text"></td></tr>
+      <tr><td>Перевірка на відповідність нормам</td><td><input type="text"></td><td><input type="text"></td></tr>
+    </table>
+    <div class="field"><label>Письмовий висновок (5–7 речень): чому найприйнятнішою формою будівлі ЗРГ у плані вважають прямокутну, близьку до квадрата? Коли доречна складна форма?</label><textarea></textarea></div>
+    <p class="nosave"><b>ⓘ</b> Записи в бланку не зберігаються й не надсилаються викладачеві: поле призначене лише для самоперевірки і на оцінку не впливає. Після оновлення сторінки текст зникне — за потреби скопіюйте його собі.</p>
+  </section>
+
+  <!-- TASK 2 -->
+  <section class="panel" id="t-task2">
+    <h2><span class="idx">02</span> Послідовність розроблення і норми будівлі</h2>
+    <p class="lede"><b>Мета:</b> засвоїти послідовність розроблення об'ємно-планувального рішення та норми висоти приміщень, ширини коридорів, освітлення й орієнтації будівлі.</p>
+    <h3>Алгоритм дій</h3>
+    <div class="mindmap-wrap"><svg id="flow2" viewBox="0 0 1000 170"></svg></div>
+    <h3>Симуляція: послідовність розроблення рішення</h3>
+    <p class="lede">Натисніть «Старт» — кроки з'являтимуться по черзі. «Крок» додає один крок вручну; клік по точці показує деталі.</p>
+    <div class="btnrow">
+      <button class="btn" id="tlStart">▶ Старт</button>
+      <button class="btn ghost" id="tlStep">+ Крок</button>
+      <button class="btn ghost" id="tlReset">⟲ Скинути</button>
+    </div>
+    <div class="sim-stage"><svg id="tlStage" viewBox="0 0 1000 220" width="100%"></svg></div>
+    <div class="sim-log" id="tlLog">Готово. Натисніть «Старт», щоб пройти всі кроки.</div>
+    <h3>Висота приміщень</h3>
+    <table>
+      <tr><th>Приміщення</th><th>Висота (не менше)</th></tr>
+      <tr><td>Поверх (від підлоги до підлоги, крім технічного)</td><td>3,3 м</td></tr>
+      <tr><td>Виробничі цехи</td><td>3,0 м — до 150 місць; 3,3 м — 151–300 місць; 3,9 м — понад 300 місць</td></tr>
+      <tr><td>Гарячі цехи й мийні</td><td>не менше висоти суміжних залів</td></tr>
+      <tr><td>Допоміжні приміщення й коридори</td><td>допускається зменшення до 2,2 м</td></tr>
+      <tr><td>Складські й службово-побутові</td><td>допускається зменшення до 2,5 м</td></tr>
+      <tr><td>Вбудовані заклади до 50 місць</td><td>допускається висота приміщень житлового будинку</td></tr>
+    </table>
+    <h3>Таблиця 1. Ширина коридорів</h3>
+    <table>
+      <tr><th>Приміщення</th><th>До 100 місць</th><th>100–200 місць</th><th>Більше 200 місць</th></tr>
+      <tr><td>Виробничі</td><td>1,3 м</td><td>1,5 м</td><td>1,8 м</td></tr>
+      <tr><td>Складські</td><td>1,3 м</td><td>1,5 м</td><td>1,8 м (2,7 м — з візками з піддонами)</td></tr>
+      <tr><td>Службово-побутові</td><td>1,3 м</td><td>1,3 м</td><td>1,3 м</td></tr>
+    </table>
+    <p class="lede"><b>Освітлення й орієнтація.</b> У залах, виробничих і адміністративних приміщеннях рекомендовано природне освітлення; без нього допускається проектувати мийну кухонного посуду, буфет, хліборізку. Виробничі й складські приміщення орієнтують на північ і північний схід, торговельні — на південь і південний схід.</p>
+    <h3>Калькулятор: норми будівлі</h3>
+    <p class="lede">Навчальний розрахунок за нормами лекції. Введіть кількість місць, оберіть кількість поверхів і форму обслуговування.</p>
+    <table>
+      <tr><th>Параметр</th><th>Значення</th></tr>
+      <tr><td>Кількість місць у залах</td><td><input type="number" id="bSeats" min="1" max="2000" value="120"></td></tr>
+    </table>
+    <div class="btnrow" id="bFl"><span class="think-tag" style="margin:0">Поверхів</span>
+      <button class="btn ghost small active" data-v="1">1</button><button class="btn ghost small" data-v="2">2</button><button class="btn ghost small" data-v="3">3</button><button class="btn ghost small" data-v="4">4 і більше</button>
+    </div>
+    <div class="btnrow" id="bWt"><span class="think-tag" style="margin:0">Офіціанти</span>
+      <button class="btn ghost small active" data-v="1">Так</button><button class="btn ghost small" data-v="0">Ні</button>
+    </div>
+    <div class="sim-log" id="bOut"></div>
+  </section>
+
+  <!-- TASK 3 -->
+  <section class="panel" id="t-task3">
+    <h2><span class="idx">03</span> Планувальні схеми окремих будівель</h2>
+    <p class="lede"><b>Мета:</b> розрізняти планувальні схеми окремо розміщених одноповерхових будівель ЗРГ і знати, коли кожна з них доцільна.</p>
+    <h3>Алгоритм дій</h3>
+    <div class="mindmap-wrap"><svg id="flow3" viewBox="0 0 1000 170"></svg></div>
+    <h3>Оберіть схему — план і опис</h3>
+    <div class="btnrow" id="classBtns">
+      <button class="btn ghost small" data-c="0">01 · Центрична</button>
+      <button class="btn ghost small" data-c="1">02 · Поздовжня однобічна</button>
+      <button class="btn ghost small" data-c="2">03 · Поздовжня двобічна</button>
+      <button class="btn ghost small" data-c="3">04 · Г-подібна</button>
+      <button class="btn ghost small" data-c="4">05 · Т-подібна</button>
+      <button class="btn ghost small" data-c="5">06 · Кутова</button>
+      <button class="btn ghost small" data-c="6">07 · Поперечна однобічна</button>
+      <button class="btn ghost small" data-c="7">08 · Поперечна двобічна</button>
+    </div>
+    <div class="sim-stage"><svg id="schemeSvg" viewBox="0 0 1000 330" width="100%"></svg></div>
+    <div id="evoOut" class="grid3"></div>
+    <h3>Симуляція: тренажер «визначте схему»</h3>
+    <p class="lede">Прочитайте опис будівлі й оберіть, яку планувальну схему застосовано.</p>
+    <div class="sim-stage trainer">
+      <div class="tr-cnt" id="trCnt"></div>
+      <div class="tr-sit" id="trSit"></div>
+      <div class="btnrow" id="trBtns">
+        <button class="btn ghost small" data-b="0">Центрична</button><button class="btn ghost small" data-b="1">Поздовжня однобічна</button>
+        <button class="btn ghost small" data-b="2">Поздовжня двобічна</button><button class="btn ghost small" data-b="3">Кутова</button>
+      </div>
+    </div>
+    <div class="sim-log" id="trLog">Оберіть відповідь.</div>
+    <div class="btnrow"><button class="btn small" id="trNext">Наступна ситуація ▶</button></div>
+    <p class="lede">Одноповерхові будівлі дають змогу забезпечити раціональний взаємозв'язок основних груп приміщень (торговельних, виробничих, складських), створити додаткові літні місця й полегшити вантажно-розвантажувальні роботи.</p>
+  </section>
+
+  <!-- TASK 4 -->
+  <section class="panel" id="t-task4">
+    <h2><span class="idx">04</span> Поверховість і вертикальні зв'язки</h2>
+    <p class="lede"><b>Мета:</b> порівняти одноповерхові й багатоповерхові будівлі ЗРГ, знати, що де розміщують, і засвоїти вимоги до вертикальних зв'язків.</p>
+    <h3>Алгоритм дій</h3>
+    <div class="mindmap-wrap"><svg id="flow4" viewBox="0 0 1000 170"></svg></div>
+    <h3>Одноповерхові vs багатоповерхові будівлі</h3>
+    <div class="debate-grid">
+      <div class="debate-card central">
+        <h4>Одноповерхова будівля</h4>
+        <p class="lede">Усі функціональні зони — в одному рівні.</p>
+        <ul><li>Чіткий зв'язок усіх функціональних зон, процес лише по горизонталі</li><li>Не потрібні сходи й підйомники</li><li>Легко створити літні місця, простіші вантажно-розвантажувальні роботи</li></ul>
+        <div class="field"><label>Ваші доповнення</label><textarea></textarea></div>
+      </div>
+      <div class="debate-card distrib">
+        <h4>Багатоповерхова будівля</h4>
+        <p class="lede">Для районів із великою щільністю забудови.</p>
+        <ul><li>Компактніша, займає меншу площу ділянки</li><li>Ускладнений взаємозв'язок основних груп приміщень</li><li>Дорожчі будівництво й експлуатація</li></ul>
+        <div class="field"><label>Ваші доповнення</label><textarea></textarea></div>
+      </div>
+    </div>
+    <h3>Що де розміщують</h3>
+    <table>
+      <tr><th>Тип будівлі</th><th>Розміщення приміщень</th></tr>
+      <tr><td>Багатоповерхова — верхні поверхи</td><td>обідні зали з роздачами, мийні столового посуду, гарячий цех; планувальні схеми — як в одноповерхових</td></tr>
+      <tr><td>Багатоповерхова — перший поверх</td><td>усі інші приміщення; індивідуальне рішення: по периметру — приміщення з природним освітленням, у середині — складські й технічні</td></tr>
+      <tr><td>Одноповерхова з підвалом (цоколем)</td><td>1-й поверх — для відвідувачів, виробничі, адміністративні; підвал — складські й технічні; побутові — у підвалі або на 1-му поверсі</td></tr>
+      <tr><td>Житловий будинок</td><td>на першому поверсі з частковим використанням підвалу</td></tr>
+      <tr><td>Громадський будинок (готель, вокзал, універмаг)</td><td>на будь-якому поверсі</td></tr>
+    </table>
+    <h3>Вертикальні зв'язки (2 і більше поверхів)</h3>
+    <div class="steps">
+      <div class="step">Понад 50 місць — окремі сходи для відвідувачів і персоналу.</div>
+      <div class="step">Сходи для персоналу розміщують так, щоб їх можна було використати для евакуації відвідувачів.</div>
+      <div class="step">Вантажні ліфти — якщо виробничі приміщення розміщено у двох і більше рівнях, зокрема в підвалі.</div>
+      <div class="step">Ліфти для відвідувачів — якщо зала розміщена вище третього поверху.</div>
+      <div class="step">Розвантажувальні площадки перед ліфтом: 2,7 × 2,7 м (від 500 кг), 5,1 × 5,1 м (1000 кг), без урахування ширини коридору.</div>
+    </div>
+    <h3>Висновок: вибір поверховості</h3>
+    <p class="think-tag">✎ Поле для роздумів</p>
+    <div class="field"><label>Для якого закладу ви обрали б одноповерхову будівлю, а для якого — багатоповерхову? Як поверховість вплине на технологічний процес і вертикальні зв'язки? Наведіть приклад</label><textarea></textarea></div>
+    <p class="nosave"><b>ⓘ</b> Записи в цьому полі не зберігаються й не надсилаються викладачеві: поле призначене лише для самоперевірки і на оцінку не впливає. Після оновлення сторінки текст зникне — за потреби скопіюйте його собі.</p>
+  </section>
+
+  <!-- TASK 5 -->
+  <section class="panel" id="t-task5">
+    <h2><span class="idx">05</span> Благоустрій території та озеленення</h2>
+    <p class="lede"><b>Мета:</b> засвоїти норми площі ділянки, зонування, проїздів, санітарних розривів, озеленення й автостоянок для закладу ресторанного господарства.</p>
+    <h3>Алгоритм дій</h3>
+    <div class="mindmap-wrap"><svg id="flow5" viewBox="0 0 1000 170"></svg></div>
+    <h3>Таблиця 2. Норма площі ділянки</h3>
+    <table>
+      <tr><th>Кількість місць</th><th>50</th><th>100</th><th>200</th><th>300</th></tr>
+      <tr><td>Площа ділянки на 1 місце у залі, м²</td><td>28</td><td>23</td><td>14</td><td>10</td></tr>
+    </table>
+    <p class="lede">Для будівель вищих за два поверхи площу ділянки зменшують на 25 %.</p>
+    <table>
+      <tr><th>Зона ділянки</th><th>Що включає</th></tr>
+      <tr><td>Зона для відвідувачів</td><td>майданчик для сезонних столиків, місце для відпочинку, зелені насадження, стоянка для автотранспорту</td></tr>
+      <tr><td>Виробнича зона</td><td>господарський двір із під'їзними шляхами, розвантажувальний майданчик біля складських приміщень, сміттєзбиральник, майданчик відпочинку персоналу</td></tr>
+    </table>
+    <h3>Симуляція: площа ділянки за місткістю</h3>
+    <p class="lede">Оберіть показник — схема покаже, як змінюється норма на одне місце й уся площа ділянки зі зростанням місткості.</p>
+    <div class="render-btns" id="renderBtns">
+      <button class="active" data-r="per">На 1 місце</button>
+      <button data-r="per3">На 1 місце, понад 2 поверхи</button>
+      <button data-r="tot">Уся ділянка</button>
+      <button data-r="tot3">Уся ділянка, понад 2 поверхи</button>
+    </div>
+    <div class="sim-stage"><svg id="renderStage" viewBox="0 0 640 240" width="100%"></svg></div>
+    <p class="lede" id="renderDesc"></p>
+    <h3>Калькулятор: ділянка закладу</h3>
+    <p class="lede">Навчальний розрахунок за нормами лекції. Введіть місткість і габарити будівлі.</p>
+    <table>
+      <tr><th>Параметр</th><th>Значення</th></tr>
+      <tr><td>Кількість місць у залах</td><td><input type="number" class="pIn" id="pSeats" min="1" max="2000" value="120"></td></tr>
+      <tr><td>Довжина будівлі, м</td><td><input type="number" class="pIn" id="pLen" min="1" max="300" value="36"></td></tr>
+      <tr><td>Ширина будівлі, м</td><td><input type="number" class="pIn" id="pWid" min="1" max="100" value="18"></td></tr>
+    </table>
+    <div class="btnrow" id="pFl"><span class="think-tag" style="margin:0">Висота будівлі</span>
+      <button class="btn ghost small active" data-v="0">До 2 поверхів</button><button class="btn ghost small" data-v="1">Понад 2 поверхи</button>
+    </div>
+    <div class="sim-log" id="pOut"></div>
+    <h3>Симуляція: чек-лист благоустрою</h3>
+    <p class="lede">Навчальна вправа. Перевірте генплан свого (чи навчального) проекту й позначте виконані вимоги.</p>
+    <div class="grid2">
+      <div class="checks" id="checks"></div>
+      <div><div class="sim-stage" style="text-align:center"><svg id="gauge" viewBox="0 0 220 220" width="220"></svg></div><div class="sim-log" id="gaugeLog"></div></div>
+    </div>
+  </section>
+
+  <!-- SELF -->
+  <section class="panel" id="t-self">
+    <h2><span class="idx">§S</span> Завдання для самостійного виконання</h2>
+    <h3>Самостійна робота 1 · Об'ємно-планувальне рішення</h3>
+    <div class="steps">
+      <div class="step">Для обраного закладу пройдіть усі кроки послідовності розроблення об'ємно-планувального рішення й коротко обґрунтуйте кожне рішення.</div>
+      <div class="step">Визначте за нормами висоту виробничих цехів, ширину коридорів, кількість місць для відвідувачів на кріслах колісних і вимоги до вертикальних зв'язків.</div>
+      <div class="step">Оберіть планувальну схему будівлі, накресліть її ескіз і поясніть, чому вона доцільна саме для вашого закладу.</div>
+    </div>
+    <h3>Самостійна робота 2 · Генеральний план ділянки</h3>
+    <div class="steps">
+      <div class="step">Розрахуйте площу земельної ділянки, площу озеленення та кількість машино-місць для свого закладу.</div>
+      <div class="step">Накресліть схему ділянки з зоною для відвідувачів і виробничою зоною, проїздами, стоянкою, сміттєзбиральником і озелененням.</div>
+      <div class="step">Перевірте генплан за чек-листом благоустрою (розділ 05) і запропонуйте, як усунути невідповідності.</div>
+    </div>
+  </section>
+
+  <!-- QUIZ -->
+  <section class="panel" id="t-quiz">
+    <h2><span class="idx">§Q</span> Питання для самоперевірки</h2>
+    <p class="lede">15 питань за змістом лекції. Оберіть відповідь — правильна підсвітиться одразу.</p>
+    <div id="quizContainer"></div>
+    <div id="quizScoreBar">Результат: <span id="quizScore">0 / 15</span></div>
+  </section>
+
+  <!-- REF -->
+  <section class="panel" id="t-ref">
+    <h2><span class="idx">REF</span> Довідкові матеріали</h2>
+    <h3>Глосарій</h3>
+    <dl class="gloss">
+      <dt>Об'ємно-планувальне рішення</dt><dd>Раціональне розміщення приміщень в об'ємі будівлі та обладнання в них згідно з вимогами технологічного процесу; оформлюють як план у М 1:100.</dd>
+      <dt>Вертикальні зв'язки</dt><dd>Сходи й ліфти, що поєднують поверхи будівлі.</dd>
+      <dt>Горизонтальні зв'язки</dt><dd>Коридори, ширину яких визначають за функціональним призначенням і умовами евакуації.</dd>
+      <dt>Маломобільні відвідувачі</dt><dd>Відвідувачі з обмеженими можливостями пересування; для них передбачають пандуси, підйомники, місця в залах і на стоянках.</dd>
+      <dt>Центрична схема</dt><dd>Виробничі приміщення в центрі, зали навколо; для закладів понад 200 місць з кількома залами.</dd>
+      <dt>Поздовжня однобічна схема</dt><dd>Зала вздовж одного фасаду, виробничі — вздовж іншого; для закладів з однією залою на 50–300 місць.</dd>
+      <dt>Кутова схема</dt><dd>Виробничі в одному куті квадратного плану, торговельні — з двох боків; для будівель на перехресті.</dd>
+      <dt>Червона лінія</dt><dd>Межа забудови; будинки ЗРГ розміщують не ближче ніж за 6 м від неї.</dd>
+      <dt>Санітарний розрив</dt><dd>Мінімальна відстань, наприклад, від вікон і дверей закладу до сміттєзбиральників — не менше 25 м.</dd>
+      <dt>Озеленення</dt><dd>Не менше 15 % площі ділянки; переважно місцеві стійкі породи, основний вид — газон.</dd>
+    </dl>
+    <h3>Використані джерела заняття</h3>
+    <p class="lede">Конспект лекції 1 теми 3 «Розроблення архітектурних рішень закладу ресторанного господарства» (курс «Проектування закладів ресторанного господарства»). Згадані нормативні документи: ДБН 360, СП 42-123-5777, СП 5781. Використані літературні джерела лекції: [1], [7], [10], [11] — за списком літератури курсу.</p>
+  </section>
+
+  <footer>PUET · Проектування закладів ресторанного господарства · інтерактивний посібник до лекції 5</footer>
+</div>
+
+<button id="toTop" aria-label="Нагору">▲</button>
+
+<script>const FLOW_STYLE='chevron';
+const tabs=document.querySelectorAll('#tabsNav button'), panels=document.querySelectorAll('section.panel');
+tabs.forEach(btn=>btn.addEventListener('click',()=>{tabs.forEach(b=>b.classList.remove('active'));panels.forEach(p=>p.classList.remove('active'));btn.classList.add('active');document.getElementById(btn.dataset.t).classList.add('active');window.scrollTo({top:0,behavior:'smooth'});}));
+document.querySelectorAll('.acc-head').forEach(h=>h.addEventListener('click',()=>{const it=h.parentElement;it.classList.toggle('open');const b=it.querySelector('.acc-body');b.style.maxHeight=it.classList.contains('open')?b.scrollHeight+'px':0;}));
+const FILLS=['f-p','f-s','f-a'];
+
+/* ---- flows (algorithm mind maps) ---- */
+function flow(id,steps){
+  const n=steps.length,W=1000,H=170,gap=FLOW_STYLE==='chevron'?4:FLOW_STYLE==='block'?30:34,w=(W-gap*(n-1))/n;let s='';
+  steps.forEach((st,i)=>{
+    const x=i*(w+gap),cls=i===0?'f-p':FILLS[1+(i%2)],cx=x+w/2;
+    if(FLOW_STYLE==='block'){
+      s+=`<rect x="${x}" y="14" width="${w}" height="${H-20}" class="${cls}"/>`;
+      s+=`<rect x="${x}" y="14" width="${w}" height="5" class="f-a"/>`;
+      if(i<n-1) s+=`<path d="M${x+w+4},${H/2+4} H${x+w+gap-6}" class="s-p" stroke-width="2"/><path d="M${x+w+gap-12},${H/2-2} l7,6 l-7,6" fill="none" class="s-p" stroke-width="2"/>`;
+      s+=`<text x="${x+12}" y="42" class="t-w mono" font-size="12">${String(i+1).padStart(2,'0')} /</text>`;
+      st.forEach((ln,k)=>s+=`<text x="${cx}" y="${84+k*19}" text-anchor="middle" class="t-w ${k===0?'hd':''}" font-size="${k===0?14:12}">${ln}</text>`);
+      return;
+    }
+    if(FLOW_STYLE==='chevron'){
+      const tip=24,last=i===n-1;
+      const pts=`${x},18 ${x+w-(last?0:tip)},18 ${x+w},${last?18:H/2+4} ${x+w-(last?0:tip)},${H-10} ${x},${H-10}`+(i>0?` ${x+tip},${H/2+4}`:'');
+      s+=`<polygon points="${pts}" class="${cls}"/>`;
+      s+=`<polygon points="${cx-9},10 ${cx+9},10 ${cx},0" class="f-a"/>`;
+    }else{
+      s+=`<rect x="${x}" y="22" width="${w}" height="${H-34}" rx="${(H-34)/2>60?60:(H-34)/2}" class="${cls}"/>`;
+      s+=`<circle cx="${cx}" cy="22" r="20" class="f-w"/>`;
+      if(i<n-1) s+=`<g class="f-p"><path d="M${x+w+8},${H/2-2} l8,8 l-8,8 z"/><path d="M${x+w+18},${H/2-2} l8,8 l-8,8 z" opacity=".5"/></g>`;
+    }
+    s+=`<text x="${cx}" y="${FLOW_STYLE==='chevron'?58:29}" text-anchor="middle" class="${FLOW_STYLE==='chevron'?'t-w':'t-p'} hd" font-size="${FLOW_STYLE==='chevron'?24:17}">${String(i+1).padStart(2,'0')}</text>`;
+    st.forEach((ln,k)=>s+=`<text x="${cx+(FLOW_STYLE==='chevron'&&i>0?6:0)}" y="${82+k*19}" text-anchor="middle" class="t-w ${k===0?'hd':''}" font-size="${k===0?13.5:12}">${ln}</text>`);
+  });
+  document.getElementById(id).innerHTML=s;
+}
+flow('flow1',[['Мета','внутрішній простір,','взаємозв\'язки'],['План М 1:100','приміщення,','конструкції, обладнання'],['Форма','прямокутна,','1:1 … 1:2'],['Входи','роздільні для','гостей і персоналу'],['Доступність','пандуси, ліфти,','5 % місць']]);
+flow('flow2',[['Послідовність','7 кроків','розроблення'],['Висоти','поверх ≥ 3,3 м,','цехи 3,0–3,9 м'],['Коридори','1,3–1,8 м','за місткістю'],['Освітлення','природне в залах','і цехах'],['Орієнтація','склад — північ,','зали — південь']]);
+flow('flow3',[['Центрична','виробничі в центрі,','зали навколо'],['Поздовжні','одно- й','двобічна'],['Г, Т, кутова','корпуси під','прямим кутом'],['Поперечні','частини паралельно','короткими сторонами']]);
+flow('flow4',[['Одноповерхова','процес по','горизонталі'],['З підвалом','склад і техніка','внизу'],['Багатоповерхова','компактна,','дорожча'],['Сходи','окремі понад','50 місць'],['Ліфти','вантажні й','для гостей']]);
+flow('flow5',[['Площа ділянки','28…10 м²','на 1 місце'],['Зонування','відвідувачі й','виробнича зона'],['Проїзди','3,5 / 7 м,','розворот 12×12'],['Розриви','сміття ≥ 25 м,','червона лінія 6 м'],['Озеленення','≥ 15 %,','стоянка ≤ 200 м']]);
+
+/* ---- Task1 tags data ---- */
+const prec=[
+ {n:'Одноповерховість',d:'Переваги одноповерхових будівель: усі функціональні зони чітко пов\'язані між собою, виробничий процес іде лише по горизонталі, не потрібні сходи й підйомники. Поверховість визначається містобудівними та функціонально-технологічними вимогами.'},
+ {n:'Прямокутна форма',d:'Найприйнятніша форма в плані — прямокутна, близька до квадрата, без виступів і зайвих кутів; співвідношення сторін 1:1, 1:1,5, 1:2. Заклади невеликої потужності можуть мати складну форму (багатокутник, коло) відповідно до маркетингової концепції.'},
+ {n:'Роздільні входи',d:'Окремі входи для відвідувачів і персоналу; у житловому будинку вхід до закладу відокремлений від входу в будинок. Вхід персоналу через завантажувальну допускається при кількості місць не більше 100. Евакуаційних виходів — не менше двох.'},
+ {n:'Маломобільні відвідувачі',d:'Пандуси, належні двері й тамбури, пристрої вертикального підйому (за відсутності ліфтів), пристосування для людей з інвалідністю; при обслуговуванні офіціантами — не менше 5 % місць у залах для відвідувачів на кріслах колісних.'}];
+(function(){
+  let s='';const pos=[[30,30],[30,150],[230,30],[230,150]];
+  pos.forEach((p,i)=>{s+=`<path d="M${p[0]+170},${p[1]+45} C${430},${p[1]+45} ${400},135 ${470},135" class="s-m" stroke-width="2.5" fill="none" stroke-dasharray="2 7" stroke-linecap="round"/>`;});
+  pos.forEach((p,i)=>{s+=`<g class="hotspot" data-k="${i}"><rect x="${p[0]}" y="${p[1]}" width="170" height="90" rx="26" class="${FILLS[i%3]===FILLS[0]?'f-s':FILLS[i%3]}"/><circle cx="${p[0]+28}" cy="${p[1]+28}" r="15" class="f-w"/><text x="${p[0]+28}" y="${p[1]+33}" text-anchor="middle" class="t-p hd" font-size="13">0${i+1}</text><text x="${p[0]+18}" y="${p[1]+70}" class="t-w hd" font-size="13.5">${prec[i].n}</text></g>`;});
+  s+=`<circle cx="545" cy="135" r="80" class="f-l"/><circle cx="545" cy="135" r="64" class="f-p"/><text x="545" y="130" text-anchor="middle" class="t-w hd" font-size="16">ПЛАН</text><text x="545" y="152" text-anchor="middle" class="t-w hd" font-size="16">М 1:100</text>`;
+  const st=document.getElementById('precStage');st.innerHTML=s;
+  st.querySelectorAll('.hotspot').forEach(g=>g.addEventListener('click',()=>{st.querySelectorAll('.hotspot').forEach(x=>x.classList.remove('sel'));g.classList.add('sel');const p=prec[+g.dataset.k];document.getElementById('anatomyOut').innerHTML=`<b>${p.n}:</b> ${p.d}`;}));
+})();
+
+/* ---- Task2 timeline (design sequence) ---- */
+const tl=[{y:'01',t:'Конфігурація',d:'Вибір конфігурації та поверховості будівлі — залежно від типу й потужності закладу, схеми технологічного процесу, ділянки та клімату.'},
+ {y:'02',t:'Вертикальні зв\'язки',d:'Попереднє вирішення вертикальних зв\'язків (сходи, ліфти) — якщо поверхів більше одного.'},
+ {y:'03',t:'Зони будівлі',d:'Визначення зон: для відвідувачів, виробництва, складських, адміністративно-побутових, технічних приміщень.'},
+ {y:'04',t:'Входи',d:'Кількість входів і їх обладнання тамбурами; роздільні входи для відвідувачів і персоналу; евакуаційних виходів — не менше двох.'},
+ {y:'05',t:'Коридори',d:'Вирішення основних горизонтальних зв\'язків — коридорів, з урахуванням транспортування продуктів, руху персоналу й евакуації.'},
+ {y:'06',t:'Приміщення',d:'Проектування приміщень по зонах; потоковий процес без зустрічних потоків сировини, напівфабрикатів, продукції, посуду; без перетину шляхів відвідувачів і персоналу.'},
+ {y:'07',t:'Перевірка',d:'Перевірка прийнятих рішень на відповідність технологічним, протипожежним, санітарним і будівельним нормам та правилам.'}];
+let tlN=0,tlTimer=null,tlSel=-1;
+function drawTL(){
+  const xs=tl.map((_,i)=>90+i*(820/(tl.length-1)));let s=`<rect x="60" y="104" width="880" height="12" rx="6" class="f-l"/>`;
+  if(tlN>0) s+=`<rect x="60" y="104" width="${xs[tlN-1]-60}" height="12" rx="6" class="f-s"/>`;
+  tl.forEach((e,i)=>{const on=i<tlN,x=xs[i],up=i%2===0;
+    s+=`<g class="tl-dot ${on?'':'off'} ${tlSel===i?'sel':''}" data-i="${i}"><circle cx="${x}" cy="110" r="32" class="${on?FILLS[i%3]:'f-l'}"/><circle cx="${x}" cy="110" r="24" class="f-w"/><text x="${x}" y="115" text-anchor="middle" class="t-p hd" font-size="${e.y.length>6?9:e.y.length>4?11:15}">${e.y}</text></g>`;
+    if(on){s+=`<rect x="${x-66}" y="${up?22:162}" width="132" height="34" rx="17" class="${FILLS[i%3]}"/><text x="${x}" y="${up?44:184}" text-anchor="middle" class="t-w hd" font-size="12">${e.t}</text>`;}
+  });
+  const st=document.getElementById('tlStage');st.innerHTML=s;
+  st.querySelectorAll('.tl-dot').forEach(g=>g.addEventListener('click',()=>{const i=+g.dataset.i;if(i>=tlN)return;tlSel=i;document.getElementById('tlLog').innerHTML=`<b>${tl[i].y} · ${tl[i].t}:</b> ${tl[i].d}`;drawTL();}));
+}
+function tlStep(){if(tlN>=tl.length){clearInterval(tlTimer);tlTimer=null;document.getElementById('tlLog').innerHTML='✓ Усі кроки пройдено. Натисніть на будь-яку точку, щоб перечитати крок.';return;}tlN++;tlSel=tlN-1;const e=tl[tlSel];document.getElementById('tlLog').innerHTML=`<b>${e.y} · ${e.t}:</b> ${e.d}`;drawTL();}
+document.getElementById('tlStart').onclick=()=>{clearInterval(tlTimer);tlN=0;tlSel=-1;tlStep();tlTimer=setInterval(tlStep,1700);};
+document.getElementById('tlStep').onclick=()=>{clearInterval(tlTimer);tlTimer=null;tlStep();};
+document.getElementById('tlReset').onclick=()=>{clearInterval(tlTimer);tlTimer=null;tlN=0;tlSel=-1;document.getElementById('tlLog').textContent='Готово. Натисніть «Старт», щоб пройти всі кроки.';drawTL();};
+drawTL();
+
+/* ---- Task3 schemes ---- */
+function svgBox(x,y,w,h,cls,lines,tcls,fs,hd){let s=`<rect x="${x}" y="${y}" width="${w}" height="${h}" class="${cls}"${cls==='f-w'?' style="stroke:var(--a);stroke-width:1.5"':''}/>`;
+  const lh=fs*1.25, y0=y+h/2-(lines.length-1)*lh/2+fs*.36;
+  lines.forEach((l,k)=>s+=`<text x="${x+w/2}" y="${(y0+k*lh).toFixed(1)}" text-anchor="middle" class="${tcls}${hd?' hd':''}" font-size="${fs}">${l}</text>`);return s;}
+const T=(x,y,t,cls='t-w',fs=14,anchor='middle')=>`<text x="${x}" y="${y}" text-anchor="${anchor}" class="${cls} hd" font-size="${fs}">${t}</text>`;
+const SCH=[
+ ()=>`<rect x="330" y="20" width="340" height="260" class="f-s"/>`+svgBox(420,90,160,120,'f-p',['Виробничі','приміщення'],'t-w',15,true)+T(500,58,'Зала')+T(500,256,'Зала')+T(375,155,'Зала')+T(625,155,'Зала'),
+ ()=>`<rect x="200" y="12" width="600" height="40" fill="none" class="s-m" stroke-width="2" stroke-dasharray="6 6"/>`+T(500,38,'Тераса / літній майданчик','t-t',13)+svgBox(200,56,600,100,'f-s',['Зала (вздовж одного фасаду)'],'t-w',16,true)+svgBox(200,156,600,100,'f-p',['Виробничі: гарячий, холодний цехи, мийна столового посуду'],'t-w',15,true),
+ ()=>svgBox(200,20,600,85,'f-s',['Зала (вздовж фасаду)'],'t-w',16,true)+svgBox(200,105,600,85,'f-p',['Неторговельні приміщення (у центрі)'],'t-w',15,true)+svgBox(200,190,600,85,'f-s',['Зала (вздовж фасаду)'],'t-w',16,true),
+ ()=>svgBox(220,30,560,100,'f-s',['Торговельний корпус'],'t-w',16,true)+svgBox(220,130,170,150,'f-p',['Неторговельний','корпус'],'t-w',15,true)+T(585,230,'корпуси поєднані під прямим кутом','t-t',13),
+ ()=>svgBox(200,30,600,100,'f-s',['Торговельні приміщення'],'t-w',16,true)+svgBox(415,130,170,150,'f-p',['Неторговельні'],'t-w',15,true)+T(700,230,'поєднання в центрі будівлі','t-t',13),
+ ()=>`<rect x="340" y="20" width="150" height="260" class="f-s"/><rect x="490" y="150" width="150" height="130" class="f-s"/>`+svgBox(490,20,150,130,'f-p',['Виробничі'],'t-w',15,true)+svgBox(340,225,80,55,'f-a',['Вестибюль'],'t-w',12,true)+T(415,120,'Зала 1')+T(565,220,'Зала 2')+`<path d="M310,20 V300 H670" fill="none" class="s-m" stroke-width="2" stroke-dasharray="3 6"/>`+T(300,160,'вулиця','t-t',12,'end')+T(500,320,'вулиця','t-t',12),
+ ()=>svgBox(240,60,260,180,'f-p',['Неторговельна','частина'],'t-w',16,true)+svgBox(500,60,260,180,'f-s',['Зала'],'t-w',16,true)+`<path d="M60,150 H228 M218,142 l10,8 l-10,8" fill="none" class="s-m" stroke-width="2.5"/><path d="M940,150 H772 M782,142 l-10,8 l10,8" fill="none" class="s-m" stroke-width="2.5"/>`+T(144,136,'сировина, персонал','t-t',12)+T(856,136,'відвідувачі','t-t',12),
+ ()=>svgBox(200,50,200,200,'f-s',['Зала'],'t-w',16,true)+svgBox(400,50,200,200,'f-p',['Неторговельні'],'t-w',15,true)+svgBox(600,50,200,200,'f-s',['Зала'],'t-w',16,true)];
+function drawScheme(i){const st=document.getElementById('schemeSvg'); st.innerHTML=SCH[i]()+`<g transform="translate(800,300)"><rect x="0" y="-11" width="14" height="14" class="f-s"/>${T(22,0,'торговельні','t-t',12,'start')}</g><g transform="translate(800,322)"><rect x="0" y="-11" width="14" height="14" class="f-p"/>${T(22,0,'виробничі / неторговельні','t-t',12,'start')}</g>`;
+  [...st.children].forEach((c,k)=>{c.style.opacity=0;c.style.transition=`opacity .45s ${k*0.04}s`;requestAnimationFrame(()=>c.style.opacity=1);});}
+const br=[
+ [{t:'Розміщення',d:'Виробничі приміщення в центрі будівлі, зали — навколо них. Будівля прямокутна, квадратна або кругла.'},{t:'Коли доцільна',d:'Для ЗРГ понад 200 місць із кількома залами.'},{t:'Недолік',d:'Велика відстань від окремих столів до лінії роздавальні та мийної столового посуду.'}],
+ [{t:'Розміщення',d:'Зала — вздовж одного фасаду, виробничі приміщення — вздовж іншого; зала довгою стороною приєднана до гарячого й холодного цехів, мийної столового посуду.'},{t:'Коли доцільна',d:'Для ЗРГ з однією залою на 50–300 місць.'},{t:'Переваги',d:'Легко прибудувати літні майданчики (тераси); зручний рух відвідувачів і персоналу, сировини й готової продукції.'}],
+ [{t:'Розміщення',d:'Зали — вздовж обох довгих фасадів, неторговельні приміщення — у центрі будівлі.'},{t:'Коли доцільна',d:'Для підприємств великої потужності.'},{t:'Недолік',d:'Потрібно влаштовувати верхнє освітлення у виробничих приміщеннях.'}],
+ [{t:'Розміщення',d:'Будівля з двох корпусів — торговельного й неторговельного, поєднаних під прямим кутом.'},{t:'Мийна',d:'Мийна столового посуду — у торговельній частині або біля гарячого цеху.'},{t:'Форма',d:'Два корпуси утворюють у плані літеру Г.'}],
+ [{t:'Розміщення',d:'Схема подібна до Г-подібної: неторговельні приміщення поєднуються з торговельними в центрі будівлі.'},{t:'Особливість',d:'Торговельна частина утворює «перекладину», неторговельна — «ніжку» літери Т.'},{t:'Відмінність від Г-подібної',d:'Корпуси поєднуються не в куті, а в центрі будівлі.'}],
+ [{t:'Розміщення',d:'План близький до квадрата: виробничі приміщення в одному куті, торговельні приєднані до них із двох боків; один кут торговельної частини — вестибюль.'},{t:'Коли доцільна',d:'На перехресті двох вулиць; для великих закладів (понад 200 місць) із кількома залами, кожна з окремою роздавальною від гарячого цеху.'},{t:'Особливості',d:'Кухню розміщують у центрі будівлі, мийні столового посуду — у торцях.'}],
+ [{t:'Розміщення',d:'Торговельна й неторговельна частини паралельні короткими сторонами; групи приміщень — послідовно в глибину будівлі.'},{t:'Потоки',d:'Сировина, напівфабрикати, страви й персонал — з одного торця, відвідувачі — з іншого.'},{t:'Зала',d:'Приєднана вужчою стороною до гарячого цеху, освітлення — з двох або трьох боків.'}],
+ [{t:'Розміщення',d:'Будівля з трьох частин, паралельних короткими сторонами.'},{t:'Центр',d:'Неторговельні приміщення розміщені в центрі.'},{t:'Краї',d:'Зали — по краях будівлі.'}]];
+document.querySelectorAll('#classBtns button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('#classBtns button').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.getElementById('evoOut').innerHTML=br[+b.dataset.c].map(d=>`<div class="card"><h4>${d.t}</h4><p style="margin:0">${d.d}</p></div>`).join('');drawScheme(+b.dataset.c);}));
+document.querySelector('#classBtns button').click();
+const sits=[['Ресторан на 260 місць із кількома залами; кухня в центрі, зали оточують її з усіх боків.',0],['Кафе з однією залою на 120 місць: зала вздовж головного фасаду, цехи — вздовж дворового; легко прибудувати терасу.',1],['Великий заклад: зали вздовж обох довгих фасадів, у виробничих приміщеннях — верхнє освітлення.',2],['Будівля на перехресті двох вулиць, план близький до квадрата; виробничі — в одному куті, зали — з двох боків.',3],['Недолік проекту: від окремих столів далеко до роздавальні й мийної столового посуду.',0],['Зала довгою стороною прилягає до гарячого й холодного цехів і мийної столового посуду.',1],['Неторговельні приміщення займають центральну смугу будівлі між двома залами вздовж фасадів.',2],['Один кут торговельної частини віддано під вестибюль, мийні столового посуду — у торцях.',3]];
+const bN=['центрична схема','поздовжня однобічна схема','поздовжня двобічна схема','кутова схема'];let trI=0,trS=0,trD=false;
+function showSit(){trD=false;document.getElementById('trCnt').textContent=`Ситуація ${trI+1} / ${sits.length} · рахунок ${trS}`;document.getElementById('trSit').textContent=sits[trI][0];document.querySelectorAll('#trBtns button').forEach(b=>b.classList.remove('right','wrong'));document.getElementById('trLog').textContent='Оберіть відповідь.';}
+document.querySelectorAll('#trBtns button').forEach(b=>b.addEventListener('click',()=>{if(trD)return;trD=true;const c=sits[trI][1];document.querySelector(`#trBtns [data-b="${c}"]`).classList.add('right');if(+b.dataset.b===c){trS++;document.getElementById('trLog').textContent=`✓ Правильно: ${bN[c]}.`;}else{b.classList.add('wrong');document.getElementById('trLog').textContent=`✗ Тут ${bN[c]}.`;}document.getElementById('trCnt').textContent=`Ситуація ${trI+1} / ${sits.length} · рахунок ${trS}`;}));
+document.getElementById('trNext').onclick=()=>{trI++;if(trI>=sits.length){document.getElementById('trLog').textContent=`Тренування завершено: ${trS} з ${sits.length}. Починаємо знову.`;trI=0;trS=0;}showSit();};
+showSit();
+
+/* ---- calculators ---- */
+const fmt=(v,d=1)=>Number(v).toLocaleString('uk-UA',{maximumFractionDigits:d,minimumFractionDigits:0});
+function btnGroup(id,cb){const g=document.getElementById(id);g.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{g.querySelectorAll('button').forEach(x=>x.classList.remove('active'));b.classList.add('active');cb();}));return ()=>g.querySelector('button.active').dataset.v;}
+(function(){ // building norms
+  const inp=document.getElementById('bSeats'), out=document.getElementById('bOut'); let fl,wt;
+  function calc(){const N=Math.max(0,Math.round(+inp.value||0)), F=+fl(), W=wt()==='1';
+    if(!N){out.innerHTML='Введіть кількість місць у залах.';return;}
+    const hp=N<=150?'3,0':N<=300?'3,3':'3,9';
+    const c=N<=100?['1,3 м','1,3 м']:N<=200?['1,5 м','1,5 м']:['1,8 м','1,8 м (2,7 м — з візками з піддонами)'];
+    let h=`<b>Висота поверху:</b> не менше 3,3 м.<br><b>Висота виробничих цехів:</b> не менше ${hp} м; гарячий цех і мийні — не нижче суміжних залів.`;
+    if(N<=50) h+=` Для вбудованого закладу до 50 місць допускається висота приміщень житлового будинку.`;
+    h+=`<br><b>Коридори:</b> виробничі — ${c[0]}, складські — ${c[1]}, службово-побутові — 1,3 м.`;
+    h+=`<br><b>Евакуаційні виходи:</b> не менше двох із будинку й з кожного поверху.`;
+    h+=`<br><b>Вхід персоналу через завантажувальну:</b> ${N<=100?'допускається (до 100 місць)':'не допускається (понад 100 місць)'}.`;
+    if(F>=2){h+=`<br><b>Сходи:</b> ${N>50?'окремі для відвідувачів і персоналу (понад 50 місць)':'окремі сходи за нормою не обов\'язкові (до 50 місць)'}; сходи персоналу — з можливістю евакуації відвідувачів.`;
+      h+=`<br><b>Вантажний ліфт:</b> потрібен, якщо виробничі приміщення розміщено у двох і більше рівнях (зокрема в підвалі).`;
+      h+=`<br><b>Ліфт для відвідувачів:</b> ${F>=4?'потрібен, якщо зала розміщена вище третього поверху':'не обов\'язковий (зала не вище третього поверху)'}; без пасажирських ліфтів — пристрої вертикального підйому для маломобільних відвідувачів.`;}
+    else h+=`<br><b>Вертикальні зв'язки:</b> не потрібні — процес іде лише по горизонталі.`;
+    h+=`<br><b>Місця для відвідувачів на кріслах колісних:</b> ${W?`не менше ${Math.ceil(Math.round(N*5)/100)} (5 % місць при обслуговуванні офіціантами)`:'норма 5 % у лекції встановлена для закладів з обслуговуванням офіціантами'}.`;
+    out.innerHTML=h;}
+  fl=btnGroup('bFl',calc); wt=btnGroup('bWt',calc); inp.addEventListener('input',calc); calc();
+})();
+(function(){ // plot
+  const S=document.getElementById('pSeats'), Ln=document.getElementById('pLen'), Wd=document.getElementById('pWid'), out=document.getElementById('pOut'); let hi;
+  const tb=[[50,28],[100,23],[200,14],[300,10]];
+  const norm=n=>{if(n<=50)return 28; if(n>=300)return 10; for(let i=0;i<3;i++){const[a,x]=tb[i],[b,y]=tb[i+1]; if(n<=b) return x+(y-x)*(n-a)/(b-a);} };
+  function calc(){const N=Math.max(0,Math.round(+S.value||0)), L=+Ln.value||0, W=+Wd.value||0, up=hi()==='1';
+    if(!N){out.innerHTML='Введіть кількість місць у залах.';return;}
+    const exact=tb.some(t=>t[0]===N), q=norm(N), A=N*q*(up?0.75:1);
+    let h=`<b>Норма на 1 місце:</b> ${fmt(q)} м²${exact||N<50||N>300?'':' (проміжне значення — лінійна інтерполяція таблиці 2, навчальне припущення)'}${N<50?' (менше 50 місць — прийнято як для 50)':''}${N>300?' (понад 300 місць — прийнято як для 300)':''}.`;
+    h+=`<br><b>Площа ділянки:</b> ${N} × ${fmt(q)}${up?' × 0,75':''} = ${fmt(A,0)} м²${up?' (будівля вища за два поверхи — −25 %)':''}.`;
+    h+=`<br><b>Озеленення:</b> не менше ${fmt(A*0.15,0)} м² (15 % ділянки), основний вид — газон.`;
+    const p1=Math.ceil(Math.round(N*10)/100), p2=Math.ceil(Math.round(N*15)/100);
+    h+=`<br><b>Автостоянка (ресторани й кафе міського значення):</b> ${p1}–${p2} машино-місць (10–15 на 100 місць), не далі 200 м від будинку.`;
+    const P=p2; let d; if(P<100) d='не менше 1 місця'; else if(P<=200) d=`не менше ${Math.ceil(P*0.15)} (15 %)`; else if(P>250) d=`не менше ${Math.ceil(P*0.10)} (10 %)`; else d='для стоянки на 201–250 місць лекція норму не наводить';
+    h+=`<br><b>Місця для транспорту осіб з інвалідністю:</b> ${d}.`;
+    h+=`<br><b>Майданчик перед входом:</b> ${fmt(N*0.15)} м² (0,15 м² на місце).`;
+    if(L) h+=`<br><b>Відстань від проїжджої частини до стін:</b> не менше ${L<20?'1,5':'3'} м (довжина будівлі ${L<20?'до':'від'} 20 м).`;
+    if(W) h+=`<br><b>Під'їзд пожежних автомобілів:</b> ${W<=18?'з одного боку (ширина до 18 м)':'з двох боків (ширина понад 18 м)'}.`;
+    h+=`<br><b>Завжди:</b> не ближче 6 м від червоної лінії; сміттєзбиральник — не ближче 25 м від вікон і дверей; проїзди 3,5 м (однобічні) / 7 м (двобічні); тупик — розворот 12 × 12 м.`;
+    out.innerHTML=h;}
+  hi=btnGroup('pFl',calc); [S,Ln,Wd].forEach(i=>i.addEventListener('input',calc)); calc();
+})();
+
+/* ---- Task5 plot area chart ---- */
+const sph={per:{w:[3,23/28*3,14/28*3,10/28*3],d:'Норма площі ділянки на 1 місце зменшується зі зростанням місткості: 28 → 23 → 14 → 10 м² для 50, 100, 200 і 300 місць.'},
+ per3:{w:[3*.75,23/28*3*.75,14/28*3*.75,10/28*3*.75],d:'Для будівель вищих за два поверхи площу зменшують на 25 %: 21; 17,25; 10,5; 7,5 м² на 1 місце.'},
+ tot:{w:[1400/1000,2300/1000,2800/1000,3000/1000],d:'Уся площа ділянки зростає повільніше за місткість: 1400, 2300, 2800 і 3000 м² для 50, 100, 200 і 300 місць.'},
+ tot3:{w:[1.05,1.725,2.1,2.25],d:'Для будівель вищих за два поверхи: 1050, 1725, 2100 і 2250 м² — на чверть менше.'}};
+function drawSphere(k){const names=['50 місць','100 місць','200 місць','300 місць'];let s='';
+  names.forEach((n,i)=>{const y=24+i*52,w=sph[k].w[i]*140;s+=`<text x="20" y="${y+26}" class="t-t hd" font-size="14">${n}</text><rect x="170" y="${y+6}" width="430" height="28" rx="14" class="f-l"/><rect x="170" y="${y+6}" width="${w}" height="28" rx="14" class="${FILLS[i%3]}" style="transition:width .4s"/>`;});
+  document.getElementById('renderStage').innerHTML=s;document.getElementById('renderDesc').textContent=sph[k].d;}
+document.querySelectorAll('#renderBtns button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('#renderBtns button').forEach(x=>x.classList.remove('active'));b.classList.add('active');drawSphere(b.dataset.r);}));
+drawSphere('per');
+const signs=['Ділянка чітко поділена на зону для відвідувачів і виробничу зону','Господарська зона вбудованого закладу — з боку будинку без вікон і входів у житло','Тупиковий проїзд має розворотний майданчик 12 × 12 м','Ширина проїздів — 3,5 м (однобічний) / 7 м (двобічний)','Забезпечено під\'їзд пожежних автомобілів','Сміттєзбиральник — не ближче 25 м від вікон і дверей','Озеленення — не менше 15 % ділянки','Стоянка — не далі 200 м від будинку','Тротуари — не вужчі 1,5 м, покриття не ковзке','Будинок — не ближче 6 м від червоної лінії'];
+const chk=document.getElementById('checks');chk.innerHTML=signs.map(s=>`<label><input type="checkbox">${s}</label>`).join('');
+function drawGauge(){const bx=[...chk.querySelectorAll('input')];bx.forEach(b=>b.parentElement.classList.toggle('on',b.checked));const n=signs.length,k=bx.filter(b=>b.checked).length,r=80,C=2*Math.PI*r;
+  document.getElementById('gauge').innerHTML=`<circle cx="110" cy="110" r="${r}" fill="none" class="s-l" stroke-width="20"/><circle cx="110" cy="110" r="${r}" fill="none" class="${k===n?'s-p':'s-a'}" stroke-width="20" stroke-linecap="round" stroke-dasharray="${C*k/n} ${C}" transform="rotate(-90 110 110)" style="transition:stroke-dasharray .4s"/><text x="110" y="120" text-anchor="middle" class="t-p hd" font-size="40">${k}/${n}</text><text x="110" y="144" text-anchor="middle" class="t-t" font-size="12">вимог</text>`;
+  document.getElementById('gaugeLog').textContent=k===n?'Генплан відповідає всім розглянутим вимогам благоустрою.':k>=n-3?`Майже готово: не виконано ще ${n-k} вимог(и).`:`Не виконано ${n-k} вимог: генплан потребує доопрацювання.`;}
+chk.addEventListener('change',drawGauge);drawGauge();
+
+/* ---- QUIZ ---- */
+const quiz=[
+ {q:'У якому масштабі оформлюють креслення плану об\'ємно-планувального рішення?',opts:['М 1:50','М 1:100','М 1:500','М 1:1000'],c:1},
+ {q:'З чого починається послідовність розроблення об\'ємно-планувального рішення?',opts:['З проектування приміщень по зонах','З вибору конфігурації та поверховості будівлі','З перевірки на відповідність нормам','З вирішення коридорів'],c:1},
+ {q:'Які співвідношення сторін прямокутної будівлі вважають найраціональнішими?',opts:['1:3, 1:4','1:1, 1:1,5, 1:2','2:3, 3:5','Будь-які'],c:1},
+ {q:'За якої місткості допускається вхід персоналу через завантажувальну?',opts:['Не більше 50 місць','Не більше 100 місць','Не більше 200 місць','За будь-якої'],c:1},
+ {q:'Скільки евакуаційних виходів мають бути з будинку й кожного поверху?',opts:['Один','Не менше двох','Не менше трьох','Не регламентується'],c:1},
+ {q:'Яку частку місць у залах при обслуговуванні офіціантами пристосовують для відвідувачів на кріслах колісних?',opts:['Не менше 1 %','Не менше 5 %','Не менше 10 %','Не менше 15 %'],c:1},
+ {q:'Якою має бути висота виробничих цехів у закладі на 151–300 місць?',opts:['Не менше 3,0 м','Не менше 3,3 м','Не менше 3,9 м','Не менше 2,5 м'],c:1},
+ {q:'Які приміщення допускається проектувати без природного освітлення?',opts:['Зали','Мийну кухонного посуду, буфет, хліборізку','Гарячий цех','Адміністративні'],c:1},
+ {q:'Куди орієнтують торговельні приміщення?',opts:['На північ і північний схід','На південь і південний схід','На захід','Не має значення'],c:1},
+ {q:'Від якої місткості потрібні окремі сходи для відвідувачів і персоналу?',opts:['Понад 20 місць','Понад 50 місць','Понад 150 місць','Понад 300 місць'],c:1},
+ {q:'Як розміщують приміщення за центричною схемою?',opts:['Зали в центрі, виробничі навколо','Виробничі в центрі, зали навколо','Зали й виробничі вздовж різних фасадів','Корпуси під прямим кутом'],c:1},
+ {q:'Для якого закладу рекомендована поздовжня однобічна схема?',opts:['Понад 500 місць із кількома залами','З однією залою на 50–300 місць','Лише для сезонних','Для закладів на перехресті'],c:1},
+ {q:'Який недолік поздовжньої двобічної схеми?',opts:['Неможливо прибудувати терасу','Потрібне верхнє освітлення у виробничих приміщеннях','Велика відстань до мийної','Немає місця для вестибюля'],c:1},
+ {q:'Яка норма площі ділянки на 1 місце для закладу на 100 місць?',opts:['28 м²','23 м²','14 м²','10 м²'],c:1},
+ {q:'Яку частку ділянки відводять під зелені насадження?',opts:['Не менше 5 %','Не менше 15 %','Не менше 30 %','Не менше 50 %'],c:1}];
+quiz.forEach((it,i)=>{const n=it.opts.length,r=(i*3+1)%n; it.opts=it.opts.slice(r).concat(it.opts.slice(0,r)); it.c=(it.c-r+n)%n;});
+const qc=document.getElementById('quizContainer');let score=0,answered=new Set();
+quiz.forEach((it,qi)=>{const d=document.createElement('div');d.className='quiz-q';d.innerHTML=`<h4>${qi+1}. ${it.q}</h4>`+it.opts.map((o,oi)=>`<button class="quiz-opt" data-q="${qi}" data-o="${oi}">${o}</button>`).join('')+`<div class="quiz-fb" id="fb-${qi}"></div>`;qc.appendChild(d);});
+qc.addEventListener('click',e=>{if(!e.target.classList.contains('quiz-opt'))return;const qi=+e.target.dataset.q,oi=+e.target.dataset.o;if(answered.has(qi))return;answered.add(qi);
+  document.querySelectorAll(`.quiz-opt[data-q="${qi}"]`).forEach(o=>{o.disabled=true;if(+o.dataset.o===quiz[qi].c)o.classList.add('correct');else if(+o.dataset.o===oi)o.classList.add('wrong');});
+  if(oi===quiz[qi].c)score++;const fb=document.getElementById(`fb-${qi}`);fb.classList.add('show');fb.textContent=oi===quiz[qi].c?'✓ Правильно.':'✗ Неправильно. Правильна відповідь підсвічена вище.';document.getElementById('quizScore').textContent=`${score} / ${quiz.length}`;});
+
+
+/* ===== animation layer ===== */
+(function(){
+  // split hero title into words
+  const h1=document.querySelector('.hero h1'); h1.innerHTML=h1.textContent.trim().split(' ').map(w=>`<span class="w"><span>${w}</span></span>`).join(' ');
+  setTimeout(()=>h1.querySelectorAll('.w').forEach(w=>w.style.overflow='visible'),1300);
+  // chip counters
+  document.querySelectorAll('.chip b').forEach((b,i)=>{const n=+b.textContent;let v=0;b.textContent='0';setTimeout(()=>{const t=setInterval(()=>{v++;b.textContent=v;if(v>=n)clearInterval(t);},Math.max(40,600/n));},800+i*120);});
+  // progress + to top
+  const prog=document.getElementById('prog'),top=document.getElementById('toTop');
+  addEventListener('scroll',()=>{const h=document.documentElement,p=h.scrollTop/(h.scrollHeight-h.clientHeight||1);prog.style.width=(p*100)+'%';top.classList.toggle('show',h.scrollTop>500);},{passive:true});
+  top.onclick=()=>scrollTo({top:0,behavior:'smooth'});
+  // tab indicator
+  const nav=document.getElementById('tabsNav'),ind=document.createElement('span');ind.id='tabInd';nav.appendChild(ind);
+  function moveInd(){const a=nav.querySelector('button.active');if(!a)return;ind.style.left=a.offsetLeft+'px';ind.style.top=a.offsetTop+'px';ind.style.width=a.offsetWidth+'px';ind.style.height=a.offsetHeight+'px';}
+  nav.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{setTimeout(()=>{moveInd();revealPanel();},10);}));
+  addEventListener('resize',moveInd); setTimeout(moveInd,50); document.fonts && document.fonts.ready.then(moveInd);
+  // scroll reveal
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}}),{threshold:.12});
+  function revealPanel(){
+    const p=document.querySelector('section.panel.active');if(!p)return;
+    p.querySelectorAll('.rv,.mindmap-wrap,h3').forEach(el=>{el.classList.remove('in');});
+    p.querySelectorAll(':scope > *:not(h2)').forEach((el,i)=>{el.classList.add('rv');el.style.setProperty('--d',Math.min(i,6)*0.06+'s');});
+    p.querySelectorAll('.card,.step,.quiz-q,.acc-item,.debate-card').forEach((el,i)=>{el.classList.add('rv');el.style.setProperty('--d',(i%6)*0.07+'s');});
+    requestAnimationFrame(()=>p.querySelectorAll('.rv,.mindmap-wrap,h3').forEach(el=>io.observe(el)));
+    // stagger svg children of mindmaps
+    p.querySelectorAll('.mindmap-wrap svg').forEach(svg=>[...svg.children].forEach((c,i)=>c.style.transitionDelay=(i*0.05)+'s'));
+  }
+  revealPanel();
+  // ripple
+  document.addEventListener('click',e=>{const b=e.target.closest('.btn,.render-btns button,nav.tabs button');if(!b)return;const r=b.getBoundingClientRect(),s=document.createElement('span'),d=Math.max(r.width,r.height);s.className='ripple';s.style.cssText=`width:${d}px;height:${d}px;left:${e.clientX-r.left-d/2}px;top:${e.clientY-r.top-d/2}px`;if(getComputedStyle(b).position==='static')b.style.position='relative';b.style.overflow='hidden';b.appendChild(s);setTimeout(()=>s.remove(),600);});
+  // confetti on correct quiz answers
+  function confetti(x,y){for(let i=0;i<16;i++){const c=document.createElement('i');c.className='cf';c.style.left=x+'px';c.style.top=y+'px';c.style.background=i%3===0?'var(--p)':i%3===1?'#E33C2A':'var(--a2)';const a=Math.random()*Math.PI*2,r=60+Math.random()*80;c.style.setProperty('--x',Math.cos(a)*r+'px');c.style.setProperty('--y',Math.sin(a)*r+'px');document.body.appendChild(c);setTimeout(()=>c.remove(),950);}}
+  document.getElementById('quizContainer').addEventListener('click',e=>{const o=e.target.closest('.quiz-opt');if(!o)return;setTimeout(()=>{if(o.classList.contains('correct'))confetti(e.clientX,e.clientY);const sc=document.getElementById('quizScore');sc.classList.remove('bump');void sc.offsetWidth;sc.classList.add('bump');},10);});
+  document.getElementById('trBtns').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.classList.contains('right'))confetti(e.clientX,e.clientY);});
+  // result-box flash on change
+  document.querySelectorAll('.result-box').forEach(rb=>new MutationObserver(()=>{rb.classList.remove('flash');void rb.offsetWidth;rb.classList.add('flash');}).observe(rb,{childList:true,characterData:true,subtree:true}));
+  // trainer sit fade
+  const sit=document.getElementById('trSit');document.getElementById('trNext').addEventListener('click',()=>{sit.style.opacity=0;setTimeout(()=>sit.style.opacity=1,60);},true);
+  // hero parallax
+  const deco=document.querySelector('.hero-deco');addEventListener('mousemove',e=>{if(scrollY>500)return;const x=(e.clientX/innerWidth-.5)*14,y=(e.clientY/innerHeight-.5)*10;deco.style.transform=`translate(${x}px,${y}px) scale(1.1)`;},{passive:true});
+  deco.style.transition='transform .3s ease-out'; deco.style.transformOrigin='center'; deco.style.transform='scale(1.1)';
+})();
+
+
+/* ===== extra: progress line, scroll-linked, flip cards, timeline & gauge anim ===== */
+(function(){
+  const nav=document.getElementById('tabsNav'), hero=document.querySelector('header.hero'), marq=document.querySelector('.marq');
+  let lastY=scrollY, vel=0;
+  function onScroll(){
+    const h=document.documentElement, p=Math.min(1,h.scrollTop/((h.scrollHeight-h.clientHeight)||1));
+    nav.style.setProperty('--pp',(p*100).toFixed(1)+'%'); nav.dataset.pp=Math.round(p*100)+'%';
+    const hr=hero.getBoundingClientRect(); hero.style.setProperty('--hs',Math.max(0,Math.min(1,-hr.top/hr.height)).toFixed(3)); const hsv=Math.max(0,Math.min(1,-hr.top/hr.height)); hero.querySelectorAll('.chip').forEach(c=>{ if(hsv>0){c.style.opacity=(1-hsv*.9).toFixed(3); c._faded=1;} else if(c._faded){c.style.opacity='1'; c._faded=0;} });
+    document.querySelectorAll('section.panel.active h2').forEach(h2=>{const r=h2.getBoundingClientRect();h2.style.setProperty('--sp',Math.max(-1,Math.min(1,(innerHeight/2-r.top)/innerHeight)).toFixed(3));});
+    vel=scrollY-lastY; lastY=scrollY; marq.style.transform=`skewY(${Math.max(-2,Math.min(2,vel*.08))}deg)`; clearTimeout(marq._t); marq._t=setTimeout(()=>marq.style.transform='skewY(0)',120);
+  }
+  addEventListener('scroll',onScroll,{passive:true}); addEventListener('resize',onScroll); onScroll();
+
+  // extra scroll reveals
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}}),{threshold:.1});
+  function prep(){const p=document.querySelector('section.panel.active');if(!p)return;
+    p.querySelectorAll('.step,.acc-item,.checks label').forEach((el,i)=>{el.classList.remove('rv','in');el.classList.add('rv-l');el.classList.remove('in');el.style.setProperty('--d',(i%7)*0.06+'s');io.observe(el);});
+    p.querySelectorAll('table tr').forEach((el,i)=>{el.classList.remove('in');el.classList.add('rv-r');el.style.setProperty('--d',i*0.06+'s');io.observe(el);});
+    p.querySelectorAll('.flip,.debate-card,.card').forEach((el,i)=>{el.classList.remove('rv','in');el.classList.add('rv-z');el.style.setProperty('--d',(i%4)*0.1+'s');io.observe(el);});
+    onScroll();
+  }
+  nav.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>setTimeout(prep,30)));
+  prep();
+
+  // flip cards (01)
+  const fg=document.getElementById('flipGrid');
+  fg.innerHTML=prec.map((p,i)=>`<div class="flip"><div class="flip-in"><div class="face front"><span class="n">0${i+1}</span><h4>${p.n}</h4><small>↻ натисніть, щоб перевернути</small></div><div class="face back"><b>${p.n}</b>${p.d}<small>↻ назад</small></div></div></div>`).join('');
+  fg.querySelectorAll('.flip').forEach(f=>f.addEventListener('click',()=>f.classList.toggle('on')));
+
+  // timeline animation
+  let prevN=0, prevW=0;
+  const _drawTL=drawTL;
+  drawTL=function(){
+    _drawTL();
+    const st=document.getElementById('tlStage');
+    if(tlN>prevN){const d=st.querySelector(`.tl-dot[data-i="${tlN-1}"]`); if(d) d.classList.add('new');
+      const lbls=st.querySelectorAll('rect.f-p,rect.f-s,rect.f-a'); }
+    const fill=st.querySelectorAll('rect')[1];
+    if(fill && tlN>0){const w=+fill.getAttribute('width'); fill.style.width=prevW+'px'; fill.getBoundingClientRect(); fill.style.transition='width .7s cubic-bezier(.2,.8,.2,1)'; requestAnimationFrame(()=>fill.style.width=w+'px'); prevW=w;} else prevW=0;
+    // labels of the newest event
+    if(tlN>prevN){const all=[...st.children]; const i=tlN-1; all.forEach(el=>{ if(el.tagName==='rect'&&el!==fill&&el!==st.children[0]){} });
+      const rects=[...st.querySelectorAll(':scope > rect')].slice(2), texts=[...st.querySelectorAll(':scope > text')];
+      if(rects[i]) rects[i].classList.add('lbl-new'); if(texts[i]) texts[i].classList.add('lbl-new');}
+    prevN=tlN;
+  };
+  // autoplay timeline the first time tab 02 opens
+
+
+
+  // sphere bars animation (05)
+  let sPrev=null;
+  const _ds=drawSphere;
+  drawSphere=function(k){
+    _ds(k);
+    const st=document.getElementById('renderStage'), rects=[...st.querySelectorAll('rect')].filter((_,i)=>i%2===1), dots=[...st.querySelectorAll('circle')];
+    const targets=rects.map(r=>+r.getAttribute('width'));
+    rects.forEach((r,i)=>{r.style.transition='none'; r.style.width=(sPrev?sPrev[i]:0)+'px'; r.getBoundingClientRect();
+      r.style.transition=`width .8s cubic-bezier(.2,.8,.2,1) ${i*0.08}s`; requestAnimationFrame(()=>r.style.width=targets[i]+'px');});
+    dots.forEach((d,i)=>{d.style.opacity=0; d.style.transition=`opacity .3s ${0.45+i*0.04}s`; requestAnimationFrame(()=>d.style.opacity=1);});
+    const desc=document.getElementById('renderDesc'); desc.style.transition='none'; desc.style.opacity=0; desc.style.transform='translateY(8px)'; desc.getBoundingClientRect();
+    desc.style.transition='opacity .5s .2s, transform .5s .2s'; desc.style.opacity=1; desc.style.transform='none';
+    sPrev=targets;
+  };
+  nav.querySelector('[data-t="t-task5"]').addEventListener('click',()=>{sPrev=null;const a=document.querySelector('#renderBtns button.active');setTimeout(()=>drawSphere(a.dataset.r),450);});
+  // gauge animation
+  let gPrev=0;
+  const _dg=drawGauge;
+  drawGauge=function(){
+    const k=[...document.querySelectorAll('#checks input')].filter(b=>b.checked).length;
+    _dg();
+    const arc=document.querySelectorAll('#gauge circle')[1], C=2*Math.PI*80;
+    arc.style.transition='none'; arc.setAttribute('stroke-dasharray',`${C*gPrev/signs.length} ${C}`); arc.getBoundingClientRect();
+    arc.style.transition='stroke-dasharray .8s cubic-bezier(.2,.8,.2,1)'; requestAnimationFrame(()=>arc.setAttribute('stroke-dasharray',`${C*k/signs.length} ${C}`));
+    const t=document.querySelector('#gauge text'); let v=gPrev; const step=k>v?1:-1; t.textContent=v+'/'+signs.length;
+    if(k!==v){const iv=setInterval(()=>{v+=step;t.textContent=v+'/'+signs.length;if(v===k)clearInterval(iv);},110);}
+    gPrev=k;
+  };
+  document.getElementById('checks').addEventListener('change',drawGauge);
+  nav.querySelector('[data-t="t-task5"]').addEventListener('click',()=>{gPrev=0;setTimeout(drawGauge,500);});
+})();
+
+/* ===== final layer: tilt, map navigation, spotlight, theme ===== */
+(function(){
+  const root=document.documentElement, nav=document.getElementById('tabsNav');
+  // --- navigation from schemas
+  function goTo(id,c){const b=nav.querySelector(`[data-t="${id}"]`); if(!b) return; b.click();
+    setTimeout(()=>{const p=document.getElementById(id); const y=p.getBoundingClientRect().top+scrollY-nav.offsetHeight-14; scrollTo({top:y,behavior:'smooth'});
+      if(c!==undefined){const cb=document.querySelector(`#classBtns [data-c="${c}"]`); cb&&cb.click();}},60);}
+  document.querySelectorAll('.mapnode').forEach(n=>n.addEventListener('click',()=>goTo(n.dataset.go,n.dataset.c)));
+  // --- depth parallax of nodes inside schemas
+  document.querySelectorAll('.mindmap-wrap').forEach(w=>{const nodes=w.querySelectorAll('.mapnode');if(!nodes.length)return;
+    w.addEventListener('pointermove',e=>{const r=w.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+      nodes.forEach(n=>{const d=+n.dataset.depth||0;n.style.translate=`${(-x*d*8).toFixed(1)}px ${(-y*d*6).toFixed(1)}px`;});});
+    w.addEventListener('pointerleave',()=>nodes.forEach(n=>n.style.translate='0 0'));});
+  // --- tilt
+  const TILT='.card,.step,.debate-card,.mindmap-wrap,.sim-stage,.quiz-q,.result-box,.flip,.chip,.acc-item,.sim-log,table';
+  // Hover is tested against the element's untransformed layout box (cached, page coordinates),
+  // not its tilted shape: otherwise at an edge or corner the tilt moves the card out from under
+  // the cursor, the hover drops, the card comes back and it flickers.
+  // Tilt and lift are driven by a critically damped spring, so a card starts moving from rest,
+  // speeds up and settles, instead of jumping on the first frame.
+  // Spotlight and tilt share one animation frame: all layout reads first, then all style writes.
+  const tiltOn=new Set(); let PX=-1e5, PY=-1e5, fRaf=0, fLast=0, spotDirty=false;
+  const noTilt=matchMedia('(prefers-reduced-motion: reduce)');
+  const SK=140, SC=2*Math.sqrt(SK); // spring stiffness, critical damping
+  function layoutBox(el){ const op=el.offsetParent; if(!op) return null; const pr=op.getBoundingClientRect();
+    return {l:pr.left+scrollX+op.clientLeft+el.offsetLeft-op.scrollLeft, t:pr.top+scrollY+op.clientTop+el.offsetTop-op.scrollTop, w:el.offsetWidth, h:el.offsetHeight}; }
+  function schedule(){ if(!fRaf) fRaf=requestAnimationFrame(frame); }
+  function frame(now){ fRaf=0; const dt=Math.min(.05,fLast?(now-fLast)/1000:1/60); fLast=now;
+    // reads
+    for(const el of tiltOn){ const s=el._tilt; if(!s.box||now-s.boxT>400){ s.box=layoutBox(el); s.boxT=now; } }
+    const spot=spotDirty?spotRead():null; spotDirty=false;
+    // writes
+    if(spot) spotWrite(spot);
+    let busy=false;
+    for(const el of tiltOn){ const s=el._tilt, b=s.box;
+      const ready=!(el.classList.contains('rv-z')&&!el.classList.contains('in'));
+      const bx=b?b.l-scrollX:0, by=b?b.t-scrollY:0;
+      const inside=!!(ready&&b&&b.w&&b.h&&PX>=bx&&PX<=bx+b.w&&PY>=by&&PY<=by+b.h);
+      let tx=0,ty=0,tl=0; if(inside){ tx=-((PY-by)/b.h-.5)*s.max; ty=((PX-bx)/b.w-.5)*s.max; tl=1; }
+      if(inside!==s.in){ s.in=inside; el.classList.toggle('tilting',inside); }
+      for(let t=dt;t>1e-6;){ const h=Math.min(t,1/240); t-=h;
+        s.vx+=(SK*(tx-s.x)-SC*s.vx)*h; s.x+=s.vx*h;
+        s.vy+=(SK*(ty-s.y)-SC*s.vy)*h; s.y+=s.vy*h;
+        s.vl+=(SK*(tl-s.l)-SC*s.vl)*h; s.l+=s.vl*h; }
+      const rest=Math.abs(tx-s.x)+Math.abs(ty-s.y)<.01&&Math.abs(tl-s.l)<.004&&Math.abs(s.vx)+Math.abs(s.vy)<.05&&Math.abs(s.vl)<.02;
+      if(rest&&!inside){ s.x=s.y=s.l=s.vx=s.vy=s.vl=0; s.box=null; el.style.transform=''; el.style.transition=''; tiltOn.delete(el); continue; }
+      if(!rest) busy=true;
+      el.style.transform=`perspective(900px) rotateX(${s.x.toFixed(3)}deg) rotateY(${s.y.toFixed(3)}deg) translateY(${(-s.lift*s.l).toFixed(2)}px)`; }
+    if(busy) schedule(); else fLast=0; }
+  function bindTilt(el){ if(el._tilt) return; el.classList.add('tilt');
+    const max=el.matches('.mindmap-wrap,.sim-stage,table,.acc-item')?2:el.matches('.step,.sim-log,.result-box,.quiz-q')?2.5:6;
+    el._tilt={max, lift:max>=6?5:3, x:0,y:0,l:0,vx:0,vy:0,vl:0, in:false, box:null, boxT:0};
+    el.addEventListener('animationend',()=>{el.style.animation='none';el.style.opacity='1';});
+    el.addEventListener('pointerenter',e=>{ if(e.pointerType==='touch'||noTilt.matches) return;
+      PX=e.clientX; PY=e.clientY; if(!tiltOn.has(el)){ tiltOn.add(el); el._tilt.box=null; el.style.transition='box-shadow .45s ease-in-out'; } schedule(); });
+  }
+  // --- spotlight
+  const GLOW='.card,.step,.acc-item,.mindmap-wrap,.sim-stage,.quiz-q,.quiz-opt,.debate-card,.chip,.result-box,.sim-log,.checks label,.face,nav.tabs,table,.trainer,footer,.btn,.render-btns button';
+  const DARKSURF='.chip,.result-box,.trainer,.face.front,footer,.btn';
+  let glows=[];
+  function scan(){document.querySelectorAll(TILT).forEach(bindTilt);
+    glows=[...document.querySelectorAll(GLOW)]; glows.forEach(g=>{g.classList.add('glow'); if(g.matches(DARKSURF)) g.classList.add('on-dark');});}
+  scan(); new MutationObserver(()=>{clearTimeout(scan._t);scan._t=setTimeout(scan,80);}).observe(document.body,{childList:true,subtree:true});
+  const cg=document.createElement('div'); cg.id='cursorGlow'; document.body.prepend(cg);
+  let mx=-9999,my=-9999;
+  function spotRead(){ const out=[], H=innerHeight;
+    for(const g of glows){ const r=g.getBoundingClientRect(); if(r.bottom<-300||r.top>H+300) continue; out.push(g,r); }
+    return out; }
+  function spotWrite(list){ cg.style.transform=`translate(${mx}px,${my}px)`;
+    for(let i=0;i<list.length;i+=2){ const g=list[i], r=list[i+1];
+      const dx=mx<r.left?r.left-mx:mx>r.right?mx-r.right:0, dy=my<r.top?r.top-my:my>r.bottom?my-r.bottom:0;
+      if(dx>260||dy>260){ if(g._lit){g.style.setProperty('--mx','-999px');g._lit=0;} continue; }
+      g.style.setProperty('--mx',(mx-r.left)+'px'); g.style.setProperty('--my',(my-r.top)+'px'); g._lit=1; } }
+  addEventListener('pointermove',e=>{ mx=e.clientX; my=e.clientY; cg.style.opacity=1; spotDirty=true;
+    if(e.pointerType!=='touch'){ PX=mx; PY=my; } schedule(); },{passive:true});
+  addEventListener('scroll',()=>{ spotDirty=true; schedule(); },{passive:true});
+  document.addEventListener('pointerleave',()=>{ PX=PY=-1e5; schedule(); });
+  addEventListener('blur',()=>{ PX=PY=-1e5; schedule(); });
+  document.addEventListener('pointerleave',()=>cg.style.opacity=0);
+  // --- theme toggle
+  const tg=document.createElement('button'); tg.className='theme-tg'; tg.type='button'; tg.setAttribute('aria-label','Перемкнути тему');
+  tg.innerHTML='<span class="lbl">Тема</span><span class="sw"><i>☀</i></span>'; nav.appendChild(tg);
+  function apply(t){root.dataset.theme=t; tg.querySelector('i').textContent=t==='dark'?'☾':'☀'; tg.querySelector('.lbl').textContent=t==='dark'?'Темна':'Світла'; try{localStorage.setItem('puet-theme',t);}catch(e){} }
+  let saved=null; try{saved=localStorage.getItem('puet-theme');}catch(e){}
+  apply(saved || (matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));
+  tg.addEventListener('click',e=>{const next=root.dataset.theme==='dark'?'light':'dark';
+    if(!document.startViewTransition||matchMedia('(prefers-reduced-motion: reduce)').matches){apply(next);return;}
+    const x=e.clientX,y=e.clientY,r=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));
+    const vt=document.startViewTransition(()=>apply(next));
+    vt.ready.then(()=>root.animate({clipPath:[`circle(0px at ${x}px ${y}px)`,`circle(${r}px at ${x}px ${y}px)`]},{duration:650,easing:'cubic-bezier(.2,.8,.2,1)',pseudoElement:'::view-transition-new(root)'}));});
+  setTimeout(()=>window.dispatchEvent(new Event('resize')),100);
+})();
+
+/* ===== v2: hanging tags, persistent sphere bars ===== */
+(function(){
+  // --- tags
+  const lines=[['ОДНО-','ПОВЕРХОВІСТЬ'],['ПРЯМОКУТНА','ФОРМА'],['РОЗДІЛЬНІ','ВХОДИ'],['МАЛО-','МОБІЛЬНІ']];
+  const svg=document.getElementById('tagsSvg'); let s='';
+  s+=`<rect x="40" y="26" width="680" height="16" style="fill:var(--p)"/><rect class="tg-bar-r" x="40" y="26" width="160" height="16" style="fill:var(--s)"/>`;
+  for(let i=0;i<4;i++){const x=70+i*165, red=i%2===0, body=red?'var(--s)':'var(--p)', strip=red?'var(--p)':'var(--s)', txt=red?'#fff':'var(--on)', num=red?'var(--p)':'var(--s)';
+    s+=`<g transform="translate(${x},70)"><g class="tg-drop" style="--dd:${(i*0.14).toFixed(2)}s"><g class="tg-sway" data-i="${i}" style="--sd:${(-i*0.9).toFixed(1)}s">
+      <line x1="60" y1="-28" x2="60" y2="0" style="stroke:var(--a2)" stroke-width="2"/>
+      <rect class="body" x="0" y="0" width="120" height="210" style="fill:${body}"/>
+      <polygon points="0,0 120,0 120,24 0,24" style="fill:${strip}"/>
+      <circle cx="60" cy="12" r="6" style="fill:var(--bg)"/>
+      <polygon class="shine" points="80,24 120,24 120,90 50,210 20,210" style="fill:rgba(var(--hlrgb),.12)"/>
+      <text x="60" y="78" text-anchor="middle" font-family="Oswald" font-weight="700" font-size="34" style="fill:${num}">0${i+1}</text>
+      <text x="60" y="120" text-anchor="middle" font-family="Oswald" font-size="${lines[i].some(w=>w.length>10)?11:14}" style="fill:${txt}">${lines[i][0]}</text>
+      <text x="60" y="141" text-anchor="middle" font-family="Oswald" font-size="${lines[i].some(w=>w.length>10)?11:14}" style="fill:${txt}">${lines[i][1]}</text>
+      <rect x="40" y="168" width="40" height="4" style="fill:${txt}"/>
+      <text x="60" y="194" text-anchor="middle" font-family="Montserrat" font-size="10" letter-spacing="1.5" style="fill:${txt}">НАТИСНІТЬ</text>
+    </g></g></g>`;}
+  svg.innerHTML=s;
+  const stage=document.getElementById('tagStage');
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){stage.classList.remove('in');void stage.offsetWidth;stage.classList.add('in');}}),{threshold:.35});
+  io.observe(stage);
+  document.querySelector('[data-t="t-task1"]').addEventListener('click',()=>{stage.classList.remove('in');});
+  const out=document.getElementById('tagOut');
+  svg.querySelectorAll('.tg-sway').forEach(g=>g.addEventListener('click',()=>{
+    const was=g.classList.contains('sel'); svg.querySelectorAll('.tg-sway').forEach(x=>x.classList.remove('sel'));
+    if(was){out.innerHTML='Оберіть ярлик — він зупиниться, а тут з\'явиться пояснення.';return;}
+    g.classList.add('sel'); const p=prec[+g.dataset.i]; out.innerHTML=`<b>0${+g.dataset.i+1} · <em>${p.n}</em></b>${p.d}`;}));
+
+  // --- persistent sphere bars with animated dots
+  const names=['50 місць','100 місць','200 місць','300 місць'], st=document.getElementById('renderStage'); let built=false;
+  function build(){let q='';names.forEach((n,i)=>{const y=24+i*52;
+      q+=`<text x="20" y="${y+26}" class="t-t hd" font-size="14">${n}</text><rect x="170" y="${y+6}" width="430" height="28" class="f-l"/><rect class="bar ${FILLS[i%3]}" x="170" y="${y+6}" height="28" style="width:0px"/>`;
+      for(let j=0;j<3;j++) q+=`<circle class="sdot f-w" data-r="${i}" data-j="${j}" cx="${290+j*140}" cy="${y+20}" r="5"/>`;});
+    st.innerHTML=q; built=true;}
+  drawSphere=function(k){ if(!built) build();
+    const w=sph[k].w, bars=st.querySelectorAll('.bar');
+    bars.forEach((b,i)=>{b.style.transitionDelay=(i*0.07)+'s'; requestAnimationFrame(()=>b.style.width=(w[i]*140)+'px');});
+    st.querySelectorAll('.sdot').forEach(d=>{const i=+d.dataset.r,j=+d.dataset.j,on=j+1<=w[i]+1e-9;
+      if(on){d.classList.remove('off'); d.style.transitionDelay=(0.35+i*0.07+j*0.09)+'s'; d.classList.add('on');}
+      else if(d.classList.contains('on')){d.style.transitionDelay=(i*0.05)+'s'; d.classList.remove('on'); d.classList.add('off');}});
+    const desc=document.getElementById('renderDesc'); desc.style.transition='none'; desc.style.opacity=0; desc.style.transform='translateY(8px)'; desc.textContent=sph[k].d; desc.getBoundingClientRect();
+    desc.style.transition='opacity .5s .2s, transform .5s .2s'; desc.style.opacity=1; desc.style.transform='none';
+  };
+  const reset=()=>{built=false;};
+  document.querySelector('[data-t="t-task5"]').addEventListener('click',()=>{reset(); st.innerHTML='';});
+  drawSphere(document.querySelector('#renderBtns button.active').dataset.r);
+})();
+
+/* ===== concept graph ===== */
+(function(){
+  const NS='http://www.w3.org/2000/svg', svg=document.getElementById('cgSvg'), panel=document.getElementById('cgPanel'), stage=document.getElementById('cgStage');
+  if(!svg) return;
+  const SECS={1:['01','Рішення','t-task1'],2:['02','Норми','t-task2'],3:['03','Схеми','t-task3'],4:['04','Поверховість','t-task4'],5:['05','Благоустрій','t-task5']};
+  // [id, label, section, target selector, branch, definition]
+  const NODES=[
+    ['opr','Об\'ємно-планувальне рішення',1,'#flow1',null,'Раціональне розміщення приміщень і обладнання в об\'ємі будівлі за вимогами технологічного процесу.'],
+    ['plan','План М 1:100',1,'#flow1',null,'Креслення з розташуванням приміщень, конструкцій і схематично — обладнання.'],
+    ['config','Конфігурація',1,'#tagStage',null,'Прямокутна, близька до квадрата; 1:1, 1:1,5, 1:2.'],
+    ['entr','Роздільні входи',1,'#tagStage',null,'Для відвідувачів і персоналу; евакуаційних виходів — не менше двох.'],
+    ['mob','Маломобільні відвідувачі',1,'#tagStage',null,'Пандуси, підйомники, 5 % місць у залах, місця на стоянці.'],
+    ['existing','Існуюча будівля',1,'#flow1',null,'Проект за її габаритами; у житловому будинку — 1-й поверх із частковим використанням підвалу.'],
+    ['seq','Послідовність розроблення',2,'#tlStage',null,'7 кроків: від конфігурації до перевірки на відповідність нормам.'],
+    ['height','Висота приміщень',2,'#bOut',null,'Поверх ≥ 3,3 м; цехи 3,0 / 3,3 / 3,9 м за місткістю.'],
+    ['corr','Ширина коридорів',2,'#bOut',null,'1,3–1,8 м за місткістю; 2,7 м — з візками.'],
+    ['light','Природне освітлення',2,'#tlLog',null,'Рекомендоване в залах, цехах, адмінприміщеннях; без нього — мийна кухонного посуду, буфет, хліборізка.'],
+    ['orient','Орієнтація',2,'#tlLog',null,'Виробничі й складські — на північ і північний схід, торговельні — на південь і південний схід.'],
+    ['flowp','Потоковість',2,'#tlStage',null,'Без зустрічних потоків і перетину шляхів відвідувачів і персоналу.'],
+    ['central','Центрична схема',3,'#classBtns',0,'Виробничі в центрі, зали навколо; понад 200 місць.'],
+    ['long1','Поздовжня однобічна',3,'#classBtns',1,'Зала вздовж одного фасаду; одна зала на 50–300 місць.'],
+    ['long2','Поздовжня двобічна',3,'#classBtns',2,'Зали вздовж обох фасадів; велика потужність.'],
+    ['gshape','Г-подібна',3,'#classBtns',3,'Два корпуси під прямим кутом.'],
+    ['tshape','Т-подібна',3,'#classBtns',4,'Поєднання торговельних і неторговельних у центрі.'],
+    ['corner','Кутова схема',3,'#classBtns',5,'На перехресті; виробничі в куті, зали з двох боків.'],
+    ['cross','Поперечні схеми',3,'#classBtns',6,'Частини паралельні короткими сторонами; одно- й двобічна.'],
+    ['one','Одноповерхова будівля',4,'.debate-grid',null,'Процес лише по горизонталі; легко додати літні місця.'],
+    ['multi','Багатоповерхова будівля',4,'.debate-grid',null,'Компактна, для щільної забудови; дорожча, складніші зв\'язки.'],
+    ['base','Підвал (цоколь)',4,'.debate-grid',null,'Складські й технічні, можливо — побутові приміщення.'],
+    ['stairs','Сходи',4,'#flow4',null,'Окремі для відвідувачів і персоналу понад 50 місць.'],
+    ['lift','Ліфти',4,'#flow4',null,'Вантажні — для виробництва в 2+ рівнях; для гостей — зала вище 3-го поверху.'],
+    ['upper','Верхні поверхи',4,'.debate-grid',null,'Зали з роздачами, мийні столового посуду, гарячий цех.'],
+    ['plot','Площа ділянки',5,'#pOut',null,'28 / 23 / 14 / 10 м² на місце; понад 2 поверхи — −25 %.'],
+    ['zoning','Зонування ділянки',5,'#flow5',null,'Зона для відвідувачів і виробнича зона.'],
+    ['roads','Проїзди',5,'#flow5',null,'3,5 / 7 м; тупик — розворот 12 × 12 м.'],
+    ['fire','Пожежний під\'їзд',5,'#pOut',null,'З одного боку при ширині до 18 м, з двох — понад 18 м.'],
+    ['waste','Сміттєзбиральник',5,'#checks',null,'Не ближче 25 м від вікон і дверей; майданчик на 1,5 м більший.'],
+    ['green','Озеленення',5,'#pOut',null,'Не менше 15 % ділянки; основний вид — газон.'],
+    ['park','Автостоянка',5,'#pOut',null,'10–15 машино-місць на 100 місць; не далі 200 м.'],
+    ['redline','Червона лінія',5,'#checks',null,'Будинок — не ближче 6 м.']
+  ];
+  const EDGES=[['opr','plan','оформлюють'],['opr','config','включає'],['opr','entr','включає'],['opr','mob','враховує'],['opr','existing','варіант'],['config','one','визначає'],
+    ['opr','seq','розробляють за'],['seq','corr','крок'],['seq','flowp','вимога'],['seq','config','перший крок'],['height','corr','норми'],['light','orient','разом із'],['entr','corr','зв\'язки'],
+    ['one','central','схема'],['one','long1','схема'],['one','long2','схема'],['one','gshape','схема'],['one','tshape','схема'],['one','corner','схема'],['one','cross','схема'],['gshape','tshape','подібні'],['long2','light','верхнє освітлення'],['central','corner','понад 200 місць'],
+    ['multi','upper','розміщує'],['multi','stairs','потребує'],['multi','lift','потребує'],['one','base','варіант'],['upper','central','аналогічні схеми'],['mob','lift','підйомники'],['config','multi','поверховість'],
+    ['plot','zoning','поділ'],['zoning','roads','включає'],['zoning','waste','виробнича зона'],['zoning','park','зона гостей'],['plot','green','15 %'],['roads','fire','під\'їзд'],['plot','redline','відступ'],['mob','park','місця на стоянці'],['multi','plot','−25 % площі']];
+  const W=1000,H=700;
+  const Q={1:[10,10,330,340],2:[348,10,652,340],3:[670,10,990,340],4:[10,358,414,690],5:[432,358,990,690]};
+  const A={}; for(const k in Q){const q=Q[k]; A[k]=[(q[0]+q[2])/2,(q[1]+q[3])/2];}
+  const N=NODES.map(n=>({id:n[0],l:n[1],s:n[2],t:n[3],c:n[4],d:n[5],deg:0,nb:[]})), by={}; N.forEach(n=>by[n.id]=n);
+  const E=EDGES.map(e=>({a:by[e[0]],b:by[e[1]],l:e[2]})); E.forEach(e=>{e.a.deg++;e.b.deg++;e.a.nb.push(e);e.b.nb.push(e);});
+  const R=n=>9+Math.min(15,n.deg*1.6), other=(e,n)=>e.a===n?e.b:e.a;
+  const wrapL=l=>{ if(l.length<=14||l.indexOf(' ')<0) return [l]; const sp=[...l.matchAll(/ /g)].map(m=>m.index); const c=sp.reduce((a,b)=>Math.abs(b-l.length/2)<Math.abs(a-l.length/2)?b:a); return [l.slice(0,c),l.slice(c+1)]; };
+  N.forEach(n=>{n.lines=wrapL(n.l); n.hw=Math.max(R(n),Math.max(...n.lines.map(x=>x.length))*3.7+6); n.lh=6+n.lines.length*15;});
+  const clampQ=n=>{const q=Q[n.s],r=R(n); n.x=Math.max(q[0]+n.hw+12,Math.min(q[2]-n.hw-12,n.x)); n.y=Math.max(q[1]+r+52,Math.min(q[3]-r-n.lh-10,n.y));};
+  let seed=20261; const rnd=()=>{seed=(seed*1664525+1013904223)%4294967296; return seed/4294967296;};
+  N.forEach(n=>{const a=A[n.s]; n.x=a[0]+(rnd()-.5)*200; n.y=a[1]+(rnd()-.5)*160; n.vx=0; n.vy=0; clampQ(n);});
+  const T=500;
+  for(let t=0;t<T;t++){ const cool=1-t/T;
+    for(let i=0;i<N.length;i++) for(let j=i+1;j<N.length;j++){ const p=N[i],q=N[j],dx=q.x-p.x,dy=q.y-p.y,ex=dx*.55,d2=Math.max(ex*ex+dy*dy,1),d=Math.sqrt(d2),f=Math.min((p.s===q.s?4200:1800)/d2,7),ux=ex/d,uy=dy/d; p.vx-=ux*f;p.vy-=uy*f;q.vx+=ux*f;q.vy+=uy*f; }
+    E.forEach(e=>{ let dx=e.b.x-e.a.x,dy=e.b.y-e.a.y; const d=Math.max(Math.hypot(dx,dy),.01),k=e.a.s===e.b.s?(d-105)*.03:d*.0025; dx/=d;dy/=d; e.a.vx+=dx*k;e.a.vy+=dy*k;e.b.vx-=dx*k;e.b.vy-=dy*k; });
+    N.forEach(n=>{const a=A[n.s]; n.vx+=(a[0]-n.x)*.008; n.vy+=(a[1]-n.y)*.008; n.x+=n.vx*(.25+.75*cool); n.y+=n.vy*(.25+.75*cool); n.vx*=.55; n.vy*=.55; clampQ(n);});
+  }
+  for(let it=0;it<900;it++){ let moved=false;
+    for(let i=0;i<N.length;i++) for(let j=i+1;j<N.length;j++){ const p=N[i],q=N[j]; if(p.s!==q.s) continue;
+      const ox=(p.hw+q.hw+6)-Math.abs(q.x-p.x), oy=Math.min(p.y+R(p)+p.lh,q.y+R(q)+q.lh)-Math.max(p.y-R(p),q.y-R(q))+4;
+      if(ox<=0||oy<=0) continue; moved=true;
+      if(oy<ox){const s=(q.y>=p.y?1:-1)*oy/2; p.y-=s; q.y+=s;} else {const s=(q.x>=p.x?1:-1)*ox/2; p.x-=s; q.x+=s;}
+      clampQ(p); clampQ(q); }
+    if(!moved) break; }
+  const el=(tag,attrs,parent)=>{const x=document.createElementNS(NS,tag); Object.entries(attrs||{}).forEach(([k,v])=>x.setAttribute(k,v)); if(parent) parent.appendChild(x); return x;};
+  const defs=el('defs',{},svg);
+  defs.innerHTML=`<linearGradient id="cgFadeG" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#fff" stop-opacity=".6"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>`;
+  const gZ=el('g',{class:'cg-layer'},svg), gL=el('g',{class:'cg-layer'},svg), gE=el('g',{class:'cg-gE'},gL), gN=el('g',{},gL);
+  defs.insertAdjacentHTML('beforeend',`<linearGradient id="cgLabG" x1="0" x2="1" y1="0" y2="0"><stop offset="0" style="stop-color:var(--t)"/><stop offset=".7" style="stop-color:var(--t)"/><stop offset="1" style="stop-color:color-mix(in srgb, var(--t) 78%, var(--m))"/></linearGradient>`);
+  const CH=22, HEAD=46, PAD=10, GAP=10;
+  const Z={};
+  Object.keys(SECS).forEach((k,zi)=>{ const s=+k, q=Q[s];
+    const g=el('g',{class:'cg-zg s'+s,style:`--d:${(zi*0.09).toFixed(2)}s`},gZ);
+    const path=el('path',{class:'cg-zone'},g);
+    const gid='cgGl'+s; defs.insertAdjacentHTML('beforeend',`<radialGradient id="${gid}" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="80"><stop offset="0" style="stop-color:var(--s);stop-opacity:1"/><stop offset=".45" style="stop-color:var(--s);stop-opacity:.55"/><stop offset="1" style="stop-color:var(--s);stop-opacity:0"/></radialGradient>`);
+    const glow=el('path',{class:'cg-zglow',stroke:`url(#${gid})`},g);
+    const head=el('g',{class:'cg-zhead',style:`--d:${(0.1+zi*0.09).toFixed(2)}s`},g);
+    const mid='cgMask'+s, mk=el('mask',{id:mid,maskUnits:'userSpaceOnUse'},defs), mr=el('rect',{fill:'url(#cgFadeG)'},mk);
+    const sg=el('g',{mask:`url(#${mid})`},head), run=el('g',{class:'cg-run'},sg);
+    const lab=el('polygon',{class:'cg-zlab',fill:'url(#cgLabG)'},head);
+    const tx=el('text',{class:'cg-zt'},head); tx.textContent=SECS[s][0]+' · '+SECS[s][1].toUpperCase();
+    const tri=el('polygon',{class:'cg-znotch'},head);
+    const hs={}; ['l','r','t','b'].forEach(side=>{ hs[side]=el('rect',{class:'cg-hdl cg-hdl-'+side,'data-side':side},g); });
+    Z[s]={s,x:q[0],y:q[1],w:q[2]-q[0],h:q[3]-q[1],g,path,glow,grad:null,gid,lab,tx,tri,mr,run,hs,tw:0};
+  });
+  const nodesOf=s=>N.filter(n=>n.s===s);
+  function contentBox(z){ const ns=nodesOf(z.s); return {x0:Math.min(...ns.map(n=>n.x-n.hw))-PAD, x1:Math.max(...ns.map(n=>n.x+n.hw))+PAD, y0:Math.min(...ns.map(n=>n.y-R(n)))-HEAD, y1:Math.max(...ns.map(n=>n.y+R(n)+n.lh))+PAD}; }
+  const minW=z=>z.tw+CH+96;
+  function drawZone(z){ const {x,y,w,h}=z, x1=x+w, y1=y+h, C=CH;
+    const dd=`M${x+C},${y} H${x1-C} L${x1},${y+C} V${y1-C} L${x1-C},${y1} H${x+C} L${x},${y1-C} V${y+C} Z`; z.path.setAttribute('d',dd); z.glow.setAttribute('d',dd);
+    z.tri.setAttribute('points',`${x+4},${y+C+6} ${x+C+6},${y+4} ${x+C+6},${y+C+6}`);
+    const lx=x+C+11, ly=y+4, lh=C+2, lw=z.tw+26;
+    z.lab.setAttribute('points',`${lx},${ly} ${lx+lw+lh},${ly} ${lx+lw},${ly+lh} ${lx},${ly+lh}`);
+    z.tx.setAttribute('x',lx+13); z.tx.setAttribute('y',ly+lh/2+4.5);
+    const ex=x1-C-4, sx=lx+lw-24, sw=Math.max(30,ex-sx);
+    z.mr.setAttribute('x',lx+lw); z.mr.setAttribute('y',ly-10); z.mr.setAttribute('width',Math.max(20,ex-lx-lw)); z.run.setAttribute('data-lh',lh); z.mr.setAttribute('height',lh+20);
+    let p=''; for(let xx=sx-lh-28; xx<sx+sw+14; xx+=14) p+=`<polygon points="${xx+lh},${ly} ${xx+lh+6},${ly} ${xx+6},${ly+lh} ${xx},${ly+lh}"/>`;
+    z.run.innerHTML=p;
+    const T=12; z.hs.l.setAttribute('x',x-T/2); z.hs.l.setAttribute('y',y+C); z.hs.l.setAttribute('width',T); z.hs.l.setAttribute('height',Math.max(1,h-2*C));
+    z.hs.r.setAttribute('x',x1-T/2); z.hs.r.setAttribute('y',y+C); z.hs.r.setAttribute('width',T); z.hs.r.setAttribute('height',Math.max(1,h-2*C));
+    z.hs.t.setAttribute('x',x+C); z.hs.t.setAttribute('y',y-T/2); z.hs.t.setAttribute('width',Math.max(1,w-2*C)); z.hs.t.setAttribute('height',T);
+    z.hs.b.setAttribute('x',x+C); z.hs.b.setAttribute('y',y1-T/2); z.hs.b.setAttribute('width',Math.max(1,w-2*C)); z.hs.b.setAttribute('height',T); }
+  function measure(){ Object.values(Z).forEach(z=>{ let w=0; try{ w=z.tx.getComputedTextLength(); }catch(e){} z.tw=w||z.tx.textContent.length*8.6; }); }
+  // initial zone = content box, kept inside its own region (regions never overlap)
+  function initZones(){ measure(); Object.values(Z).forEach(z=>{ const q=Q[z.s], c=contentBox(z);
+    let x0=Math.max(q[0],c.x0-6), x1=Math.min(q[2],c.x1+6), y0=Math.max(q[1],c.y0-4), y1=Math.min(q[3],c.y1+6);
+    if(x1-x0<minW(z)){ const need=minW(z)-(x1-x0); x0=Math.max(q[0],x0-need/2); x1=Math.min(q[2],x0+minW(z)); }
+    Object.assign(z,{x:x0,y:y0,w:x1-x0,h:y1-y0}); drawZone(z); }); }
+  initZones();
+  document.fonts && document.fonts.ready.then(()=>{ measure(); Object.values(Z).forEach(drawZone); });
+  // collision helpers
+  const others=z=>Object.values(Z).filter(o=>o!==z);
+  const yOver=(a,o)=>a.y<o.y+o.h+GAP && a.y+a.h+GAP>o.y, xOver=(a,o)=>a.x<o.x+o.w+GAP && a.x+a.w+GAP>o.x;
+  function limitDX(z,dx){ others(z).forEach(o=>{ if(!yOver(z,o)) return;
+      if(dx>0 && o.x>=z.x+z.w) dx=Math.min(dx,o.x-GAP-(z.x+z.w)); if(dx<0 && o.x+o.w<=z.x) dx=Math.max(dx,o.x+o.w+GAP-z.x); });
+    if(dx<0) dx=Math.max(dx,2-z.x); if(dx>0) dx=Math.min(dx,W-2-(z.x+z.w)); return dx; }
+  function limitDY(z,dy){ others(z).forEach(o=>{ if(!xOver(z,o)) return;
+      if(dy>0 && o.y>=z.y+z.h) dy=Math.min(dy,o.y-GAP-(z.y+z.h)); if(dy<0 && o.y+o.h<=z.y) dy=Math.max(dy,o.y+o.h+GAP-z.y); });
+    if(dy<0) dy=Math.max(dy,2-z.y); if(dy>0) dy=Math.min(dy,H-2-(z.y+z.h)); return dy; }
+  function moveZone(z,dx,dy){ dx=limitDX(z,dx); z.x+=dx; dy=limitDY(z,dy); z.y+=dy;
+    if(dx||dy){ nodesOf(z.s).forEach(n=>{n.x+=dx; n.y+=dy; place(n);}); nodesOf(z.s).forEach(n=>n.nb.forEach(placeEdge)); drawZone(z); } }
+  function resizeZone(z,side,d){ const c=contentBox(z);
+    if(side==='r'){ let nx1=z.x+z.w+d; nx1=Math.max(nx1,c.x1,z.x+minW(z)); let dd=nx1-(z.x+z.w); if(dd>0) dd=limitDX(z,dd); z.w+=dd; }
+    if(side==='l'){ let nx0=z.x+d; nx0=Math.min(nx0,c.x0,z.x+z.w-minW(z)); let dd=nx0-z.x; if(dd<0) dd=limitDX(z,dd); z.x+=dd; z.w-=dd; }
+    if(side==='b'){ let ny1=z.y+z.h+d; ny1=Math.max(ny1,c.y1,z.y+HEAD+40); let dd=ny1-(z.y+z.h); if(dd>0) dd=limitDY(z,dd); z.h+=dd; }
+    if(side==='t'){ let ny0=z.y+d; ny0=Math.min(ny0,c.y0,z.y+z.h-HEAD-40); let dd=ny0-z.y; if(dd<0) dd=limitDY(z,dd); z.y+=dd; z.h-=dd; }
+    drawZone(z); }
+
+  E.forEach((e,i)=>{ e.el=el('line',{class:'cg-e'},gE); });
+  N.forEach((n,i)=>{
+    n.el=el('g',{class:'cg-n s'+n.s,tabindex:0,role:'button','aria-label':n.l+' — розділ '+SECS[n.s][0]},gN);
+    const pop=el('g',{class:'cg-pop',style:`--d:${(0.15+i*0.03).toFixed(2)}s`},n.el);
+    const r=R(n)*0.62, sc=el('g',{class:'cg-sc'},pop);
+    const sp=(14+((i*7)%17)).toFixed(0), dir=i%3===0?'reverse':'normal';
+    el('rect',{class:'cg-sqn',x:-r,y:-r,width:2*r,height:2*r,style:`--sp:${sp}s;--dir:${dir};animation-delay:-${(i*1.3).toFixed(1)}s`},sc);
+    const t=el('text',{y:R(n)+15,'text-anchor':'middle'},pop); n.lines.forEach((x,k)=>{const ts=el('tspan',{x:0,dy:k?14.5:0},t); ts.textContent=x;});
+  });
+  const place=n=>n.el.setAttribute('transform',`translate(${n.x.toFixed(1)} ${n.y.toFixed(1)})`);
+  const placeEdge=e=>{e.el.setAttribute('x1',e.a.x.toFixed(1));e.el.setAttribute('y1',e.a.y.toFixed(1));e.el.setAttribute('x2',e.b.x.toFixed(1));e.el.setAttribute('y2',e.b.y.toFixed(1));};
+  N.forEach(place); E.forEach(placeEdge);
+  let sel=null,hov=null,sec=0,q='';
+  const match=n=>!q||n.l.toLowerCase().includes(q)||n.d.toLowerCase().includes(q);
+  function paint(){ const f=hov||sel, near=f?new Set([f,...f.nb.map(e=>other(e,f))]):null;
+    N.forEach(n=>{const off=(sec&&n.s!==sec)||!match(n); n.el.classList.toggle('dim',near?!near.has(n):off); n.el.classList.toggle('sel',n===sel); n.el.classList.toggle('focus',n===f); n.el.classList.toggle('near',!!near&&near.has(n)&&n!==f);});
+    E.forEach(e=>{const on=!!f&&(e.a===f||e.b===f); e.el.classList.toggle('on',on); e.el.classList.toggle('dim',f?!on:(!!q||(sec&&e.a.s!==sec&&e.b.s!==sec)));}); }
+  const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  function idle(){ const top=[...N].sort((a,b)=>b.deg-a.deg).slice(0,5);
+    panel.innerHTML=`<p class="cg-hint">Натисніть на будь-яке поняття в графі або оберіть одне з ключових нижче.</p>
+      <div class="cg-stat"><span><b>${N.length}</b> понять</span><span><b>${E.length}</b> зв'язки</span><span><b>5</b> розділів</span></div>
+      <div class="cg-sub">Найбільше зв'язків</div><ul class="cg-links">${top.map(n=>`<li><button type="button" class="s${n.s}" data-id="${n.id}"><i></i><b>${esc(n.l)}</b><small>${n.deg} зв'язків · розділ ${SECS[n.s][0]}</small></button></li>`).join('')}</ul>`; }
+  function show(n){ const links=n.nb.map(e=>({o:other(e,n),out:e.a===n,l:e.l})).sort((x,y)=>x.o.s-y.o.s||x.o.l.localeCompare(y.o.l,'uk'));
+    panel.innerHTML=`<span class="cg-tag s${n.s}"><i></i>${SECS[n.s][0]} · ${esc(SECS[n.s][1])}</span>
+      <div class="cg-title">${esc(n.l)}</div><p class="cg-def">${esc(n.d)}</p>
+      <div class="cg-sub">Зв'язки · ${links.length}</div>
+      <ul class="cg-links">${links.map(k=>`<li><button type="button" class="s${k.o.s}" data-id="${k.o.id}"><i></i><b>${esc(k.o.l)}</b><small>${k.out?'→ '+esc(k.l):'← '+esc(k.l)}</small></button></li>`).join('')}</ul>
+      <button class="btn small cg-go" type="button" data-go-node="${n.id}">Відкрити в лекції · розділ ${SECS[n.s][0]} →</button>`; }
+  function select(n,fromGraph){ sel=n; hov=null; n?show(n):idle(); paint(); if(n&&fromGraph&&matchMedia('(max-width:860px)').matches) panel.scrollIntoView({behavior:'smooth',block:'nearest'}); }
+  panel.addEventListener('click',e=>{
+    const b=e.target.closest('[data-id]'); if(b){select(by[b.dataset.id]); by[b.dataset.id].el.focus({preventScroll:true}); return;}
+    const g=e.target.closest('[data-go-node]'); if(!g) return;
+    const n=by[g.dataset.goNode], tab=document.querySelector(`#tabsNav [data-t="${SECS[n.s][2]}"]`); if(!tab) return;
+    tab.click();
+    setTimeout(()=>{ const panelEl=document.getElementById(SECS[n.s][2]), target=panelEl.querySelector(n.t)||panelEl;
+      if(n.c!==null&&n.c!==undefined){ const cb=document.querySelector(`#classBtns [data-c="${n.c}"]`); cb&&cb.click(); }
+      const box=target.closest('.mindmap-wrap,.sim-stage,.debate-grid,.checks,.btnrow,.sim-log')||target;
+      const nav=document.getElementById('tabsNav'), y=box.getBoundingClientRect().top+scrollY-nav.offsetHeight-30;
+      scrollTo({top:Math.max(0,y),behavior:'smooth'});
+      box.classList.remove('cg-flash'); void box.offsetWidth; box.classList.add('cg-flash'); setTimeout(()=>box.classList.remove('cg-flash'),1900);
+    },120);
+  });
+  const pt=ev=>{const m=(typeof gN!=='undefined'?gN:svg).getScreenCTM(); return m?new DOMPoint(ev.clientX,ev.clientY).matrixTransform(m.inverse()):{x:0,y:0};};
+  let drag=null;
+  N.forEach(n=>{
+    n.el.addEventListener('pointerenter',()=>{ if(!drag){hov=n;paint();} });
+    n.el.addEventListener('pointerleave',()=>{ if(!drag){hov=null;paint();} });
+    n.el.addEventListener('pointerdown',ev=>{const p=pt(ev); drag={n,dx:n.x-p.x,dy:n.y-p.y,x0:ev.clientX,y0:ev.clientY,moved:false}; n.el.setPointerCapture(ev.pointerId);});
+    n.el.addEventListener('pointermove',ev=>{ if(!drag||drag.n!==n) return; if(Math.hypot(ev.clientX-drag.x0,ev.clientY-drag.y0)>4) drag.moved=true; if(!drag.moved) return;
+      ev.preventDefault(); const p=pt(ev),r=R(n),z=Z[n.s]; n.x=Math.max(z.x+n.hw+6,Math.min(z.x+z.w-n.hw-6,p.x+drag.dx)); n.y=Math.max(z.y+HEAD+r,Math.min(z.y+z.h-r-n.lh-6,p.y+drag.dy)); place(n); n.nb.forEach(placeEdge); });
+    n.el.addEventListener('pointerup',ev=>{const d=drag; drag=null; try{n.el.releasePointerCapture(ev.pointerId);}catch(_){} if(d&&!d.moved) select(sel===n?null:n,true);});
+    n.el.addEventListener('pointercancel',()=>{drag=null;hov=null;paint();});
+    n.el.addEventListener('keydown',ev=>{ if(ev.key==='Enter'||ev.key===' '){ev.preventDefault(); select(sel===n?null:n,true);} });
+  });
+
+  // zone dragging (body) and resizing (sides)
+  let zdrag=null;
+  const zpt=ev=>{const m=gZ.getScreenCTM(); return m?new DOMPoint(ev.clientX,ev.clientY).matrixTransform(m.inverse()):{x:0,y:0};};
+  Object.values(Z).forEach(z=>{
+    const start=(ev,mode)=>{ ev.stopPropagation(); const p=zpt(ev); zdrag={z,mode,lx:p.x,ly:p.y,id:ev.pointerId,el:ev.currentTarget}; ev.currentTarget.setPointerCapture(ev.pointerId); z.g.classList.add('drag'); };
+    [z.path,z.lab,z.tx,z.tri].forEach(e=>e.addEventListener('pointerdown',ev=>start(ev,'move')));
+    Object.entries(z.hs).forEach(([side,h])=>h.addEventListener('pointerdown',ev=>start(ev,side)));
+    const mv=ev=>{ if(!zdrag||zdrag.z!==z) return; ev.preventDefault(); const p=zpt(ev), dx=p.x-zdrag.lx, dy=p.y-zdrag.ly;
+      if(zdrag.mode==='move'){ const ox=z.x, oy=z.y; moveZone(z,dx,dy); zdrag.lx+=z.x-ox; zdrag.ly+=z.y-oy; }
+      else { const before={x:z.x,y:z.y,w:z.w,h:z.h}; resizeZone(z,zdrag.mode,zdrag.mode==='l'||zdrag.mode==='r'?dx:dy);
+        if(zdrag.mode==='r') zdrag.lx+=z.w-before.w; if(zdrag.mode==='l') zdrag.lx+=z.x-before.x; if(zdrag.mode==='b') zdrag.ly+=z.h-before.h; if(zdrag.mode==='t') zdrag.ly+=z.y-before.y; } };
+    const up=ev=>{ if(!zdrag||zdrag.z!==z) return; try{zdrag.el.releasePointerCapture(zdrag.id);}catch(_){} z.g.classList.remove('drag'); zdrag=null; };
+    [z.path,z.lab,z.tx,z.tri,...Object.values(z.hs)].forEach(e=>{ e.addEventListener('pointermove',mv); e.addEventListener('pointerup',up); e.addEventListener('pointercancel',up); });
+  });
+
+  // red circular glow on the outline near the cursor
+  function glowAt(p,force){ Object.values(Z).forEach(z=>{ if(!z.grad) z.grad=document.getElementById(z.gid);
+      const ox=Math.max(z.x-p.x,0,p.x-(z.x+z.w)), oy=Math.max(z.y-p.y,0,p.y-(z.y+z.h));
+      const d=(ox||oy)?Math.hypot(ox,oy):Math.min(p.x-z.x,z.x+z.w-p.x,p.y-z.y,z.y+z.h-p.y);
+      const on=force===z||d<46; z.grad.setAttribute('cx',p.x.toFixed(1)); z.grad.setAttribute('cy',p.y.toFixed(1));
+      z.glow.style.opacity=on?(force===z?1:Math.max(0,1-d/46)).toFixed(2):0; }); }
+  stage.addEventListener('pointermove',ev=>{ glowAt(zpt(ev), zdrag?zdrag.z:null); });
+  stage.addEventListener('pointerleave',()=>{ if(!zdrag) Object.values(Z).forEach(z=>z.glow.style.opacity=0); });
+
+  // parallax: zones move less, nodes+edges more, grid background opposite
+  let px=0,py=0,cx=0,cy=0,raf=0;
+  const loop=()=>{ cx+=(px-cx)*.08; cy+=(py-cy)*.08;
+    if(!drag&&!zdrag){ gZ.setAttribute('transform',`translate(${(cx*6).toFixed(2)} ${(cy*5).toFixed(2)})`); gL.setAttribute('transform',`translate(${(cx*14).toFixed(2)} ${(cy*11).toFixed(2)})`); stage.style.backgroundPosition=`${(-cx*10).toFixed(1)}px ${(-cy*8).toFixed(1)}px`; }
+    raf=(Math.abs(px-cx)+Math.abs(py-cy)>.002)?requestAnimationFrame(loop):0; };
+  stage.addEventListener('pointermove',e=>{ if(drag||zdrag) return; const r=stage.getBoundingClientRect(); px=-((e.clientX-r.left)/r.width-.5)*2; py=-((e.clientY-r.top)/r.height-.5)*2; if(!raf) raf=requestAnimationFrame(loop); });
+  stage.addEventListener('pointerleave',()=>{ px=0; py=0; if(!raf) raf=requestAnimationFrame(loop); });
+  svg.addEventListener('click',ev=>{ if(ev.target===svg) select(null); });
+  const chips=[...document.querySelectorAll('#cgChips .cg-chip')];
+  chips.forEach(c=>c.addEventListener('click',()=>{ sec=+c.dataset.s; chips.forEach(x=>x.classList.toggle('on',x===c)); if(sel&&sec&&sel.s!==sec) select(null); else paint(); }));
+  const search=document.getElementById('cgSearch');
+  search.addEventListener('input',()=>{ q=search.value.trim().toLowerCase(); if(sel&&!match(sel)) sel=null; if(!sel) idle(); paint(); });
+  search.addEventListener('keydown',ev=>{ if(ev.key==='Enter'){ const m=N.filter(n=>match(n)&&(!sec||n.s===sec)); if(m.length){const lab=m.filter(n=>n.l.toLowerCase().includes(q)); select((lab.length?lab:m).sort((a,b)=>b.deg-a.deg)[0],true);} } });
+  const seedLayout=N.map(n=>[n,n.x,n.y]);
+  document.getElementById('cgReset').addEventListener('click',()=>{ q=''; search.value=''; sec=0; chips.forEach(x=>x.classList.toggle('on',x.dataset.s==='0'));
+    seedLayout.forEach(([n,x,y])=>{n.x=x;n.y=y;place(n);}); E.forEach(placeEdge); initZones(); select(null); stage.classList.remove('in'); void stage.offsetWidth; stage.classList.add('in'); });
+  idle(); paint();
+  // entrance on scroll (replays each time graph comes into view)
+  const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ stage.classList.add('in'); } else if(e.boundingClientRect.top>0){ stage.classList.remove('in'); } }),{threshold:.25});
+  io.observe(stage);
+  document.querySelector('#tabsNav [data-t="t-map"]').addEventListener('click',()=>stage.classList.remove('in'));
+})();
+
+/* ===== responsive hero deco: geometry follows the real hero size ===== */
+(function(){
+  const hero=document.querySelector('header.hero'), svg=document.getElementById('heroDeco'); if(!hero||!svg) return;
+  const q=s=>svg.querySelector(s), sl=svg.querySelectorAll('.sl');
+  const pts=a=>a.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+  const set=(el,o)=>{for(const k in o) el.setAttribute(k,o[k]);};
+  function lay(){
+    const W=Math.max(1,hero.clientWidth), H=Math.max(1,hero.clientHeight), mob=W<=820;
+    let u,a,dx,ox,oy,fx,fy;
+    if(!mob){ u=H/460; a=W-300*u; dx=220*u; ox=a+170*u; oy=210*u; fx=a+50*u; fy=70*u; }
+    else    { u=Math.max(.55,W/600*1.15); a=W*.5; dx=.478*H; ox=W*.86; oy=Math.min(H*.13,110*u); fx=W*.8; fy=H*.56; }
+    svg.setAttribute('viewBox','0 0 '+W+' '+H);
+    sl[0].setAttribute('points',pts([[a,0],[a+130*u,0],[a+130*u-dx,H],[a-dx,H]]));
+    sl[1].setAttribute('points',pts([[a+155*u,0],[a+182*u,0],[a+182*u-dx,H],[a+155*u-dx,H]]));
+    sl[2].setAttribute('points',pts([[a+208*u,0],[W+20,0],[W+20,H],[a+208*u-dx,H]]));
+    sl[3].setAttribute('points',pts([[W,H-180*u],[W,H],[W-100*u,H]]));
+    const R=96*u;
+    set(q('.o1'),{cx:ox,cy:oy,r:R}); set(q('.o2'),{cx:ox,cy:oy,r:60*u});
+    set(q('.o3'),{cx:ox+R,cy:oy,r:9*u}); set(q('.o4'),{cx:ox-60*u,cy:oy,r:6*u});
+    set(q('.o5'),{x:ox,y:oy+12*u,'font-size':34*u});
+    ['.orb','.orb .d1','.orb .d2'].forEach(s=>{const e=q(s); e.style.transformOrigin=ox+'px '+oy+'px';});
+    set(q('.fl'),{x:fx,y:fy,width:34*u,height:34*u,transform:'rotate(20 '+(fx+17*u)+' '+(fy+17*u)+')'});
+    // fillers for the free (left / text) side so the whole block is decorated
+    const rr=mob?Math.max(W,H)*.42:H*.46;
+    set(q('.hd-ring'),{cx:mob?W*.08:W*.04,cy:H*.96,r:rr});
+    const lx=mob?W*.16:Math.min(W*.42,a-140*u);
+    set(q('.hd-line'),{x1:lx+H*.478*.55,y1:H*.45,x2:lx,y2:H*1.02});
+  }
+  lay();
+  if(window.ResizeObserver) new ResizeObserver(lay).observe(hero); else addEventListener('resize',lay);
+})();
+</script>
+<script>
+/* perf: pause infinite animations of blocks that are off screen or in a hidden tab */
+(function(){ if(!('IntersectionObserver' in window)) return;
+  const SEL='header.hero,.hud-bar,.marq,footer,#quizScoreBar,.cg-stage,.mindmap-wrap,.tagstage,.trainer,.slashes';
+  const io=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('anim-off',!e.isIntersecting)),{rootMargin:'120px 0px'});
+  const seen=new WeakSet();
+  function scan(){ document.querySelectorAll(SEL).forEach(el=>{ if(!seen.has(el)){ seen.add(el); io.observe(el); } }); }
+  scan(); new MutationObserver(()=>{ clearTimeout(scan._t); scan._t=setTimeout(scan,120); }).observe(document.body,{childList:true,subtree:true});
+})();
+/* perf: dashed "flow" lines move in 1px steps at their original speed (about 7-12 updates a second),
+   only while their block is on screen and the tab is visible */
+(function(){
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+  const FLOWS=[ // px per second, dash pattern period
+    {host:'.cg-stage', el:'.cg-e:not(.on)', speed:20/2.8, period:20},
+    {host:'.cg-stage', el:'.cg-e.on', speed:24/1.92, period:24},
+    {host:'.mindmap-wrap', el:'g.s-m[stroke-dasharray]', speed:18/2.6, period:18}];
+  const shown=new Set(), seen=new WeakSet(), t0=performance.now();
+  const io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?shown.add(e.target):shown.delete(e.target)),{rootMargin:'120px 0px'});
+  function scan(){ document.querySelectorAll('.cg-stage,.mindmap-wrap').forEach(h=>{ if(!seen.has(h)){ seen.add(h); io.observe(h); } }); }
+  scan(); new MutationObserver(()=>{ clearTimeout(scan._t); scan._t=setTimeout(scan,120); }).observe(document.body,{childList:true,subtree:true});
+  setInterval(()=>{ if(!shown.size||document.hidden||reduce.matches) return; const t=(performance.now()-t0)/1000;
+    for(const f of FLOWS){ const v=-(Math.floor(t*f.speed)%f.period);
+      shown.forEach(h=>{ if(!h.isConnected){ shown.delete(h); return; } if(h.matches(f.host)) h.querySelectorAll(f.el).forEach(e=>{
+        if(e._dash!==v){ e._dash=v; e.style.strokeDashoffset=v; } }); }); } },40);
+})();
+</script>
+</body>
+</html>
