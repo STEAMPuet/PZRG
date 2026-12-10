@@ -1,0 +1,1245 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PUET — Тема 4 · Лекція 1. Розроблення просторового забезпечення сервісно-виробничого процесу · презентація</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f2f2f3; --paper-l:#ffffff; --ink:#1d1e21; --ink2:#3a3c41; --ink3:#62656b;
+  --accent:#E33C2A; --accent-d:#b92a1a; --accent-l:#fdecea; --blue:#5a5d63;
+  --g1:rgba(90,93,99,.065); --g2:rgba(90,93,99,.13);
+  --display:'Oswald','Arial Narrow',Arial,sans-serif;
+  --body:'Montserrat','Segoe UI',Arial,sans-serif;
+  --mono:'JetBrains Mono',Consolas,'Courier New',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#0d0e10}
+
+/* ----- drafting desk around the sheet ----- */
+@property --px{syntax:'<number>';inherits:false;initial-value:0}
+@property --py{syntax:'<number>';inherits:false;initial-value:0}
+:root{--mx:0;--my:0}
+.dk{transition:--px 1.4s cubic-bezier(.2,.7,.2,1),--py 1.4s cubic-bezier(.2,.7,.2,1)}
+.dk{translate:calc(var(--z,0) * var(--mx) * -2px + var(--z,0) * var(--px) * -5px) calc(var(--z,0) * var(--my) * -2px + var(--z,0) * var(--py) * -3px);will-change:translate}
+#deskgrid{position:fixed;inset:-160px;z-index:0;pointer-events:none;
+  background-image:radial-gradient(ellipse at 50% 50%,rgba(90,93,99,.22),transparent 65%),
+    linear-gradient(rgba(166,169,174,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(166,169,174,.08) 1px,transparent 1px),
+    linear-gradient(rgba(166,169,174,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(166,169,174,.035) 1px,transparent 1px);
+  background-size:100% 100%,100px 100px,100px 100px,20px 20px,20px 20px;background-position:center}
+#desk{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center center;z-index:1;pointer-events:none}
+#desk>*{position:absolute}
+#deskshade{position:fixed;inset:0;z-index:2;pointer-events:none;background:radial-gradient(ellipse at 50% 48%,transparent 52%,rgba(0,0,0,.55) 100%)}
+.glow{left:-700px;top:-600px;width:1900px;height:1500px;background:radial-gradient(circle at 45% 45%,rgba(255,255,255,.06),transparent 60%)}
+.under{left:0;top:0;width:1920px;height:1080px;box-shadow:0 24px 60px rgba(0,0,0,.55)}
+.under.blue{background-color:#2d3035;background-image:linear-gradient(rgba(255,255,255,.10) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.10) 1px,transparent 1px);background-size:60px 60px}
+.under.paper{background-color:#e4e5e8;background-image:linear-gradient(rgba(90,93,99,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(90,93,99,.08) 1px,transparent 1px);background-size:24px 24px}
+.tool{filter:drop-shadow(0 16px 14px rgba(0,0,0,.45)) drop-shadow(0 3px 3px rgba(0,0,0,.3))}
+.tape{position:absolute;width:190px;height:48px;z-index:30;pointer-events:none;background:linear-gradient(180deg,rgba(246,246,247,.86),rgba(228,229,232,.80));
+  box-shadow:0 3px 8px rgba(0,0,0,.18);clip-path:polygon(3% 0,97% 4%,100% 22%,98% 48%,100% 76%,96% 100%,4% 96%,0 74%,2% 50%,0 24%)}
+.tape.tl{left:-58px;top:2px;transform:rotate(-37deg)}
+.tape.tr{right:-58px;top:2px;transform:rotate(37deg)}
+body{font-family:var(--body);color:var(--ink);-webkit-font-smoothing:antialiased}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center center;z-index:3;background:var(--paper);
+  box-shadow:0 40px 90px rgba(0,0,0,.6),0 6px 16px rgba(0,0,0,.35);will-change:translate}
+.sheet{position:absolute;inset:0;overflow:hidden;color:var(--ink);
+  background-color:var(--paper);
+  background-image:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .11  0 0 0 0 .12  0 0 0 0 .13  0 0 0 .14 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>"),
+    radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(29,30,33,.12) 100%);
+  opacity:0;visibility:hidden;transition:opacity .45s ease,visibility 0s linear .45s}
+.sheet.active{opacity:1;visibility:visible;transition:opacity .45s ease}
+.sheet .plx{transition:--sx .6s cubic-bezier(.4,0,.7,1)}
+.sheet.active .plx{transition:--sx 1s cubic-bezier(.16,1,.3,1)}
+.sheet:not(.active):not(.leaving){content-visibility:hidden}
+
+/* ----- parallax ----- */
+@property --sx{syntax:'<number>';inherits:false;initial-value:0}
+.grid{position:absolute;inset:-60px;pointer-events:none;
+  background-image:
+    linear-gradient(var(--g2) 1px,transparent 1px),linear-gradient(90deg,var(--g2) 1px,transparent 1px),
+    linear-gradient(var(--g1) 1px,transparent 1px),linear-gradient(90deg,var(--g1) 1px,transparent 1px);
+  background-size:120px 120px,120px 120px,24px 24px,24px 24px;
+  background-position:156px 96px,156px 96px,156px 96px,156px 96px}
+.bgart{position:absolute;width:2400px;height:1400px;pointer-events:none}
+.plx{translate:calc(var(--z,0) * var(--mx) * -1px + var(--zs,var(--z,0)) * var(--sx) * 10px) calc(var(--z,0) * var(--my) * -1px)}
+.sheet.active .plx{will-change:translate}
+
+/* ----- drawing frame, title block ----- */
+.frame{position:absolute;inset:36px 36px 36px 96px;border:2.5px solid var(--ink);pointer-events:none}
+.mlabel{position:absolute;left:66px;top:540px;transform:translate(-50%,-50%) rotate(-90deg);white-space:nowrap;
+  font:500 13px/1 var(--mono);letter-spacing:.22em;text-transform:uppercase;color:var(--ink3)}
+.tb{position:absolute;right:36px;bottom:36px;width:780px;height:100px;display:grid;
+  grid-template-columns:300px 1fr 100px 100px;grid-template-rows:26px 1fr;gap:1.5px;background:var(--ink);border:2.5px solid var(--ink)}
+.tb>div{background:var(--paper-l);padding:0 12px;display:flex;align-items:center}
+.tb .l{font:600 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)}
+.tb .c{font:500 14px/1.25 var(--mono)}
+.tb .s{font:600 16px/1.25 var(--body)}
+.tb .n{font:600 30px/1 var(--display);justify-content:center}
+.tb .n.cur{color:var(--accent)}
+.prog{position:absolute;left:96px;bottom:38px;height:5px;background:var(--accent);transition:width .5s}
+
+/* ----- type ----- */
+.abs{position:absolute}
+.hd{position:absolute;left:150px;top:80px;right:110px}
+.kicker{font:600 17px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);display:flex;align-items:center;gap:14px}
+.kicker::before{content:"";width:44px;height:2.5px;background:currentColor;flex:none}
+.h2{font:600 52px/1.08 var(--display);letter-spacing:-.01em;margin-top:16px}
+.lead{font:400 24px/1.45 var(--body);color:var(--ink2)}
+.lbl{font:600 14px/1.25 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink3)}
+.card{background:var(--paper-l);border:2px solid var(--ink);box-shadow:8px 8px 0 rgba(29,30,33,.10)}
+.chip{display:inline-flex;align-items:center;gap:8px;font:500 16px/1.1 var(--mono);padding:9px 14px;border:1.5px solid var(--ink);background:var(--paper-l)}
+.chip.acc{border-color:var(--accent);color:var(--accent-d);background:#fdecea}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.ico{width:1em;height:1em;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+b,strong{font-weight:600;color:var(--ink)}
+.acc-t{color:var(--accent)}
+mark{background:linear-gradient(transparent 58%,var(--accent-l) 58%);color:inherit}
+svg text{font-family:var(--mono)}
+svg text.dsp{font-family:var(--display)}
+.t{font-family:var(--mono);font-size:13px;fill:var(--ink);letter-spacing:.08em}
+.tb-ico{display:grid;place-items:center;border-radius:50%;flex:none}
+
+/* ----- animation ----- */
+@keyframes rise{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes stamp{0%{opacity:0;transform:rotate(-11deg) scale(1.7)}60%{opacity:1;transform:rotate(-11deg) scale(.96)}100%{opacity:1;transform:rotate(-11deg) scale(1)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.rv,.fd,.pp{opacity:0}
+.active .rv{animation:rise .75s cubic-bezier(.2,.75,.2,1) both;animation-delay:calc(var(--d,0)*110ms + 120ms)}
+.active .fd{animation:fade .9s ease both;animation-delay:calc(var(--d,0)*110ms + 120ms)}
+.pp{transform-box:fill-box;transform-origin:center}
+.active .pp{animation:pop .55s cubic-bezier(.3,1.5,.5,1) both;animation-delay:calc(var(--d,0)*70ms + 300ms)}
+.draw{stroke-dasharray:1;stroke-dashoffset:1}
+.active .draw{animation:draw 1.5s cubic-bezier(.6,.1,.3,1) both;animation-delay:calc(var(--d,0)*110ms + 150ms)}
+.noanim .rv,.noanim .fd,.noanim .pp,.noanim .draw,.noanim .stamp{animation:none!important;opacity:1!important;stroke-dashoffset:0!important}
+.noanim .stamp{transform:rotate(-11deg)!important}
+@media (prefers-reduced-motion:reduce){
+  .rv,.fd,.pp,.draw,.stamp{animation:none!important;opacity:1!important;stroke-dashoffset:0!important}
+  .stamp{transform:rotate(-11deg)!important}
+}
+
+/* ----- title slide ----- */
+.h1{font:600 68px/1.08 var(--display);letter-spacing:-.015em;margin-top:28px}
+.stats{display:flex;gap:56px;margin-top:64px}
+.stat .num{font:700 100px/.9 var(--display);color:var(--accent)}
+.stat .lbl{margin-top:14px;width:220px;color:var(--ink2)}
+.hint{position:absolute;left:150px;bottom:64px;font:500 15px/1 var(--mono);color:var(--ink3);letter-spacing:.06em}
+.hint kbd{font:600 13px/1 var(--mono);border:1.5px solid var(--ink3);padding:3px 7px;margin:0 3px;border-radius:3px}
+
+/* ----- agenda ----- */
+.ag-row{display:grid;grid-template-columns:230px 1fr 560px;align-items:center;padding:24px 0;border-top:2.5px solid var(--ink);cursor:pointer;color:inherit;text-decoration:none}
+.ag-row:last-child{border-bottom:2.5px solid var(--ink)}
+.ag-n{font:700 112px/1 var(--display);color:transparent;-webkit-text-stroke:2px var(--ink);transition:color .25s,-webkit-text-stroke-color .25s}
+.ag-row:hover .ag-n{color:var(--accent);-webkit-text-stroke-color:var(--accent)}
+.ag-t{font:600 38px/1.15 var(--display);padding-right:30px}
+.ag-s{font:500 17px/1.6 var(--mono);color:var(--ink2)}
+
+/* ----- divider ----- */
+.big-n{font:700 380px/1 var(--display);color:transparent;-webkit-text-stroke:3px var(--accent);letter-spacing:-.04em}
+.div-t{font:600 64px/1.1 var(--display);letter-spacing:-.015em;margin-top:26px}
+.div-list{list-style:none;margin-top:44px;display:grid;gap:14px}
+.div-list li{font:500 21px/1.3 var(--mono);color:var(--ink2);display:flex;gap:16px}
+.div-list li::before{content:"—";color:var(--accent)}
+
+/* ----- misc components ----- */
+.pill{position:absolute;left:0;width:360px;height:84px;border:2px solid var(--ink);background:var(--paper-l);display:flex;align-items:center;gap:18px;padding:0 24px;font:500 26px/1.1 var(--body)}
+.pill .i{font:600 15px/1 var(--mono);color:var(--accent)}
+.cbox{flex:1;min-height:120px;border:2px solid var(--ink);background:var(--paper-l);padding:18px 22px;font:500 20px/1.35 var(--body);display:flex;align-items:center}
+.cbox.acc{background:var(--accent);border-color:var(--accent);color:#fff;font:600 21px/1.3 var(--display)}
+.carrow{width:56px;flex:none;display:grid;place-items:center;color:var(--ink)}
+.doc{position:relative;height:470px;padding:0;display:flex;flex-direction:column}
+.doc .il{height:180px;border-bottom:2px solid var(--ink);background:var(--paper)}
+.doc .bd{padding:22px 26px}
+.doc h3{font:600 26px/1.15 var(--display);margin:8px 0 12px}
+.doc p{font:400 19px/1.45 var(--body);color:var(--ink2)}
+.doc .stampmini{position:absolute;right:0;bottom:0;width:120px;height:34px;border-top:1.5px solid var(--ink);border-left:1.5px solid var(--ink);font:500 11px/32px var(--mono);text-align:center;color:var(--ink3)}
+.sat{position:absolute;width:300px;height:110px;border:2px solid var(--ink);background:var(--paper-l);display:flex;align-items:center;gap:18px;padding:0 22px}
+.sat .tb-ico{width:58px;height:58px;background:var(--accent-l);color:var(--accent-d);font-size:30px}
+.sat h4{font:600 21px/1.2 var(--display)}
+.sat span{font:500 14px/1.3 var(--mono);color:var(--ink3)}
+.floor{position:absolute;border:2.5px solid var(--ink);background:var(--paper-l)}
+.cell{border-right:2px solid var(--ink);padding:14px 16px;display:flex;flex-direction:column;gap:10px;font:500 18px/1.3 var(--body)}
+.cell:last-child{border-right:none}
+.cell .ico{font-size:34px;color:var(--blue)}
+.basebox{background:var(--paper-l);border:2.5px solid var(--ink);padding:14px 22px;font:600 21px/1 var(--display)}
+.basebox.acc{background:var(--accent);border-color:var(--accent);color:#fff}
+.note{border-left:5px solid var(--accent);padding:6px 0 6px 24px}
+.note p{font:400 20px/1.45 var(--body);color:var(--ink2)}
+.pillar{position:absolute;top:370px;width:380px}
+.pillar .cap{height:34px;margin:0 -18px;border:3px solid var(--ink);background:var(--paper-l)}
+.pillar .shaft{height:420px;margin:0 6px;border-left:3px solid var(--ink);border-right:3px solid var(--ink);
+  background:repeating-linear-gradient(90deg,transparent 0 30px,rgba(29,30,33,.10) 30px 32px),var(--paper);padding:24px 18px}
+.pillar .in{background:var(--paper-l);border:1.5px solid var(--ink);height:100%;padding:24px 24px;display:flex;flex-direction:column;gap:14px}
+.pillar .nm{font:600 28px/1.1 var(--display);color:var(--accent)}
+.pillar p{font:400 19px/1.45 var(--body);color:var(--ink2)}
+.pillar .base{height:34px;margin:0 -18px;border:3px solid var(--ink);background:var(--paper-l)}
+.flist{list-style:none;counter-reset:f}
+.flist li{counter-increment:f;display:grid;grid-template-columns:44px 1fr;padding:9px 0;border-top:1.5px dashed rgba(29,30,33,.3);font:400 18px/1.38 var(--body);color:var(--ink2)}
+.flist li::before{content:"0" counter(f);font:600 15px/1.6 var(--mono);color:var(--accent)}
+.ptitle{font:600 28px/1.15 var(--display)}
+.pdef{font:400 19px/1.45 var(--body);color:var(--ink2);margin-top:10px}
+.sp-card{padding:26px 28px;display:flex;flex-direction:column;gap:12px;height:300px}
+.sp-card h3{font:600 28px/1.1 var(--display)}
+.sp-card .row{font:400 19px/1.3 var(--body);color:var(--ink2)}
+.sp-card .row .lbl{display:inline-block;width:150px}
+.benefit{display:flex;align-items:center;gap:18px;flex:1;font:500 20px/1.3 var(--body)}
+.benefit .tb-ico{width:68px;height:68px;border:2px solid var(--ink);font-size:32px;background:var(--paper-l)}
+.sign{border:2.5px solid var(--ink);background:var(--paper-l);padding:15px 18px;font:600 17px/1 var(--display);text-transform:uppercase;letter-spacing:.02em;display:flex;align-items:center;gap:12px;box-shadow:5px 5px 0 rgba(29,30,33,.10)}
+.sign::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--accent);flex:none}
+.bul{list-style:none;display:grid;gap:10px}
+.bul li{font:400 20px/1.4 var(--body);color:var(--ink2);display:grid;grid-template-columns:22px 1fr}
+.bul li::before{content:"";width:9px;height:9px;background:var(--accent);margin-top:10px}
+.eq{display:flex;align-items:center;gap:14px;border:1.5px solid var(--ink);background:var(--paper-l);padding:12px 16px;font:500 19px/1 var(--body)}
+.eq .ico{font-size:28px;color:var(--accent)}
+.flowb{flex:1;border:2px solid var(--ink);background:var(--paper-l);padding:16px 22px;display:flex;flex-direction:column;justify-content:center;gap:6px;min-height:100px}
+.flowb .v{font:500 19px/1.3 var(--body)}
+.pr{position:relative;padding:20px 22px;display:flex;flex-direction:column;gap:8px}
+.pr .top{display:flex;justify-content:space-between;align-items:center}
+.pr .ico{font-size:40px;color:var(--accent)}
+.pr .no{font:600 14px/1 var(--mono);color:var(--ink3)}
+.pr h4{font:600 22px/1.15 var(--display)}
+.pr p{font:400 16.5px/1.38 var(--body);color:var(--ink2)}
+.seas{display:grid;grid-template-columns:230px repeat(3,1fr);gap:0}
+.seas .h{font:600 13px/1.2 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);padding:0 0 12px;text-align:center}
+.seas .rl{padding:14px 16px 14px 0;border-top:1.5px solid var(--ink);height:122px}
+.seas .rl h4{font:600 22px/1.1 var(--display)}
+.seas .rl p{font:400 15px/1.35 var(--body);color:var(--ink2);margin-top:6px}
+.seas .c{border-top:1.5px solid var(--ink);border-left:1.5px dashed rgba(29,30,33,.25);display:flex;flex-direction:column;justify-content:flex-end;gap:4px;padding:12px 16px}
+.bar{height:34px}
+.bar.y{background:var(--ink)}
+.bar.s{background:var(--accent)}
+.bar.off{border:1.5px dashed rgba(29,30,33,.35);background:transparent;font:500 12px/31px var(--mono);text-align:center;color:var(--ink3)}
+.leg{display:flex;gap:28px;margin-top:16px;font:500 15px/1 var(--mono);color:var(--ink2)}
+.leg span{display:flex;align-items:center;gap:10px}
+.leg i{width:22px;height:14px;display:inline-block}
+.mat{display:grid;grid-template-columns:150px 1fr;gap:24px;align-items:center;padding:18px 0;border-top:1.5px solid var(--ink)}
+.mat h4{font:600 24px/1.1 var(--display);margin-bottom:10px}
+.mat p{font:400 17px/1.35 var(--body);color:var(--ink2);margin-bottom:10px}
+.mob{display:grid;grid-template-columns:130px 1fr;gap:24px;align-items:center;padding:16px 0;border-top:1.5px solid var(--ink)}
+.mob h4{font:600 24px/1.1 var(--display)}
+.mob p{font:400 18px/1.35 var(--body);color:var(--ink2);margin-top:6px}
+.blk h4{font:600 23px/1.1 var(--display);display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.blk h4 i{width:16px;height:16px;display:inline-block}
+.blk ul{list-style:none;display:grid;gap:6px}
+.blk li{font:400 17.5px/1.38 var(--body);color:var(--ink2);padding-left:22px;position:relative}
+.blk li::before{content:"—";position:absolute;left:0;color:var(--accent)}
+.fact{display:grid;grid-template-columns:240px 1fr;gap:20px;padding:14px 0;border-top:1.5px solid var(--ink)}
+.fact .lbl{padding-top:4px}
+.fact div:last-child{font:400 19px/1.4 var(--body);color:var(--ink2)}
+.req{display:grid;grid-template-columns:52px 1fr;gap:16px;align-items:start;padding:11px 0;border-top:1.5px solid rgba(29,30,33,.25)}
+.req .ico{font-size:34px;color:var(--accent);margin-top:2px}
+.req p{font:400 17.5px/1.38 var(--body);color:var(--ink2)}
+.stamp{position:absolute;border:5px double var(--accent);color:var(--accent);padding:20px 30px;text-align:center;opacity:0;transform:rotate(-11deg)}
+.active .stamp{animation:stamp .6s cubic-bezier(.3,1.3,.5,1) both;animation-delay:1.3s}
+.stamp b{display:block;font:700 26px/1.15 var(--display);color:var(--accent)}
+.stamp span{font:500 14px/1 var(--mono);letter-spacing:.14em}
+
+/* ===== PUET lecture style layer ===== */
+:root{--s2:#f0624f;--pink:#ffb9ae}
+.h1,.h2,.div-t,.ag-t,.ptitle,.doc h3,.sat h4,.pr h4,.sp-card h3,.mat h4,.mob h4,.blk h4,.seas .rl h4,.pillar .nm,.basebox,.sign,.cbox.acc,.stat .lbl{text-transform:uppercase}
+.h1{font-weight:700;font-size:88px;line-height:1.0;letter-spacing:.01em}
+.h2{font-size:60px;font-weight:600;letter-spacing:.02em;line-height:1.05}
+.div-t{font-size:74px;font-weight:600;letter-spacing:.02em;line-height:1.04}
+.ag-t{font-size:44px;font-weight:500;letter-spacing:.02em}
+.ag-n{font-size:124px}
+.big-n{font-size:420px;letter-spacing:0}
+.ptitle{font-size:31px;font-weight:600;letter-spacing:.02em}
+.doc h3,.sp-card h3{font-size:30px;font-weight:600;letter-spacing:.02em}
+.sat h4,.pr h4,.mat h4,.mob h4,.blk h4,.seas .rl h4{font-weight:600;letter-spacing:.03em}
+.pr h4{font-size:24px}
+.pillar .nm{font-size:34px}
+.stat .num{font-size:118px;font-weight:700}
+.tb .n{font-size:34px;font-weight:600}
+.tb .n.cur{background:var(--accent);color:#fff}
+.sheet [style*="font:600"][style*="var(--display)"],.sheet [style*="font:700"][style*="var(--display)"]{text-transform:uppercase;letter-spacing:.02em}
+/* kicker: animated red slashes from the lecture */
+.kicker::before{width:74px;height:13px;background:repeating-linear-gradient(115deg,var(--accent) 0 8px,transparent 8px 14px);background-size:28px 100%;animation:slide 1.6s linear infinite}
+@keyframes slide{to{background-position:28px 0}}
+/* slanted red tag (lecture hero-tag / section idx) */
+.kicker.tag{display:inline-flex;background:var(--accent);color:#fff;padding:9px 40px 9px 16px;clip-path:polygon(0 0,100% 0,calc(100% - 18px) 100%,0 100%)}
+.kicker.tag::before{display:none}
+.slashes{position:absolute;height:22px;background:repeating-linear-gradient(115deg,var(--accent) 0 16px,transparent 16px 28px);background-size:56px 100%;animation:slide2 1.6s linear infinite}
+.slashes.dark{background-image:repeating-linear-gradient(115deg,var(--ink) 0 16px,transparent 16px 28px)}
+@keyframes slide2{to{background-position:56px 0}}
+/* cards: red top edge like lecture cards */
+.card{border-top:6px solid var(--accent)}
+.card.sp-card[style*="dashed"]{border-top:2px dashed var(--ink)}
+.chip.acc{background:var(--accent);border-color:var(--accent);color:#fff}
+.prog{background:linear-gradient(90deg,var(--accent),#ff7a5c)}
+.pill{border-left:6px solid var(--accent)}
+.sign::before{border-radius:0;transform:skewX(-14deg)}
+.bul li::before{transform:skewX(-14deg)}
+mark{background:linear-gradient(transparent 58%,#fdecea 58%)}
+/* lecture-style steps */
+.steps{counter-reset:step;display:grid;gap:14px}
+.step{position:relative;background:#fff;border:2px solid var(--ink);padding:18px 22px 18px 92px;min-height:118px;font:400 18.5px/1.45 var(--body);color:var(--ink2);display:flex;align-items:center;box-shadow:6px 6px 0 rgba(29,30,33,.08)}
+.step::before{counter-increment:step;content:counter(step,decimal-leading-zero);position:absolute;left:0;top:0;bottom:0;width:68px;display:grid;place-items:center;background:linear-gradient(160deg,#ee5a49,#E33C2A 60%,#c4301f);color:#fff;font:700 26px/1 var(--display)}
+.step:nth-child(even)::before{background:linear-gradient(160deg,#3a3c41,#1d1e21 60%,#0f1012)}
+/* glossary */
+.gl{padding:20px 0 18px;border-top:1.5px solid var(--ink)}
+.gl:nth-child(5),.gl:nth-child(10){border-bottom:1.5px solid var(--ink)}
+.gl dt{font:600 27px/1.1 var(--display);text-transform:uppercase;letter-spacing:.03em;color:var(--accent);display:flex;align-items:center;gap:12px}
+.gl dt::before{content:"";width:12px;height:12px;background:var(--accent);transform:skewX(-14deg);flex:none}
+.gl dd{font:400 19px/1.42 var(--body);color:var(--ink2);margin-top:6px}
+/* question / answer cards (click to reveal) */
+.qa{position:relative;height:146px;background:#fff;border:2px solid var(--ink);border-left:8px solid var(--ink);padding:16px 54px 14px 20px;display:grid;grid-template-columns:62px 1fr;gap:4px;cursor:pointer;box-shadow:6px 6px 0 rgba(29,30,33,.08);transition:border-color .25s,box-shadow .25s}
+.qa:nth-child(even){border-left-color:var(--accent)}
+.qa:hover{box-shadow:10px 10px 0 rgba(227,60,42,.16)}
+.qn{font:700 34px/1 var(--display);color:var(--accent)}
+.qq{font:600 17.5px/1.4 var(--body);color:var(--ink)}
+.qans{margin-top:8px;font:500 16px/1.38 var(--body);color:var(--ink2);opacity:0;transform:translateY(8px);transition:opacity .35s,transform .35s}
+.qans span{display:inline-block;font:600 11.5px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;background:var(--accent);color:#fff;padding:5px 18px 5px 8px;margin-right:10px;clip-path:polygon(0 0,100% 0,calc(100% - 8px) 100%,0 100%);vertical-align:2px}
+.qa.open .qans{opacity:1;transform:none}
+.qa.open{border-color:var(--accent);border-left-color:var(--accent)}
+.qhint{position:absolute;right:14px;top:14px;width:28px;height:28px;display:grid;place-items:center;background:var(--ink);color:#fff;font:700 15px/1 var(--display);transition:background .25s}
+.qa.open .qhint{background:var(--accent)}
+.qa.open .qhint::after{content:"✓";position:absolute;inset:0;display:grid;place-items:center;background:var(--accent)}
+.qa.done .qhint{display:none}
+/* graphite marquee band (lecture) */
+.marq{position:absolute;left:96px;right:36px;height:46px;background:linear-gradient(90deg,#0f1012,#1d1e21 30%,#3a3c41 50%,#1d1e21 70%,#0f1012);color:#fff;overflow:hidden;white-space:nowrap;display:flex;align-items:center}
+.marq div{display:inline-block;font:500 22px/1 var(--display);letter-spacing:.14em;text-transform:uppercase;animation:marq 34s linear infinite}
+.marq em{font-style:normal;color:var(--accent);margin:0 20px}
+.marq .o{color:transparent;-webkit-text-stroke:1px #fff}
+@keyframes marq{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.kicker::before,.slashes,.marq div{animation:none!important}.qans{transition:none}}
+.noanim .kicker::before,.noanim .slashes,.noanim .marq div{animation:none!important}
+
+/* ===== readability: larger information text ===== */
+.lead{font-size:27px}
+.lbl{font-size:15.5px}
+.chip{font-size:18px;padding:10px 15px}
+.kicker{font-size:18px}
+.div-list li{font-size:25px}
+.ag-s{font-size:20px;line-height:1.5}
+.hint{font-size:16.5px}
+.tb .c{font-size:15px}.tb .s{font-size:18px}.tb .l{font-size:12px}
+.stat .lbl{font-size:16px}
+.pill{font-size:29px}.pill .i{font-size:17px}
+.cbox{font-size:22.5px}.cbox.acc{font-size:24px}
+.doc p{font-size:21.5px}
+.doc .stampmini{font-size:12.5px}
+.sat span{font-size:16px}
+.cell{font-size:20px}
+.note p{font-size:22px}
+.pillar p{font-size:21.5px}
+.flist li{font-size:20px;padding:8px 0}
+.flist li::before{font-size:16.5px}
+.pdef{font-size:22px}
+.sp-card .row{font-size:21.5px}
+.benefit{font-size:22.5px}
+.sign{font-size:19px}
+.bul li{font-size:22.5px}
+.eq{font-size:21px}
+.flowb .v{font-size:21.5px}
+.pr p{font-size:18.5px;line-height:1.36}
+.pr{gap:6px}
+.seas .h{font-size:14.5px}
+.seas .rl p{font-size:17px}
+.bar.off{font-size:13.5px}
+.leg{font-size:17px}
+.mat p{font-size:19.5px}
+.mob p{font-size:20.5px}
+.blk li{font-size:19.5px}
+.fact div:last-child{font-size:21.5px}
+.req p{font-size:19.5px}
+.req{padding:10px 0}
+.qq{font-size:19.5px;line-height:1.35}
+.qans{font-size:18px;margin-top:6px}
+.qans span{font-size:12.5px}
+.qa{height:150px}
+.gl dd{font-size:20.5px}
+.step{font-size:20.5px;line-height:1.42}
+.stamp span{font-size:15px}
+.sheet .card svg{flex-shrink:0}
+.mv .bul{gap:7px}.mv .bul li{font-size:20.5px;line-height:1.36}.mv .pdef{font-size:20px}
+.mv svg{margin:14px 0 10px!important}
+.floor .cell{font-size:19px;padding:11px 14px;gap:7px}
+.floor .cell .ico{font-size:30px}
+.pillar p{font-size:20.5px}
+.pillar .in{gap:10px;padding:22px 22px}
+
+/* ===== minimum 19px text ===== */
+.lbl{font-size:19px;letter-spacing:.07em}
+.kicker{font-size:19px;letter-spacing:.1em}
+.chip{font-size:19px;padding:9px 14px}
+.hint{font-size:19px;letter-spacing:.02em}
+.hint kbd{font-size:19px}
+.qans{font-size:19px}
+.qhint{font-size:19px;width:32px;height:32px}
+.mlabel{font-size:19px;letter-spacing:.06em}
+.tb{height:118px;grid-template-rows:32px 1fr;width:820px;grid-template-columns:330px 1fr 100px 100px}
+.tb .l{font-size:19px;letter-spacing:.04em;padding:0 10px}
+.tb .c{font-size:19px;line-height:1.2}
+.tb .s{font-size:20px}
+.t{font-size:19px}
+.stat .lbl{font-size:19px}
+.pill .i{font-size:19px}
+.doc .stampmini{font-size:19px;width:150px;height:38px;line-height:36px}
+.sat span{font-size:19px}
+.flist li::before{font-size:19px}
+.pr p{font-size:19px}
+.pr .no{font-size:19px}
+.seas .h{font-size:19px;letter-spacing:.04em}
+.seas .rl p{font-size:19px}
+.bar.off{font-size:19px}
+.leg{font-size:19px}
+.qans span{font-size:19px}
+.ag-s{font-size:20px}
+.stamp span{font-size:19px}
+.blk li,.req p,.mat p{font-size:20px}
+.sheet sub{font-size:max(19px,.7em);line-height:0}</style>
+</head>
+<body>
+
+<!-- global defs: patterns, markers, icons -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <pattern id="hatch" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="12" stroke="#1d1e21" stroke-width="1.3"/></pattern>
+    <pattern id="hatchA" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="10" stroke="#E33C2A" stroke-width="1.4"/></pattern>
+    <pattern id="brick" width="40" height="20" patternUnits="userSpaceOnUse"><rect width="40" height="20" fill="#fdecea"/><path d="M0 .5H40M0 10H40M20 0V10M0 10V20M40 10V20" stroke="#b92a1a" stroke-width="1.4" fill="none"/></pattern>
+    <pattern id="wood" width="60" height="18" patternUnits="userSpaceOnUse"><rect width="60" height="18" fill="#f6f6f7"/><path d="M0 5Q15 1 30 5T60 5M0 13Q15 9 30 13T60 13" stroke="#62656b" stroke-width="1.3" fill="none"/></pattern>
+    <pattern id="conc" width="26" height="26" patternUnits="userSpaceOnUse"><rect width="26" height="26" fill="#e4e5e8"/><circle cx="5" cy="6" r="1.4" fill="#1d1e21"/><circle cx="17" cy="15" r="1.1" fill="#1d1e21"/><path d="M14 3l3 4h-5zM4 18l3 4H1z" fill="none" stroke="#1d1e21" stroke-width="1"/></pattern>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1d1e21"/></marker>
+    <marker id="arrA" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#E33C2A"/></marker>
+    <marker id="arrB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5a5d63"/></marker>
+    <marker id="tick" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto"><path d="M1.5 8.5L8.5 1.5" stroke="#5a5d63" stroke-width="1.6"/></marker>
+    <marker id="tickA" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto"><path d="M1.5 8.5L8.5 1.5" stroke="#E33C2A" stroke-width="1.8"/></marker>
+    <g id="tbl"><circle r="24" fill="#ffffff" stroke="#1d1e21" stroke-width="2"/><circle cx="-38" r="7" fill="none" stroke="#1d1e21" stroke-width="1.6"/><circle cx="38" r="7" fill="none" stroke="#1d1e21" stroke-width="1.6"/><circle cy="-38" r="7" fill="none" stroke="#1d1e21" stroke-width="1.6"/><circle cy="38" r="7" fill="none" stroke="#1d1e21" stroke-width="1.6"/></g>
+    <g id="tblS"><circle r="13" fill="#fdecea" stroke="#E33C2A" stroke-width="2"/><circle cx="-22" r="5" fill="none" stroke="#E33C2A" stroke-width="1.5"/><circle cx="22" r="5" fill="none" stroke="#E33C2A" stroke-width="1.5"/></g>
+    <g id="tblm"><circle r="14" fill="#ffffff" stroke="#1d1e21" stroke-width="1.8"/><circle cx="-23" r="5" fill="none" stroke="#1d1e21" stroke-width="1.4"/><circle cx="23" r="5" fill="none" stroke="#1d1e21" stroke-width="1.4"/></g>
+  </defs>
+  <symbol id="bgart" viewBox="0 0 2400 1400">
+    <g fill="none" stroke="#5a5d63" stroke-width="1.6" opacity=".12">
+      <g stroke-dasharray="44 9 6 9" stroke-width="1.2"><path d="M300 90V1400M900 90V1400M1500 90V1400M2100 90V1400M90 250H2400M90 750H2400M90 1250H2400"/></g>
+      <circle cx="300" cy="60" r="26"/><circle cx="900" cy="60" r="26"/><circle cx="1500" cy="60" r="26"/><circle cx="2100" cy="60" r="26"/><circle cx="60" cy="250" r="26"/><circle cx="60" cy="750" r="26"/><circle cx="60" cy="1250" r="26"/>
+      <g fill="#5a5d63" stroke="none" font-size="24" font-weight="700" font-family="JetBrains Mono, Consolas, monospace"><text x="300" y="69" text-anchor="middle">1</text><text x="900" y="69" text-anchor="middle">2</text><text x="1500" y="69" text-anchor="middle">3</text><text x="2100" y="69" text-anchor="middle">4</text><text x="60" y="259" text-anchor="middle">А</text><text x="60" y="759" text-anchor="middle">Б</text><text x="60" y="1259" text-anchor="middle">В</text></g>
+      <path stroke-width="9" d="M300 250H1500V750H960M820 750H300Z"/>
+      <path stroke-width="1.2" stroke-dasharray="6 6" d="M820 750A140 140 0 0 1 960 750"/>
+      <g fill="#5a5d63" stroke="none" opacity=".6"><rect x="288" y="238" width="24" height="24"/><rect x="288" y="738" width="24" height="24"/><rect x="888" y="238" width="24" height="24"/><rect x="888" y="738" width="24" height="24"/><rect x="1488" y="238" width="24" height="24"/><rect x="1488" y="738" width="24" height="24"/><rect x="2088" y="238" width="24" height="24"/><rect x="2088" y="738" width="24" height="24"/><rect x="888" y="1238" width="24" height="24"/><rect x="288" y="1238" width="24" height="24"/></g>
+      <path d="M300 170H1500M300 150V190M900 150V190M1500 150V190M1500 170H2100M2100 150V190"/>
+      <g fill="#5a5d63" stroke="none" font-size="22" font-family="JetBrains Mono, Consolas, monospace"><text x="600" y="158" text-anchor="middle">6000</text><text x="1200" y="158" text-anchor="middle">6000</text><text x="1800" y="158" text-anchor="middle">6000</text></g>
+      <g transform="translate(450 400)"><circle r="34"/><circle cx="-52" r="10"/><circle cx="52" r="10"/><circle cy="-52" r="10"/><circle cy="52" r="10"/></g><g transform="translate(450 580)"><circle r="34"/><circle cx="-52" r="10"/><circle cx="52" r="10"/><circle cy="-52" r="10"/><circle cy="52" r="10"/></g><g transform="translate(600 400)"><circle r="34"/><circle cx="-52" r="10"/><circle cx="52" r="10"/><circle cy="-52" r="10"/><circle cy="52" r="10"/></g><g transform="translate(600 580)"><circle r="34"/><circle cx="-52" r="10"/><circle cx="52" r="10"/><circle cy="-52" r="10"/><circle cy="52" r="10"/></g><g transform="translate(750 400)"><circle r="34"/><circle cx="-52" r="10"/><circle cx="52" r="10"/><circle cy="-52" r="10"/><circle cy="52" r="10"/></g><g transform="translate(750 580)"><circle r="34"/><circle cx="-52" r="10"/><circle cx="52" r="10"/><circle cy="-52" r="10"/><circle cy="52" r="10"/></g><g transform="translate(1110 360)"><rect x="-60" y="-30" width="120" height="60"/><circle cx="-30" cy="-46" r="10"/><circle cx="30" cy="-46" r="10"/><circle cx="-30" cy="46" r="10"/><circle cx="30" cy="46" r="10"/></g><g transform="translate(1110 520)"><rect x="-60" y="-30" width="120" height="60"/><circle cx="-30" cy="-46" r="10"/><circle cx="30" cy="-46" r="10"/><circle cx="-30" cy="46" r="10"/><circle cx="30" cy="46" r="10"/></g><g transform="translate(1110 660)"><rect x="-60" y="-30" width="120" height="60"/><circle cx="-30" cy="-46" r="10"/><circle cx="30" cy="-46" r="10"/><circle cx="-30" cy="46" r="10"/><circle cx="30" cy="46" r="10"/></g><g transform="translate(1340 360)"><rect x="-60" y="-30" width="120" height="60"/><circle cx="-30" cy="-46" r="10"/><circle cx="30" cy="-46" r="10"/><circle cx="-30" cy="46" r="10"/><circle cx="30" cy="46" r="10"/></g><g transform="translate(1340 520)"><rect x="-60" y="-30" width="120" height="60"/><circle cx="-30" cy="-46" r="10"/><circle cx="30" cy="-46" r="10"/><circle cx="-30" cy="46" r="10"/><circle cx="30" cy="46" r="10"/></g><g transform="translate(1340 660)"><rect x="-60" y="-30" width="120" height="60"/><circle cx="-30" cy="-46" r="10"/><circle cx="30" cy="-46" r="10"/><circle cx="-30" cy="46" r="10"/><circle cx="30" cy="46" r="10"/></g>
+      <path stroke-width="6" d="M1500 250H2100V750H1500"/>
+      <rect x="1600" y="320" width="270" height="110"/><circle cx="1655" cy="375" r="30"/><circle cx="1735" cy="375" r="30"/><circle cx="1815" cy="375" r="30"/>
+      <rect x="1600" y="520" width="170" height="95"/><rect x="1618" y="536" width="134" height="63" rx="14"/>
+      <rect x="1920" y="380" width="130" height="270"/><path d="M1920 420l130 -40M1920 470l130 -40M1920 520l130 -40M1920 570l130 -40M1920 620l130 -40M1940 650l110 -32"/>
+      <g fill="#5a5d63" stroke="none" font-size="20" letter-spacing="3" font-family="JetBrains Mono, Consolas, monospace"><text x="900" y="520" text-anchor="middle">ЗАЛА</text><text x="1800" y="700" text-anchor="middle">ГАРЯЧИЙ ЦЕХ</text></g>
+      <path d="M1640 1280H2340M1720 1280V1020L1920 900L2120 1020V1280M1720 1100H2120M1720 1190H2120M1880 1280V1210H1960V1280"/>
+      <path d="M2180 1280h70M2180 1100h70M2180 1020h70"/><path d="M2195 1280l12-16h-24zM2195 1100l12-16h-24zM2195 1020l12-16h-24z" fill="#5a5d63"/>
+      <g fill="#5a5d63" stroke="none" font-size="20" font-family="JetBrains Mono, Consolas, monospace"><text x="2215" y="1272">±0.000</text><text x="2215" y="1092">+3.300</text><text x="2215" y="1012">+6.600</text></g>
+      <circle cx="470" cy="1060" r="120"/><circle cx="470" cy="1060" r="86"/>
+      <path d="M300 950V1170M285 950V1010a15 15 0 0 0 30 0V950M640 1170V950c-22 18-28 60-24 110h24"/>
+      <path d="M1100 1250A260 260 0 0 1 1360 990M1100 1250L1360 990M1100 1250H1400"/><path d="M1180 1250A80 80 0 0 0 1157 1193"/>
+      <g fill="#5a5d63" stroke="none" font-size="20" font-family="JetBrains Mono, Consolas, monospace"><text x="1230" y="1235">45°</text><text x="1260" y="1090">R 3680</text></g>
+      <circle cx="2260" cy="130" r="48"/><path d="M2260 70L2280 150L2260 136L2240 150Z" fill="#5a5d63"/>
+      <text x="2260" y="214" text-anchor="middle" fill="#5a5d63" stroke="none" font-size="22" font-weight="700" font-family="JetBrains Mono, Consolas, monospace">Пн</text>
+    </g>
+    <g fill="none" stroke="#E33C2A" opacity=".09">
+      <path stroke-width="7" d="M1655 1120a74 70 8 1 1 -6 -2"/>
+      <path stroke-width="3" d="M1600 1085a68 64 0 0 1 112 -16"/>
+    </g>
+  </symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v5.5c0 4.5-3 8-7 9.5-4-1.5-7-5-7-9.5V6z"/></symbol>
+  <symbol id="i-hourglass" viewBox="0 0 24 24"><path d="M6 3h12M6 21h12M7.5 3c0 5 4.5 6 4.5 9s-4.5 4-4.5 9M16.5 3c0 5-4.5 6-4.5 9s4.5 4 4.5 9"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="6.5"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></symbol>
+  <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><path d="M11 7L6 21M13 7l5 14M8 15.5h8"/></symbol>
+  <symbol id="i-coins" viewBox="0 0 24 24"><ellipse cx="12" cy="6.5" rx="8" ry="3"/><path d="M4 6.5v5c0 1.7 3.6 3 8 3s8-1.3 8-3v-5M4 11.5v5c0 1.7 3.6 3 8 3s8-1.3 8-3v-5"/></symbol>
+  <symbol id="i-safe" viewBox="0 0 24 24"><path d="M12 3l7 3v5.5c0 4.5-3 8-7 9.5-4-1.5-7-5-7-9.5V6z"/><path d="M9 12l2.2 2.2L15.5 10"/></symbol>
+  <symbol id="i-person" viewBox="0 0 24 24"><circle cx="12" cy="4.5" r="2"/><path d="M12 7v7M7 10h10M12 14l-3.5 7M12 14l3.5 7"/></symbol>
+  <symbol id="i-limit" viewBox="0 0 24 24"><path d="M8 3H4v18h4M16 3h4v18h-4M9 12h6"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
+  <symbol id="i-cycle" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4.5h-4.5"/></symbol>
+  <symbol id="i-pot" viewBox="0 0 24 24"><path d="M4 10h16v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4zM2 10h20M9 7c0-1.2 1-1.3 1-2.5M14 7c0-1.2 1-1.3 1-2.5"/></symbol>
+  <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 3c.8 3.5 6 5.5 6 11a6 6 0 0 1-12 0c0-3 1.8-4.3 2.8-6.2.4 2 1.4 3 2.4 3.2C11 8 10.6 5.6 12 3z"/></symbol>
+  <symbol id="i-snow" viewBox="0 0 24 24"><path d="M12 2v20M3.3 7l17.4 10M3.3 17l17.4-10M9.5 3.5L12 6l2.5-2.5M9.5 20.5L12 18l2.5 2.5"/></symbol>
+  <symbol id="i-tray" viewBox="0 0 24 24"><path d="M3 16h18M5 16a7 7 0 0 1 14 0M12 7.5V9M2 19h20"/><circle cx="12" cy="6.5" r="1"/></symbol>
+  <symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0 5 5L11 20a2.1 2.1 0 0 1-3-3l8.7-8.7a4 4 0 0 1-2-2zM14.7 6.3l2.8-2.8a4 4 0 0 1 3 3l-2.8 2.8"/></symbol>
+  <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2L5 13h6l-1 9 8-11h-6z"/></symbol>
+  <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M5 19C5 11 11 5 20 5c0 9-6 15-14 15M5 19l7-7"/></symbol>
+  <symbol id="i-wind" viewBox="0 0 24 24"><path d="M3 9h11a3 3 0 1 0-3-3M3 15h15a3 3 0 1 1-3 3M3 12h8"/></symbol>
+  <symbol id="i-wheel" viewBox="0 0 24 24"><circle cx="10" cy="4" r="1.6"/><path d="M10 7v6h6l2.5 5.5M10 10h5"/><path d="M7.5 11.5A5 5 0 1 0 14 18.5"/></symbol>
+  <symbol id="i-ruler" viewBox="0 0 24 24"><path d="M3 17L17 3l4 4L7 21zM7 13l2 2M10 10l2 2M13 7l2 2"/></symbol>
+  <symbol id="i-layout" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18"/><path d="M3 9h18M9 9v12"/></symbol>
+  <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.6-.8 1.6-1.6 0-1.2-1-1.5-1-2.5 0-.9.8-1.5 1.8-1.5H17a4 4 0 0 0 4-4C21 6.7 17 3 12 3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/></symbol>
+  <symbol id="i-sign" viewBox="0 0 24 24"><path d="M4 4h16v9H4zM8 13v7M16 13v7M7.5 8.5h9"/></symbol>
+  <symbol id="i-utensils" viewBox="0 0 24 24"><path d="M7 3v18M4.5 3v5a2.5 2.5 0 0 0 5 0V3M17 21V3c-2.5 1.5-3 5-3 8h3"/></symbol>
+  <symbol id="i-building" viewBox="0 0 24 24"><path d="M4 21V7l8-4 8 4v14M2 21h20M9 21v-5h6v5M8 10h2M14 10h2"/></symbol>
+  <symbol id="i-people" viewBox="0 0 24 24"><circle cx="8" cy="7" r="2.6"/><circle cx="16.5" cy="8" r="2.2"/><path d="M3 20c0-4 2.2-6.5 5-6.5s5 2.5 5 6.5M13.5 13.8c.9-.5 1.9-.8 3-.8 2.5 0 4.5 2.2 4.5 6"/></symbol>
+  <symbol id="i-plan" viewBox="0 0 24 24"><path d="M3 3h18v18H3zM3 10h7v11M10 3v4M14 10h7M14 10v5"/></symbol>
+  <symbol id="i-swap" viewBox="0 0 24 24"><path d="M4 8h15l-3.5-3.5M20 16H5l3.5 3.5"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v15M6 13l6 6 6-6"/></symbol>
+  <symbol id="i-module" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8"/><rect x="13" y="3" width="8" height="8"/><rect x="3" y="13" width="8" height="8"/><rect x="13" y="13" width="8" height="8"/></symbol>
+</svg>
+
+<div id="deskgrid" class="dk" style="--z:-14"></div>
+<div id="desk" aria-hidden="true">
+  <div class="dk glow" style="--z:-2"></div>
+  <svg class="dk" style="--z:-12;left:-700px;top:-400px" width="3320" height="1880" viewBox="-700 -400 3320 1880">
+    <g stroke="#c3c5c9" stroke-width="1.6" fill="none" opacity=".32">
+      <path d="M0 -75V-18M1920 -75V-18M0 -45H1920M-9 -36L9 -54M1911 -36L1929 -54"/>
+      <path d="M1950 0H2025M1950 1080H2025M1995 0V1080M1986 9L2004 -9M1986 1089L2004 1071"/>
+      <path d="M-30 1110V1165M1920 1110V1165"/>
+      <circle cx="-55" cy="-45" r="11"/><path d="M-75 -45h40M-55 -65v40"/><circle cx="1975" cy="-45" r="11"/><path d="M1955 -45h40M1975 -65v40"/><circle cx="-55" cy="1125" r="11"/><path d="M-75 1125h40M-55 1105v40"/><circle cx="1975" cy="1125" r="11"/><path d="M1955 1125h40M1975 1105v40"/><path d="M-432 180h24M-420 168v24"/><path d="M-392 860h24M-380 848v24"/><path d="M-572 520h24M-560 508v24"/><path d="M2318 260h24M2330 248v24"/><path d="M2278 980h24M2290 968v24"/><path d="M2468 620h24M2480 608v24"/><path d="M508 1290h24M520 1278v24"/><path d="M1438 1300h24M1450 1288v24"/><path d="M368 -230h24M380 -242v24"/><path d="M1488 -260h24M1500 -272v24"/><path d="M-312 -200h24M-300 -212v24"/><path d="M2238 -220h24M2250 -232v24"/><path d="M-262 1300h24M-250 1288v24"/><path d="M2188 1320h24M2200 1308v24"/>
+      <path stroke-dasharray="10 10" d="M-560 700A520 520 0 0 1 -40 180"/>
+      <path stroke-dasharray="4 10" d="M2060 -260A420 420 0 0 1 2480 160"/>
+      <path d="M-640 1240L-200 1240M-640 1225V1255M-200 1225V1255"/>
+    </g>
+    <g fill="#c3c5c9" opacity=".42" font-family="JetBrains Mono, Consolas, monospace" font-size="22" letter-spacing="3">
+      <text x="960" y="-56" text-anchor="middle">841</text>
+      <text transform="translate(2022 540) rotate(90)" text-anchor="middle">594</text>
+      <text x="0" y="1150" font-size="19">ФОРМАТ А1 · 841 × 594 · М 1:100</text>
+      <text x="-640" y="1275" font-size="19">L = 3680</text>
+      <text x="2120" y="-140" font-size="19" transform="rotate(12 2120 -140)">Т4 · ЛЕКЦІЯ 1</text>
+    </g>
+  </svg>
+  <div class="dk under blue" style="--z:-6;transform:rotate(2.4deg) translate(34px,22px)"></div>
+  <div class="dk under paper" style="--z:-3;transform:rotate(-1.6deg) translate(-16px,12px)"></div>
+  <svg class="dk tool" style="--z:-7;left:-280px;top:10px;transform:rotate(7deg)" width="150" height="580" viewBox="0 0 150 580">
+    <defs><linearGradient id="tubeG" x1="0" x2="1"><stop offset="0" stop-color="#a6a9ae"/><stop offset=".45" stop-color="#e9ecef"/><stop offset="1" stop-color="#a6a9ae"/></linearGradient></defs>
+    <rect x="20" y="30" width="110" height="530" rx="8" fill="url(#tubeG)"/>
+    <rect x="20" y="270" width="110" height="12" fill="#E33C2A"/><rect x="20" y="300" width="110" height="5" fill="#5a5d63" opacity=".5"/>
+    <ellipse cx="75" cy="30" rx="55" ry="22" fill="#f6f6f7" stroke="#a6a9ae" stroke-width="2"/>
+    <path d="M35 30a40 15 0 1 0 80 0a32 12 0 1 0 -64 0a24 9 0 1 0 48 0a16 6 0 1 0 -32 0" fill="none" stroke="#a6a9ae" stroke-width="2"/>
+  </svg>
+  <svg class="dk tool" style="--z:-8;left:-350px;top:500px;transform:rotate(-11deg)" width="520" height="520" viewBox="0 0 520 520">
+    <path d="M10 510H510L10 10ZM95 452H335L95 212Z" fill-rule="evenodd" fill="rgba(166,169,174,.26)" stroke="rgba(228,229,232,.8)" stroke-width="2.5"/>
+    <g stroke="rgba(228,229,232,.85)" stroke-width="1.6"><path d="M30 510v-14"/><path d="M50 510v-8"/><path d="M70 510v-8"/><path d="M90 510v-8"/><path d="M110 510v-8"/><path d="M130 510v-14"/><path d="M150 510v-8"/><path d="M170 510v-8"/><path d="M190 510v-8"/><path d="M210 510v-8"/><path d="M230 510v-14"/><path d="M250 510v-8"/><path d="M270 510v-8"/><path d="M290 510v-8"/><path d="M310 510v-8"/><path d="M330 510v-14"/><path d="M350 510v-8"/><path d="M370 510v-8"/><path d="M390 510v-8"/><path d="M410 510v-8"/><path d="M430 510v-14"/><path d="M450 510v-8"/><path d="M470 510v-8"/></g>
+    <text x="440" y="496" fill="rgba(228,229,232,.9)" font-size="19" font-family="JetBrains Mono, Consolas, monospace">45°</text>
+  </svg>
+  <svg class="dk tool" style="--z:-6;left:250px;top:-100px;transform:rotate(-1.3deg)" width="1360" height="74" viewBox="0 0 1360 74">
+    <defs><linearGradient id="woodG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e4e5e8"/><stop offset="1" stop-color="#a6a9ae"/></linearGradient></defs>
+    <rect x="0" y="0" width="1360" height="74" rx="6" fill="url(#woodG)" stroke="#7d848c" stroke-width="1.5"/>
+    <g stroke="#1d1e21" stroke-width="1.4"><path d="M20 0v24"/><path d="M33 0v9"/><path d="M46 0v9"/><path d="M59 0v9"/><path d="M72 0v9"/><path d="M85 0v16"/><path d="M98 0v9"/><path d="M111 0v9"/><path d="M124 0v9"/><path d="M137 0v9"/><path d="M150 0v24"/><path d="M163 0v9"/><path d="M176 0v9"/><path d="M189 0v9"/><path d="M202 0v9"/><path d="M215 0v16"/><path d="M228 0v9"/><path d="M241 0v9"/><path d="M254 0v9"/><path d="M267 0v9"/><path d="M280 0v24"/><path d="M293 0v9"/><path d="M306 0v9"/><path d="M319 0v9"/><path d="M332 0v9"/><path d="M345 0v16"/><path d="M358 0v9"/><path d="M371 0v9"/><path d="M384 0v9"/><path d="M397 0v9"/><path d="M410 0v24"/><path d="M423 0v9"/><path d="M436 0v9"/><path d="M449 0v9"/><path d="M462 0v9"/><path d="M475 0v16"/><path d="M488 0v9"/><path d="M501 0v9"/><path d="M514 0v9"/><path d="M527 0v9"/><path d="M540 0v24"/><path d="M553 0v9"/><path d="M566 0v9"/><path d="M579 0v9"/><path d="M592 0v9"/><path d="M605 0v16"/><path d="M618 0v9"/><path d="M631 0v9"/><path d="M644 0v9"/><path d="M657 0v9"/><path d="M670 0v24"/><path d="M683 0v9"/><path d="M696 0v9"/><path d="M709 0v9"/><path d="M722 0v9"/><path d="M735 0v16"/><path d="M748 0v9"/><path d="M761 0v9"/><path d="M774 0v9"/><path d="M787 0v9"/><path d="M800 0v24"/><path d="M813 0v9"/><path d="M826 0v9"/><path d="M839 0v9"/><path d="M852 0v9"/><path d="M865 0v16"/><path d="M878 0v9"/><path d="M891 0v9"/><path d="M904 0v9"/><path d="M917 0v9"/><path d="M930 0v24"/><path d="M943 0v9"/><path d="M956 0v9"/><path d="M969 0v9"/><path d="M982 0v9"/><path d="M995 0v16"/><path d="M1008 0v9"/><path d="M1021 0v9"/><path d="M1034 0v9"/><path d="M1047 0v9"/><path d="M1060 0v24"/><path d="M1073 0v9"/><path d="M1086 0v9"/><path d="M1099 0v9"/><path d="M1112 0v9"/><path d="M1125 0v16"/><path d="M1138 0v9"/><path d="M1151 0v9"/><path d="M1164 0v9"/><path d="M1177 0v9"/><path d="M1190 0v24"/><path d="M1203 0v9"/><path d="M1216 0v9"/><path d="M1229 0v9"/><path d="M1242 0v9"/><path d="M1255 0v16"/><path d="M1268 0v9"/><path d="M1281 0v9"/><path d="M1294 0v9"/><path d="M1307 0v9"/><path d="M1320 0v24"/></g>
+    <g fill="#1d1e21" font-size="19" font-weight="700" font-family="JetBrains Mono, Consolas, monospace"><text x="20" y="44" text-anchor="middle">0</text><text x="150" y="44" text-anchor="middle">1</text><text x="280" y="44" text-anchor="middle">2</text><text x="410" y="44" text-anchor="middle">3</text><text x="540" y="44" text-anchor="middle">4</text><text x="670" y="44" text-anchor="middle">5</text><text x="800" y="44" text-anchor="middle">6</text><text x="930" y="44" text-anchor="middle">7</text><text x="1060" y="44" text-anchor="middle">8</text><text x="1190" y="44" text-anchor="middle">9</text><text x="1320" y="44" text-anchor="middle">10</text></g>
+    <text x="1350" y="64" text-anchor="end" fill="#3a3c41" font-size="19" letter-spacing="2" font-family="JetBrains Mono, Consolas, monospace">CM · 1:1</text>
+  </svg>
+  <svg class="dk tool" style="--z:-9;left:1965px;top:120px;transform:rotate(15deg)" width="200" height="480" viewBox="0 0 200 480">
+    <defs><linearGradient id="metalG" x1="0" x2="1"><stop offset="0" stop-color="#7d848c"/><stop offset=".5" stop-color="#e9ecef"/><stop offset="1" stop-color="#7d848c"/></linearGradient></defs>
+    <rect x="94" y="0" width="12" height="34" rx="5" fill="#3a3c41"/>
+    <path d="M93 52L38 432L48 434L106 58Z" fill="url(#metalG)" stroke="#6c7076"/>
+    <path d="M107 52L162 404L152 406L94 58Z" fill="url(#metalG)" stroke="#6c7076"/>
+    <path d="M42 432L39 470" stroke="#e4e5e8" stroke-width="2.5"/>
+    <rect x="146" y="396" width="20" height="30" rx="3" fill="#5a5d63"/><path d="M156 426L160 462" stroke="#2d3035" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="100" cy="46" r="17" fill="url(#metalG)" stroke="#6c7076" stroke-width="2"/><circle cx="100" cy="46" r="5" fill="#5a5d63"/>
+  </svg>
+  <svg class="dk tool" style="--z:-11;left:1820px;top:-210px" width="330" height="330" viewBox="0 0 330 330">
+    <defs><radialGradient id="cofG" cx=".42" cy=".4"><stop offset="0" stop-color="#3a3c41"/><stop offset=".75" stop-color="#1d1e21"/><stop offset="1" stop-color="#0f1012"/></radialGradient></defs>
+    <circle cx="160" cy="160" r="142" fill="#f6f6f7" stroke="#c3c5c9" stroke-width="3"/>
+    <circle cx="160" cy="160" r="112" fill="none" stroke="#e4e5e8" stroke-width="2"/>
+    <rect x="236" y="146" width="70" height="30" rx="15" fill="#ffffff" stroke="#c3c5c9" stroke-width="2.5"/>
+    <circle cx="160" cy="160" r="90" fill="#ffffff" stroke="#c3c5c9" stroke-width="3"/>
+    <circle cx="160" cy="160" r="72" fill="url(#cofG)"/>
+    <ellipse cx="140" cy="138" rx="30" ry="14" fill="rgba(255,255,255,.22)" transform="rotate(-30 140 138)"/>
+    <path d="M40 250L110 200" stroke="#a6a9ae" stroke-width="7" stroke-linecap="round"/><ellipse cx="118" cy="194" rx="16" ry="10" fill="#c3c5c9" transform="rotate(-35 118 194)"/>
+  </svg>
+  <svg class="dk tool" style="--z:-10;left:1560px;top:1088px;transform:rotate(-6deg)" width="600" height="44" viewBox="0 0 600 44">
+    <path d="M60 6H500V38H60Z" fill="#E33C2A"/><path d="M60 6H500V16H60Z" fill="#f0624f"/><path d="M60 28H500V38H60Z" fill="#b92a1a"/>
+    <path d="M60 6L0 22L60 38Z" fill="#e4e5e8"/><path d="M0 22L20 16.6V27.4Z" fill="#1d1e21"/>
+    <rect x="500" y="5" width="40" height="34" fill="url(#metalG)"/><path d="M510 5V39M520 5V39M530 5V39" stroke="#7d848c" stroke-width="1.5"/>
+    <rect x="540" y="6" width="50" height="32" rx="7" fill="#ffb9ae"/>
+    <text x="300" y="27" fill="#ffffff" font-size="19" font-weight="700" letter-spacing="3" font-family="JetBrains Mono, Consolas, monospace">НВ · ЛЕКЦІЯ</text>
+  </svg>
+  <svg class="dk tool" style="--z:-9;left:-180px;top:1015px;transform:rotate(-17deg)" width="160" height="70" viewBox="0 0 160 70">
+    <rect x="5" y="8" width="150" height="54" rx="9" fill="#f6f6f7"/><path d="M80 8H146a9 9 0 0 1 9 9V53a9 9 0 0 1 -9 9H80Z" fill="#5a5d63"/>
+    <path d="M80 8V62" stroke="#1d1e21" stroke-opacity=".25"/>
+  </svg>
+  <svg class="dk tool" style="--z:-10;left:-110px;top:360px" width="40" height="40" viewBox="0 0 40 40"><circle cx="20" cy="20" r="13" fill="#E33C2A"/><circle cx="15" cy="15" r="4.5" fill="#fff" opacity=".5"/></svg>
+  <svg class="dk tool" style="--z:-10;left:2030px;top:880px" width="40" height="40" viewBox="0 0 40 40"><circle cx="20" cy="20" r="13" fill="#5a5d63"/><circle cx="15" cy="15" r="4.5" fill="#fff" opacity=".5"/></svg>
+</div>
+<div id="deskshade"></div>
+
+<div id="stage">
+
+<section class="sheet" data-sec="Титульний аркуш">
+  <div class="abs" data-depth="7" style="left:150px;top:140px;width:960px">
+    <div class="kicker tag rv">Тема 4 · Лекція 1</div>
+    <h1 class="h1 rv" style="--d:1;font-size:66px;line-height:1.04">Розроблення <span class="acc-t">просторового</span> забезпечення сервісно-виробничого процесу</h1>
+    <p class="lead rv" style="--d:2;max-width:860px;margin-top:30px">Просторове рішення зони обслуговування, проектування приміщень виробничої зони та вимоги до зони зберігання сировини</p>
+    <div class="stats" style="gap:40px">
+      <div class="stat rv" style="--d:3"><div class="num">3</div><div class="lbl" style="width:200px">процесні зони</div></div>
+      <div class="stat rv" style="--d:4"><div class="num" style="white-space:nowrap">1,8</div><div class="lbl" style="width:200px">м² на місце в ресторані</div></div>
+      <div class="stat rv" style="--d:5"><div class="num">7</div><div class="lbl" style="width:200px">м² — мінімум цеху</div></div>
+      <div class="stat rv" style="--d:6"><div class="num">15</div><div class="lbl" style="width:200px">контрольних питань</div></div>
+    </div>
+  </div>
+  <svg class="abs" data-depth="22" style="left:1120px;top:140px" width="700" height="720" viewBox="0 0 720 740">
+    <g class="fd" style="--d:6" stroke="#5a5d63" stroke-width="1.4" fill="none"><path d="M60 28V72M660 28V72"/><line x1="60" y1="40" x2="660" y2="40" marker-start="url(#tick)" marker-end="url(#tick)"/></g>
+    <text class="fd" style="--d:6" x="360" y="30" text-anchor="middle" fill="#5a5d63" font-size="19" font-weight="600">24 000</text>
+    <rect class="pp" style="--d:2" x="60" y="80" width="170" height="480" fill="#e4e5e8"/><rect x="60" y="80" width="170" height="480" fill="url(#hatch)" opacity=".35"/>
+    <rect class="pp" style="--d:3" x="230" y="80" width="200" height="480" fill="#1d1e21"/>
+    <rect class="pp" style="--d:4" x="430" y="80" width="230" height="480" fill="#fdecea"/>
+    <path class="draw" pathLength="1" d="M60 80H660V560H60Z M230 80V560M430 80V560M60 300H230M230 250H430M230 400H430" fill="none" stroke="#1d1e21" stroke-width="5"/>
+    <path d="M230 250H430M230 400H430" stroke="#ffffff" stroke-width="2"/>
+    <rect class="pp" style="--d:5" x="436" y="120" width="22" height="300" fill="#E33C2A"/>
+    <use href="#tbl" x="540" y="190" class="pp" style="--d:5"/><use href="#tbl" x="540" y="330" class="pp" style="--d:6"/><use href="#tbl" x="540" y="470" class="pp" style="--d:7"/>
+    <g class="fd" style="--d:5" font-size="19" font-weight="700" text-anchor="middle">
+      <text x="145" y="180" fill="#1d1e21">КАМЕРИ</text><text x="145" y="420" fill="#1d1e21">КОМОРИ</text>
+      <text x="330" y="170" fill="#fff">ЗАГОТІВЕЛЬНІ</text><text x="330" y="330" fill="#fff">ГАРЯЧИЙ</text><text x="330" y="480" fill="#fff">ХОЛОДНИЙ</text>
+      <text x="560" y="120" fill="#E33C2A">ЗАЛА</text>
+    </g>
+    <polyline class="draw" pathLength="1" style="--d:6" points="20,520 145,520 145,470 330,470 330,360 450,360 600,360" fill="none" stroke="#E33C2A" stroke-width="4" stroke-dasharray="12 8" marker-end="url(#arrA)"/>
+    <text class="fd" style="--d:7" x="20" y="508" font-size="19" fill="#E33C2A" font-weight="700">РАМПА</text>
+    <g class="fd" style="--d:9" font-size="19" letter-spacing="1"><text x="40" y="612" fill="#E33C2A" font-weight="700">→ ПОТІК СИРОВИНИ Й ПРОДУКЦІЇ</text><text x="40" y="648" fill="#3a3c41">ЗБЕРІГАННЯ · ВИРОБНИЦТВО · ОБСЛУГОВУВАННЯ</text><text x="40" y="684" fill="#5a5d63">СХЕМА · ТРИ ПРОЦЕСНІ ЗОНИ</text></g>
+  </svg>
+  <div class="marq fd" style="--d:8;top:36px"><div>Зона обслуговування <em>■</em> <span class="o">Зала</span> <em>■</em> Роздавальна <em>■</em> <span class="o">Заготівельні цехи</span> <em>■</em> Гарячий цех <em>■</em> <span class="o">Охолоджувані камери</span> <em>■</em> Комори <em>■</em> Зона обслуговування <em>■</em> <span class="o">Зала</span> <em>■</em> Роздавальна <em>■</em> <span class="o">Заготівельні цехи</span> <em>■</em> Гарячий цех <em>■</em> <span class="o">Охолоджувані камери</span> <em>■</em> Комори <em>■</em> Зона обслуговування <em>■</em> <span class="o">Зала</span> <em>■</em> Роздавальна <em>■</em> <span class="o">Заготівельні цехи</span> <em>■</em> Гарячий цех <em>■</em> <span class="o">Охолоджувані камери</span> <em>■</em> Комори <em>■</em> Зона обслуговування <em>■</em> <span class="o">Зала</span> <em>■</em> Роздавальна <em>■</em> <span class="o">Заготівельні цехи</span> <em>■</em> Гарячий цех <em>■</em> <span class="o">Охолоджувані камери</span> <em>■</em> Комори <em>■</em> </div></div>
+  <div class="hint fd" style="--d:9"><kbd>→</kbd> далі &nbsp;·&nbsp; <kbd>←</kbd> назад &nbsp;·&nbsp; <kbd>F</kbd> екран &nbsp;·&nbsp; <kbd>P</kbd> паралакс</div>
+</section>
+
+<section class="sheet" data-sec="Зміст">
+  <div class="hd"><div class="kicker rv">Зміст лекції</div><h2 class="h2 rv" style="--d:1">План</h2></div>
+  <div class="abs" style="left:150px;top:270px;width:1650px">
+    <a class="ag-row rv" style="--d:2" data-go="sec1"><span class="ag-n">01</span><span class="ag-t">Просторове рішення зони обслуговування</span><span class="ag-s">приміщення для відвідувачів · норми площі зали · місце за столом · естрада · роздавальні</span></a>
+    <a class="ag-row rv" style="--d:3" data-go="sec2"><span class="ag-n">02</span><span class="ag-t">Проектування приміщень у виробничій зоні</span><span class="ag-s">структура цехів · розміщення · заготівельні · гарячий цех · безцехова система</span></a>
+    <a class="ag-row rv" style="--d:4" data-go="sec3"><span class="ag-n">03</span><span class="ag-t">Вимоги до проектування зони зберігання сировини</span><span class="ag-s">складська група · класифікація · охолоджувані камери · комори · відходи</span></a>
+  </div>
+  <div class="abs rv" style="--d:5;left:150px;top:840px;display:flex;align-items:center;gap:14px">
+    <span class="lbl" style="color:var(--accent);margin-right:6px">Також у презентації&nbsp;→</span>
+    <a class="chip" data-go="secP" style="cursor:pointer">тренажер «розрахуйте площу»</a>
+    <a class="chip" data-go="secR" style="cursor:pointer">глосарій</a>
+    <a class="chip" data-go="secS" style="cursor:pointer">самостійна робота</a>
+    <a class="chip acc" data-go="secQ" style="cursor:pointer">15 контрольних питань</a>
+  </div>
+  <div class="hint fd" style="--d:6">Використані літературні джерела: [1], [10], [11]</div>
+</section>
+
+<section class="sheet" id="sec1" data-sec="§1 Обслуговування">
+  <svg class="abs fd" data-depth="-10" data-ds="5" style="left:90px;top:170px" width="760" height="760" viewBox="0 0 760 760">
+    <circle cx="380" cy="380" r="330" fill="none" stroke="#5a5d63" stroke-width="1.4" stroke-dasharray="3 9"/>
+    <path d="M380 20V740M20 380H740" stroke="#5a5d63" stroke-width="1.2" stroke-dasharray="26 6 4 6"/>
+  </svg>
+  <div class="abs slashes fd" style="--d:4;left:160px;top:760px;width:360px"></div>
+  <div class="abs big-n rv" style="left:150px;top:260px">01</div>
+  <div class="abs" style="left:880px;top:270px;width:900px">
+    <div class="kicker tag rv" style="--d:1">Розділ 1 / 3</div>
+    <h2 class="div-t rv" style="--d:2">Просторове рішення зони обслуговування</h2>
+    <ul class="div-list rv" style="--d:3"><li><span>Приміщення для відвідувачів</span></li><li><span>Норми площі зали</span></li><li><span>Місце за столом, естрада, танцмайданчик</span></li><li><span>Форма і розміщення зали</span></li><li><span>Роздавальні</span></li></ul>
+  </div>
+</section>
+
+<section class="sheet" data-sec="§1 Обслуговування">
+  <div class="hd"><div class="kicker rv">§1 · Зона обслуговування</div><h2 class="h2 rv" style="--d:1">Приміщення для відвідувачів</h2></div>
+  <div class="abs card rv" style="--d:2;left:150px;top:250px;width:800px;height:310px;padding:22px 30px">
+    <div class="lbl" style="color:var(--accent)">Підгрупа 1</div><div class="ptitle" style="font-size:32px;margin-top:6px">Основні приміщення</div>
+    <div style="display:grid;gap:12px;margin-top:20px"><div class="sign">зала з естрадою</div><div class="sign">аванзала</div><div class="sign">банкетна зала</div></div>
+  </div>
+  <div class="abs card rv" style="--d:3;left:1000px;top:250px;width:800px;height:310px;padding:22px 30px;border-top-color:var(--ink)">
+    <div class="lbl">Підгрупа 2</div><div class="ptitle" style="font-size:32px;margin-top:6px">Допоміжні приміщення</div>
+    <div class="chips" style="margin-top:20px"><span class="chip">вестибюль</span><span class="chip">гардероб</span><span class="chip">туалети</span><span class="chip">артистичні</span><span class="chip">приміщення додаткового обслуговування</span></div>
+  </div>
+  <div class="abs lbl rv" style="--d:4;left:150px;top:590px">Зали зручно зв’язують з</div>
+  <div class="abs" style="left:150px;top:626px;width:1650px;display:flex;align-items:stretch">
+    <div class="cbox acc rv" style="--d:5;flex:0 0 260px;font-size:26px;justify-content:center">Зала</div><div class="carrow rv" style="--d:5"><svg width="40" height="20"><line x1="0" y1="10" x2="36" y2="10" stroke="#1d1e21" stroke-width="2.5" marker-end="url(#arr)"/></svg></div>
+    <div class="cbox rv" style="--d:6">вестибюлем</div><div class="carrow rv" style="--d:6"><svg width="40" height="20"><line x1="0" y1="10" x2="36" y2="10" stroke="#1d1e21" stroke-width="2.5" marker-end="url(#arr)"/></svg></div><div class="cbox rv" style="--d:6">роздавальною</div><div class="carrow rv" style="--d:7"><svg width="40" height="20"><line x1="0" y1="10" x2="36" y2="10" stroke="#1d1e21" stroke-width="2.5" marker-end="url(#arr)"/></svg></div><div class="cbox rv" style="--d:7">мийною столового посуду</div>
+  </div>
+  <div class="abs" style="left:150px;top:790px;width:1650px;display:grid;grid-template-columns:1fr 1fr;gap:50px">
+    <div class="note rv" style="--d:8"><div style="font:600 23px/1.2 var(--display);text-transform:uppercase">Великі зали</div><p style="margin-top:6px">Ділять розсувними перегородками на окремі відсіки.</p></div>
+    <div class="note rv" style="--d:9"><div style="font:600 23px/1.2 var(--display);text-transform:uppercase">Послідовність приміщень</div><p style="margin-top:6px">Зумовлюють схеми руху відвідувачів, персоналу, потоків чистого й використаного посуду.</p></div>
+  </div>
+</section>
+
+<section class="sheet" data-sec="§1 Обслуговування">
+  <div class="hd"><div class="kicker rv">§1 · Зона обслуговування</div><h2 class="h2 rv" style="--d:1">Вестибюль, санвузли, аванзала</h2></div>
+  <div class="abs" style="left:150px;top:250px;width:1650px;display:grid;grid-template-columns:repeat(3,1fr);gap:30px">
+    <div class="card rv" style="--d:2;height:560px;padding:26px 28px"><div class="ptitle" style="font-size:30px">Входи і вестибюль</div>
+      <div style="font:700 56px/1 var(--display);color:var(--accent);margin-top:20px;text-transform:none">−15 °С</div>
+      <div style="font:400 20px/1.4 var(--body);color:var(--ink2);margin-top:8px">за такої розрахункової температури зовнішнього повітря входи ізолюють <b>тамбурами</b> (крім Закарпаття і Криму)</div>
+      <div class="lbl" style="margin-top:20px">У вестибюлі</div><div class="chips" style="margin-top:10px"><span class="chip">гардероб</span><span class="chip">входи до санвузлів</span><span class="chip">виходи на сходи</span><span class="chip">кімната охорони</span><span class="chip">торговельні кіоски</span></div>
+    </div>
+    <div class="card rv" style="--d:3;height:560px;padding:26px 28px"><div class="ptitle" style="font-size:30px">Санвузли</div>
+      <svg style="margin-top:20px" width="100%" height="170" viewBox="0 0 440 170"><rect x="4" y="4" width="432" height="162" fill="#ffffff" stroke="#1d1e21" stroke-width="4"/><rect x="4" y="4" width="432" height="22" fill="#E33C2A"/><rect x="30" y="34" width="70" height="80" fill="#e4e5e8" stroke="#1d1e21" stroke-width="2"/><ellipse cx="65" cy="70" rx="18" ry="24" fill="#fff" stroke="#1d1e21" stroke-width="2"/><rect x="130" y="34" width="70" height="80" fill="#e4e5e8" stroke="#1d1e21" stroke-width="2"/><ellipse cx="165" cy="70" rx="18" ry="24" fill="#fff" stroke="#1d1e21" stroke-width="2"/><rect x="230" y="34" width="70" height="80" fill="#e4e5e8" stroke="#1d1e21" stroke-width="2"/><ellipse cx="265" cy="70" rx="18" ry="24" fill="#fff" stroke="#1d1e21" stroke-width="2"/><rect x="330" y="34" width="70" height="80" fill="#e4e5e8" stroke="#1d1e21" stroke-width="2"/><ellipse cx="365" cy="70" rx="18" ry="24" fill="#fff" stroke="#1d1e21" stroke-width="2"/><text x="220" y="150" text-anchor="middle" font-size="19" fill="#E33C2A" font-weight="700">КОМУНІКАЦІЇ — ВЗДОВЖ ОДНІЄЇ СТІНИ</text></svg>
+      <ul class="bul" style="margin-top:18px"><li><span>прилади — вздовж однієї стіни: простіше підвести комунікації</span></li><li><span>не бажано розміщати на зовнішніх стінах будівлі</span></li></ul>
+    </div>
+    <div class="card rv" style="--d:4;height:560px;padding:26px 28px"><div class="ptitle" style="font-size:30px">Аванзала</div>
+      <p style="font:400 21px/1.45 var(--body);color:var(--ink2);margin-top:16px">Проектують у закладах, що <b>обслуговують банкети</b>.</p>
+      <svg style="margin-top:22px" width="100%" height="120" viewBox="0 0 440 120"><rect x="0" y="20" width="120" height="80" fill="#e4e5e8" stroke="#1d1e21" stroke-width="2.5"/><rect x="160" y="20" width="120" height="80" fill="#fdecea" stroke="#E33C2A" stroke-width="2.5"/><rect x="320" y="20" width="120" height="80" fill="#1d1e21"/>
+        <g stroke="#E33C2A" stroke-width="3"><line x1="122" y1="60" x2="154" y2="60" marker-end="url(#arrA)"/><line x1="282" y1="60" x2="314" y2="60" marker-end="url(#arrA)"/></g>
+        <g font-size="19" font-weight="700" text-anchor="middle"><text x="60" y="66" fill="#1d1e21">ВЕСТ.</text><text x="220" y="66" fill="#E33C2A">АВАН.</text><text x="380" y="66" fill="#fff">ЗАЛА</text></g></svg>
+      <p style="font:400 20px/1.45 var(--body);color:var(--ink2);margin-top:16px">Переважно — перехідне приміщення з вестибюля до основної або банкетної зали.</p>
+    </div>
+  </div>
+</section>
+
+<section class="sheet" data-sec="§1 Обслуговування">
+  <div class="hd"><div class="kicker rv">§1 · Торговельна зала</div><h2 class="h2 rv" style="--d:1">Норми площі зали на 1 місце</h2></div>
+  <div class="abs lbl rv" style="--d:2;left:150px;top:240px">Без роздавальної, не менше, м² на 1 місце</div>
+  <svg class="abs rv" style="--d:2;left:150px;top:270px" width="900" height="500" viewBox="0 0 900 500"><g class="pp" style="--d:3"><text x="0" y="60" font-size="21" font-weight="600" fill="#1d1e21">Ресторани з естрадою й танцмайданчиком</text><rect x="0" y="74" width="600.0" height="30" fill="#1d1e21"/><text x="614.0" y="98" font-family="Oswald,Arial Narrow,Arial" font-size="32" font-weight="700" fill="#1d1e21">2,0 м²</text></g><g class="pp" style="--d:4"><text x="0" y="152" font-size="21" font-weight="600" fill="#1d1e21">Ресторани</text><rect x="0" y="166" width="540.0" height="30" fill="#E33C2A"/><text x="554.0" y="190" font-family="Oswald,Arial Narrow,Arial" font-size="32" font-weight="700" fill="#E33C2A">1,8 м²</text></g><g class="pp" style="--d:5"><text x="0" y="244" font-size="21" font-weight="600" fill="#1d1e21">Їдальні загальнодоступні та при ВНЗ</text><rect x="0" y="258" width="540.0" height="30" fill="#1d1e21"/><text x="554.0" y="282" font-family="Oswald,Arial Narrow,Arial" font-size="32" font-weight="700" fill="#1d1e21">1,8 м²</text></g><g class="pp" style="--d:6"><text x="0" y="336" font-size="21" font-weight="600" fill="#1d1e21">Кафе, закусочні, пивні бари</text><rect x="0" y="350" width="480.0" height="30" fill="#1d1e21"/><text x="494.0" y="374" font-family="Oswald,Arial Narrow,Arial" font-size="32" font-weight="700" fill="#1d1e21">1,6 м²</text></g><g class="pp" style="--d:7"><text x="0" y="428" font-size="21" font-weight="600" fill="#1d1e21">Кафе-автомати, швидке обслуговування</text><rect x="0" y="442" width="420.0" height="30" fill="#1d1e21"/><text x="434.0" y="466" font-family="Oswald,Arial Narrow,Arial" font-size="32" font-weight="700" fill="#1d1e21">1,4 м²</text></g></svg>
+  <div class="abs" style="left:1110px;top:250px;width:690px;display:grid;gap:24px">
+    <div class="card rv" style="--d:7;padding:24px 28px"><div class="lbl" style="color:var(--accent)">Бенкетна зала, на 1 особу</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:14px">
+        <div><div style="font:700 52px/1 var(--display);color:var(--ink);text-transform:none">1,5–2</div><div style="font:600 21px/1.2 var(--display);text-transform:uppercase;margin-top:8px">м² · за столом</div></div>
+        <div><div style="font:700 52px/1 var(--display);color:var(--accent);text-transform:none">0,4–0,6</div><div style="font:600 21px/1.2 var(--display);text-transform:uppercase;margin-top:8px">м² · фуршет</div></div>
+      </div></div>
+    <div class="rv" data-depth="12" style="--d:8;background:var(--ink);color:#fff;padding:24px 28px">
+      <div style="font:500 19px/1 var(--mono);letter-spacing:.12em;color:#ffb9ae">ПРИКЛАД · КАФЕ НА 60 МІСЦЬ</div>
+      <div style="font:500 26px/1.5 var(--mono);margin-top:16px">60 × 1,6 = <b style="color:#ffb9ae">96 м²</b></div>
+      <div style="font:400 19.5px/1.4 var(--body);color:#c3c5c9;margin-top:8px">мінімальна площа зали без роздавальної</div>
+    </div>
+    <div class="note rv" style="--d:9"><div style="font:600 23px/1.2 var(--display);text-transform:uppercase">Заходи дозвілля</div><p style="margin-top:6px">Площу групи приміщень для відвідувачів можна збільшити до 25 % — збільшити залу або додати приміщення.</p></div>
+  </div>
+</section>
+
+<section class="sheet" data-sec="§1 Обслуговування">
+  <div class="hd"><div class="kicker rv">§1 · Торговельна зала</div><h2 class="h2 rv" style="--d:1">Мінімальні розміри місця за столом</h2></div>
+  <p class="abs lead rv" style="--d:2;left:150px;top:228px;width:1600px">Розміри місця на 1 відвідувача — у масштабі (ширина × глибина столу):</p>
+  <svg class="abs rv" style="--d:3;left:150px;top:320px" width="1650" height="390" viewBox="0 0 1650 390"><line x1="0" y1="301" x2="1650" y2="301" stroke="#1d1e21" stroke-width="2"/><g class="pp" style="--d:3"><rect x="123" y="156" width="144" height="144" fill="#ffffff" stroke="#1d1e21" stroke-width="3"/><circle cx="195" cy="228" r="36" fill="none" stroke="#5a5d63" stroke-width="2"/><text x="0" y="345" font-family="Oswald,Arial Narrow,Arial" font-size="30" font-weight="700" fill="#1d1e21">400 × 400 <tspan font-size="19" font-weight="400" fill="#3a3c41">мм</tspan></text></g><g class="pp" style="--d:4"><rect x="507" y="156" width="216" height="144" fill="#ffffff" stroke="#1d1e21" stroke-width="3"/><circle cx="615" cy="228" r="36" fill="none" stroke="#5a5d63" stroke-width="2"/><text x="420" y="345" font-family="Oswald,Arial Narrow,Arial" font-size="30" font-weight="700" fill="#1d1e21">600 × 400 <tspan font-size="19" font-weight="400" fill="#3a3c41">мм</tspan></text></g><g class="pp" style="--d:5"><rect x="891" y="120" width="288" height="180" fill="#fdecea" stroke="#E33C2A" stroke-width="3"/><circle cx="1035" cy="210" r="45" fill="none" stroke="#5a5d63" stroke-width="2"/><text x="840" y="345" font-family="Oswald,Arial Narrow,Arial" font-size="30" font-weight="700" fill="#E33C2A">600–800 × 500 <tspan font-size="19" font-weight="400" fill="#3a3c41">мм</tspan></text></g><g class="pp" style="--d:6"><rect x="1275" y="48" width="360" height="252" fill="#fdecea" stroke="#E33C2A" stroke-width="3"/><circle cx="1455" cy="174" r="63" fill="none" stroke="#5a5d63" stroke-width="2"/><text x="1260" y="345" font-family="Oswald,Arial Narrow,Arial" font-size="30" font-weight="700" fill="#E33C2A">800–1000 × 700 <tspan font-size="19" font-weight="400" fill="#3a3c41">мм</tspan></text></g></svg>
+  <div class="abs" style="left:150px;top:720px;width:1650px;display:grid;grid-template-columns:repeat(4,1fr);gap:30px">
+    <div class="rv" style="--d:6;font:600 22px/1.25 var(--display);text-transform:uppercase;border-top:3px solid #1d1e21;padding-top:12px">Їдальні при підприємствах, ВНЗ</div><div class="rv" style="--d:7;font:600 22px/1.25 var(--display);text-transform:uppercase;border-top:3px solid #1d1e21;padding-top:12px">Інші підприємства</div><div class="rv" style="--d:8;font:600 22px/1.25 var(--display);text-transform:uppercase;border-top:3px solid #E33C2A;padding-top:12px">Ресторан · повсякденне</div><div class="rv" style="--d:9;font:600 22px/1.25 var(--display);text-transform:uppercase;border-top:3px solid #E33C2A;padding-top:12px">Ресторан · бенкет за столом</div>
+  </div>
+</section>
+
+<section class="sheet" data-sec="§1 Обслуговування">
+  <div class="hd"><div class="kicker rv">§1 · Відпочинок відвідувачів</div><h2 class="h2 rv" style="--d:1">Естрада і танцювальний майданчик</h2></div>
+  <p class="abs lead rv" style="--d:2;left:150px;top:228px;width:1600px">У закладах, пов’язаних з відпочинком відвідувачів, передбачають естраду й танцювальні майданчики.</p>
+  <div class="abs card rv" style="--d:3;left:150px;top:330px;width:800px;height:480px;padding:26px 30px">
+    <div class="lbl" style="color:var(--accent)">Танцювальний майданчик</div>
+    <div style="font:700 72px/1 var(--display);color:var(--accent);margin-top:16px;text-transform:none">0,15–0,2 м²</div>
+    <div style="font:600 23px/1.25 var(--display);text-transform:uppercase;margin-top:12px">на 1 місце з розрахунку 50–70 % місць у залі</div>
+    <div style="margin-top:28px;background:var(--ink);color:#fff;padding:20px 24px">
+      <div style="font:500 19px/1 var(--mono);letter-spacing:.12em;color:#ffb9ae">ПРИКЛАД · ЗАЛА НА 100 МІСЦЬ</div>
+      <div style="font:500 23px/1.55 var(--mono);margin-top:12px">0,15 × 50 = <b style="color:#ffb9ae">7,5 м²</b><br>0,2 × 70 = <b style="color:#ffb9ae">14 м²</b></div>
+    </div>
+  </div>
+  <div class="abs card rv" style="--d:4;left:1000px;top:330px;width:800px;height:480px;padding:26px 30px">
+    <div class="lbl" style="color:var(--accent)">Естрада — місце для музикантів</div>
+    <svg style="margin-top:20px" width="740" height="230" viewBox="0 0 740 230">
+      <line x1="0" y1="200" x2="740" y2="200" stroke="#1d1e21" stroke-width="3"/><rect x="0" y="201" width="740" height="12" fill="url(#hatch)" opacity=".35"/>
+      <rect class="pp" style="--d:5" x="340" y="120" width="400" height="80" fill="#fdecea" stroke="#E33C2A" stroke-width="3"/>
+      <g stroke="#E33C2A" stroke-width="2"><line x1="310" y1="120" x2="310" y2="200" marker-start="url(#tickA)" marker-end="url(#tickA)"/></g>
+      <text x="296" y="168" text-anchor="end" font-family="Oswald,Arial Narrow,Arial" font-size="34" font-weight="700" fill="#E33C2A">30–40 см</text>
+      <g fill="#1d1e21"><circle cx="440" cy="92" r="12"/><rect x="430" y="104" width="20" height="16"/><circle cx="540" cy="92" r="12"/><rect x="530" y="104" width="20" height="16"/><circle cx="640" cy="92" r="12"/><rect x="630" y="104" width="20" height="16"/></g>
+      <text x="0" y="40" font-size="19" fill="#5a5d63" letter-spacing="1">РОЗРІЗ · ВИСОТА ЕСТРАДИ ВІД ПІДЛОГИ</text>
+    </svg>
+    <div class="lbl" style="margin-top:14px">Форма естради</div>
+    <div class="chips" style="margin-top:10px"><span class="chip">прямокутна</span><span class="chip">закруглена</span><span class="chip">неправильна</span></div>
+  </div>
+</section>
+
+<section class="sheet" data-sec="§1 Обслуговування">
+  <div class="hd"><div class="kicker rv">§1 · Торговельна зала</div><h2 class="h2 rv" style="--d:1">Форма і розміщення зали</h2></div>
+  <svg class="abs rv" style="--d:2;left:150px;top:250px" width="820" height="290" viewBox="0 0 820 290">
+    <g fill="#ffffff" stroke="#1d1e21" stroke-width="4"><rect x="0" y="60" width="180" height="120"/><rect x="230" y="90" width="270" height="90" fill="#fdecea" stroke="#E33C2A"/></g>
+    <path d="M560 30H820V110H660V190H560Z" fill="#ffffff" stroke="#1d1e21" stroke-width="4"/>
+    <g font-family="Oswald,Arial Narrow,Arial" font-size="34" font-weight="700" text-anchor="middle"><text x="90" y="134" fill="#1d1e21">1 : 1,5</text><text x="365" y="146" fill="#E33C2A">1 : 3</text><text x="690" y="250" fill="#1d1e21">Г / П</text></g>
+    <text x="0" y="270" font-size="19" fill="#5a5d63" letter-spacing="1">ПРЯМОКУТНА 1:1,5 – 1:3 · ВЕЛИКІ ЗАЛИ — Г- ТА П-ПОДІБНІ</text>
+  </svg>
+  <div class="abs" style="left:150px;top:570px;width:820px;display:grid;grid-template-columns:1fr 1fr;gap:24px">
+    <div class="card rv" style="--d:3;height:230px;padding:22px 24px;"><div style="font:700 60px/1 var(--display);color:var(--accent);text-transform:none;white-space:nowrap">1 : 8</div><div style="font:600 23px/1.15 var(--display);text-transform:uppercase;margin-top:12px">глибина зали</div><div style="font:400 19.5px/1.4 var(--body);color:var(--ink2);margin-top:8px">за нормативом природної освітленості</div></div>
+    <div class="card rv" style="--d:4;height:230px;padding:22px 24px;border-color:var(--accent);box-shadow:8px 8px 0 rgba(227,60,42,.18);"><div style="font:700 60px/1 var(--display);color:var(--accent);text-transform:none;white-space:nowrap">3,3–4,2 м</div><div style="font:600 23px/1.15 var(--display);text-transform:uppercase;margin-top:12px">висота зали</div><div style="font:400 19.5px/1.4 var(--body);color:var(--ink2);margin-top:8px">за зручністю обслуговування</div></div>
+  </div>
+  <div class="abs" style="left:1050px;top:250px;width:750px">
+    <div class="req rv" style="--d:3"><svg class="ico"><use href="#i-compass"/></svg><p>з <b>фасадного боку</b>, орієнтація на південь або південний захід</p></div><div class="req rv" style="--d:4"><svg class="ico"><use href="#i-bolt"/></svg><p>по можливості — <b>двостороннє освітлення</b></p></div><div class="req rv" style="--d:5"><svg class="ico"><use href="#i-layout"/></svg><p>на одному рівні з <b>гарячим і холодним цехами</b>, мийною столового посуду</p></div><div class="req rv" style="--d:6"><svg class="ico"><use href="#i-module"/></svg><p>зони — перегородками (стаціонарними чи розсувними), <b>евакуація з кожної зони окремо</b></p></div><div class="req rv" style="--d:7;border-bottom:1.5px solid rgba(29,30,33,.25)"><svg class="ico"><use href="#i-ruler"/></svg><p>площа — з урахуванням столів, стільців, проходів (у т. ч. евакуаційних)</p></div>
+  </div>
+</section>
+
+<section class="sheet" data-sec="§1 Обслуговування">
+  <div class="hd"><div class="kicker rv">§1 · Зона обслуговування</div><h2 class="h2 rv" style="--d:1">Додаткові приміщення для відвідувачів</h2></div>
+  <div class="abs" style="left:150px;top:250px;width:1650px;display:grid;grid-template-columns:repeat(3,1fr);gap:24px 30px"><div class="card rv" style="--d:2;height:270px;padding:22px 24px;"><div style="font:700 60px/1 var(--display);color:var(--accent);text-transform:none;white-space:nowrap">0,2 м²</div><div style="font:600 23px/1.15 var(--display);text-transform:uppercase;margin-top:12px">відпочинок відвідувачів</div><div style="font:400 19.5px/1.4 var(--body);color:var(--ink2);margin-top:8px">на 1 місце — дієтичні їдальні, оздоровчі комплекси, спортклуби</div></div><div class="card rv" style="--d:3;height:270px;padding:22px 24px;border-color:var(--accent);box-shadow:8px 8px 0 rgba(227,60,42,.18);"><div style="font:700 60px/1 var(--display);color:var(--accent);text-transform:none;white-space:nowrap">9 м²</div><div style="font:600 23px/1.15 var(--display);text-transform:uppercase;margin-top:12px">кабінет дієтсестри</div><div style="font:400 19.5px/1.4 var(--body);color:var(--ink2);margin-top:8px">поруч із входом з вестибюля</div></div><div class="card rv" style="--d:4;height:270px;padding:22px 24px;"><div style="font:700 60px/1 var(--display);color:var(--accent);text-transform:none;white-space:nowrap">0,1 м²</div><div style="font:600 23px/1.15 var(--display);text-transform:uppercase;margin-top:12px">Рада кафе</div><div style="font:400 19.5px/1.4 var(--body);color:var(--ink2);margin-top:8px">на 1 місце — у молодіжному кафе</div></div><div class="card rv" style="--d:5;height:270px;padding:22px 24px;"><div style="font:700 60px/1 var(--display);color:var(--accent);text-transform:none;white-space:nowrap">0,24 м²</div><div style="font:600 23px/1.15 var(--display);text-transform:uppercase;margin-top:12px">приміщення для ігор</div><div style="font:400 19.5px/1.4 var(--body);color:var(--ink2);margin-top:8px">на 1 місце — у дитячому кафе</div></div><div class="card rv" style="--d:6;height:270px;padding:22px 24px;"><div style="font:700 60px/1 var(--display);color:var(--accent);text-transform:none;white-space:nowrap">6–12 м²</div><div style="font:600 23px/1.15 var(--display);text-transform:uppercase;margin-top:12px">буфет (сік-бар)</div><div style="font:400 19.5px/1.4 var(--body);color:var(--ink2);margin-top:8px">у залі загальнодоступних їдалень і кафе</div></div><div class="card rv" style="--d:7;height:270px;padding:22px 24px;"><div style="font:700 60px/1 var(--display);color:var(--accent);text-transform:none;white-space:nowrap">без вікон</div><div style="font:600 23px/1.15 var(--display);text-transform:uppercase;margin-top:12px">більярдна</div><div style="font:400 19.5px/1.4 var(--body);color:var(--ink2);margin-top:8px">вхід із зали або вестибюля; можна на вищих поверхах</div></div></div>
+</section>
+
+<section class="sheet" data-sec="§1 Обслуговування">
+  <div class="hd"><div class="kicker rv">§1 · Роздавальні</div><h2 class="h2 rv" style="--d:1">Роздавальні лінії і приміщення</h2></div>
+  <div class="abs card rv" style="--d:2;left:150px;top:250px;width:800px;height:600px;padding:26px 30px;border-top-color:var(--ink)">
+    <div class="lbl">Самообслуговування</div><div class="ptitle" style="font-size:30px;margin-top:6px">Роздавальні лінії</div>
+    <ul class="bul" style="margin-top:16px"><li><span>зручна доставка готової продукції, раціональні потоки відвідувачів і посуду</span></li><li><span>відокремлюють від зали бар’єром або екраном</span></li></ul>
+    <svg style="margin-top:22px" width="740" height="230" viewBox="0 0 740 230">
+      <rect x="0" y="0" width="230" height="230" fill="#1d1e21"/><text x="115" y="120" text-anchor="middle" font-size="21" font-weight="700" fill="#fff">ГАРЯЧИЙ ЦЕХ</text>
+      <rect x="250" y="30" width="60" height="170" fill="#E33C2A"/><line x1="236" y1="0" x2="236" y2="230" stroke="#E33C2A" stroke-width="5" stroke-dasharray="10 6"/>
+      <rect x="330" y="0" width="410" height="230" fill="#fdecea"/><text x="535" y="120" text-anchor="middle" font-size="21" font-weight="700" fill="#E33C2A">ЗАЛА</text>
+      <text x="222" y="214" font-size="19" fill="#fff" text-anchor="end">екран 2 м</text>
+    </svg>
+    <p style="font:400 19.5px/1.4 var(--body);color:var(--ink2);margin-top:12px">Лінія між цехом і залою без перегородки — екран до стелі на висоті 2 м від підлоги.</p>
+  </div>
+  <div class="abs card rv" style="--d:3;left:1000px;top:250px;width:800px;height:600px;padding:26px 30px">
+    <div class="lbl" style="color:var(--accent)">Обслуговування офіціантами</div><div class="ptitle" style="font-size:30px;margin-top:6px">Окреме приміщення роздавальної</div>
+    <div class="lbl" style="margin-top:18px">Зручний зв’язок з</div>
+    <div class="chips" style="margin-top:10px"><span class="chip acc">гарячим цехом</span><span class="chip acc">холодним цехом</span><span class="chip">мийною столового посуду</span><span class="chip">сервізною</span><span class="chip">буфетом</span><span class="chip">хліборізкою</span></div>
+    <ul class="bul" style="margin-top:20px"><li><span>місце для касових апаратів і умивальник для офіціантів</span></li><li><span>невеликі заклади — місце видачі в гарячому й холодному цехах, вікна-прорізи в стіні чи дверях</span></li><li><span>їдальні підприємств — буфети (кафетерії) при вестибюлі, з зв’язком зі складами й цехами</span></li></ul>
+  </div>
+</section>
+
+<section class="sheet" id="secP" data-sec="§1 Обслуговування · практикум">
+  <div class="hd"><div class="kicker rv">§1 · Практикум</div><h2 class="h2 rv" style="--d:1">Тренажер: розрахуйте площу</h2></div>
+  <div class="abs" style="left:150px;top:240px;width:1650px;display:grid;grid-template-columns:1fr 1fr;gap:18px 30px">
+    <div class="qa rv" style="--d:2"><span class="qn">01</span><div><div class="qq">Ресторан на 80 місць: мінімальна площа зали?</div><div class="qans"><span>Розрахунок</span>80 × 1,8 = 144 м²</div></div><span class="qhint">?</span></div>
+    <div class="qa rv" style="--d:3"><span class="qn">02</span><div><div class="qq">Кафе на 60 місць: мінімальна площа зали?</div><div class="qans"><span>Розрахунок</span>60 × 1,6 = 96 м²</div></div><span class="qhint">?</span></div>
+    <div class="qa rv" style="--d:4"><span class="qn">03</span><div><div class="qq">Ресторан з естрадою й танцмайданчиком на 100 місць?</div><div class="qans"><span>Розрахунок</span>100 × 2,0 = 200 м²</div></div><span class="qhint">?</span></div>
+    <div class="qa rv" style="--d:5"><span class="qn">04</span><div><div class="qq">Заклад швидкого обслуговування на 50 місць?</div><div class="qans"><span>Розрахунок</span>50 × 1,4 = 70 м²</div></div><span class="qhint">?</span></div>
+    <div class="qa rv" style="--d:6"><span class="qn">05</span><div><div class="qq">Бенкет-фуршет на 40 осіб: площа зали?</div><div class="qans"><span>Розрахунок</span>40 × 0,4…0,6 = 16–24 м²</div></div><span class="qhint">?</span></div>
+    <div class="qa rv" style="--d:7"><span class="qn">06</span><div><div class="qq">Бенкет за столом на 30 осіб: площа зали?</div><div class="qans"><span>Розрахунок</span>30 × 1,5…2 = 45–60 м²</div></div><span class="qhint">?</span></div>
+    <div class="qa rv" style="--d:8"><span class="qn">07</span><div><div class="qq">Зала на 100 місць: площа танцювального майданчика?</div><div class="qans"><span>Розрахунок</span>0,15 × 50 … 0,2 × 70 = 7,5–14 м²</div></div><span class="qhint">?</span></div>
+    <div class="qa rv" style="--d:9"><span class="qn">08</span><div><div class="qq">Дитяче кафе на 40 місць: приміщення для ігор?</div><div class="qans"><span>Розрахунок</span>40 × 0,24 = 9,6 м²</div></div><span class="qhint">?</span></div>
+  </div>
+  <div class="hint fd" style="--d:10">Порахуйте — і <kbd>клік</kbd> по картці</div>
+</section>
+
+<section class="sheet" id="sec2" data-sec="§2 Виробництво">
+  <svg class="abs fd" data-depth="-10" data-ds="5" style="left:90px;top:170px" width="760" height="760" viewBox="0 0 760 760">
+    <circle cx="380" cy="380" r="330" fill="none" stroke="#5a5d63" stroke-width="1.4" stroke-dasharray="3 9"/>
+    <path d="M380 20V740M20 380H740" stroke="#5a5d63" stroke-width="1.2" stroke-dasharray="26 6 4 6"/>
+  </svg>
+  <div class="abs slashes fd" style="--d:4;left:160px;top:760px;width:360px"></div>
+  <div class="abs big-n rv" style="left:150px;top:260px">02</div>
+  <div class="abs" style="left:880px;top:270px;width:900px">
+    <div class="kicker tag rv" style="--d:1">Розділ 2 / 3</div>
+    <h2 class="div-t rv" style="--d:2">Проектування приміщень у виробничій зоні</h2>
+    <ul class="div-list rv" style="--d:3"><li><span>Структура виробничих приміщень</span></li><li><span>Розміщення виробничої групи</span></li><li><span>Заготівельні цехи</span></li><li><span>Гарячий цех</span></li><li><span>Безцехова система і кондитерський цех</span></li></ul>
+  </div>
+</section>
+
+<section class="sheet" data-sec="§2 Виробництво">
+  <div class="hd"><div class="kicker rv">§2 · Виробнича зона</div><h2 class="h2 rv" style="--d:1">Структура виробничих приміщень</h2></div>
+  <p class="abs lead rv" style="--d:2;left:150px;top:228px;width:1250px">Визначається <b>типом закладу</b>, характером виробничого процесу (сировина чи напівфабрикати) і <b>методом обслуговування</b>.</p>
+  <div class="abs rv" data-depth="12" style="--d:3;left:1400px;top:222px;width:400px;background:var(--ink);color:#fff;padding:18px 22px;display:flex;align-items:center;gap:16px"><span style="font:700 60px/1 var(--display);color:#ffb9ae;text-transform:none;white-space:nowrap">≥ 7 м²</span><span style="font:500 19px/1.3 var(--body)">мінімальна площа виробничого приміщення</span></div>
+  <div class="abs" style="left:150px;top:380px;width:1650px;display:grid;grid-template-columns:repeat(3,1fr);gap:30px"><div class="card rv" style="--d:4;height:360px;padding:0;border-top:none"><div style="background:#1d1e21;color:#fff;padding:20px 26px;font:700 30px/1 var(--display);text-transform:uppercase">Заготівельні</div><div style="padding:22px 26px;display:grid;gap:12px"><div class="sign">овочевий</div><div class="sign">м’ясо-рибний (м’ясний, рибний)</div><div class="sign">загальнозаготівельний</div></div></div><div class="card rv" style="--d:5;height:360px;padding:0;border-top:none"><div style="background:#E33C2A;color:#fff;padding:20px 26px;font:700 30px/1 var(--display);text-transform:uppercase">Доготівельні</div><div style="padding:22px 26px;display:grid;gap:12px"><div class="sign">гарячий</div><div class="sign">холодний</div><div class="sign">кулінарний</div></div></div><div class="card rv" style="--d:6;height:360px;padding:0;border-top:none"><div style="background:#5a5d63;color:#fff;padding:20px 26px;font:700 30px/1 var(--display);text-transform:uppercase">Спеціалізовані</div><div style="padding:22px 26px;display:grid;gap:12px"><div class="sign">борошняний</div><div class="sign">кондитерський</div></div></div></div>
+</section>
+
+<section class="sheet" data-sec="§2 Виробництво">
+  <div class="hd"><div class="kicker rv">§2 · Виробнича зона</div><h2 class="h2 rv" style="--d:1">Розміщення виробничої групи</h2></div>
+  <div class="abs" style="left:150px;top:250px;width:760px">
+    <div class="req rv" style="--d:2"><svg class="ico"><use href="#i-cycle"/></svg><p>зв’язок зі складами, роздавальними, мийними столового й кухонного посуду, мийною тари напівфабрикатів</p></div><div class="req rv" style="--d:3"><svg class="ico"><use href="#i-wind"/></svg><p><b>не на фасадній стороні</b> — щоб уникнути поширення специфічних запахів</p></div><div class="req rv" style="--d:4"><svg class="ico"><use href="#i-swap"/></svg><p>потоковість: обробка сировини → приготування страв → відпускання</p></div><div class="req rv" style="--d:5;border-bottom:1.5px solid rgba(29,30,33,.25)"><svg class="ico"><use href="#i-bolt"/></svg><p>у виробничих цехах — <b>природне освітлення</b></p></div>
+  </div>
+  <div class="abs card rv" style="--d:4;left:980px;top:250px;width:820px;height:290px;padding:22px 26px">
+    <div class="lbl" style="color:var(--accent)">Один поверх</div>
+    <svg style="margin-top:16px" width="760" height="110" viewBox="0 0 760 110">
+      <rect x="0" y="10" width="170" height="90" fill="#5a5d63"/><text x="85" y="62" text-anchor="middle" font-size="20" font-weight="700" fill="#fff">СКЛАДИ</text><line x1="172" y1="55" x2="192" y2="55" stroke="#E33C2A" stroke-width="3" marker-end="url(#arrA)"/><rect x="196" y="10" width="170" height="90" fill="#1d1e21"/><text x="281" y="62" text-anchor="middle" font-size="20" font-weight="700" fill="#fff">ОВОЧЕВИЙ</text><line x1="368" y1="55" x2="388" y2="55" stroke="#E33C2A" stroke-width="3" marker-end="url(#arrA)"/><rect x="392" y="10" width="170" height="90" fill="#1d1e21"/><text x="477" y="62" text-anchor="middle" font-size="20" font-weight="700" fill="#fff">М’ЯСО-РИБН.</text><line x1="564" y1="55" x2="584" y2="55" stroke="#E33C2A" stroke-width="3" marker-end="url(#arrA)"/><rect x="588" y="10" width="170" height="90" fill="#E33C2A"/><text x="673" y="62" text-anchor="middle" font-size="20" font-weight="700" fill="#fff">ГАРЯЧИЙ · ХОЛ.</text>
+    </svg>
+    <p style="font:400 20px/1.4 var(--body);color:var(--ink2);margin-top:14px">Одразу за складами — заготівельні цехи (насамперед овочевий), далі — гарячий і холодний.</p>
+  </div>
+  <div class="abs card rv" style="--d:5;left:980px;top:570px;width:820px;height:290px;padding:22px 26px;display:grid;grid-template-columns:280px 1fr;gap:24px;align-items:center">
+    <svg width="280" height="240" viewBox="0 0 280 240"><rect x="10" y="10" width="260" height="100" fill="#E33C2A"/><rect x="10" y="120" width="260" height="100" fill="#1d1e21"/><text x="140" y="66" text-anchor="middle" font-size="20" font-weight="700" fill="#fff">ДОГОТІВЕЛЬНІ</text><text x="140" y="176" text-anchor="middle" font-size="20" font-weight="700" fill="#fff">ЗАГОТІВЕЛЬНІ</text><line x1="240" y1="150" x2="240" y2="80" stroke="#fff" stroke-width="4" marker-end="url(#arrA)"/></svg>
+    <div><div class="lbl" style="color:var(--accent)">Два і більше поверхи</div><p style="font:400 20.5px/1.45 var(--body);color:var(--ink2);margin-top:10px">Заготівельні цехи — на нижчих поверхах; зручне вертикальне транспортування напівфабрикатів до доготівельних цехів угорі.</p></div>
+  </div>
+</section>
+
+<section class="sheet" data-sec="§2 Виробництво">
+  <div class="hd"><div class="kicker rv">§2 · Заготівельні цехи</div><h2 class="h2 rv" style="--d:1">Заготівельні цехи</h2></div>
+  <div class="abs" style="left:150px;top:250px;width:700px">
+    <p class="rv" style="--d:2;font:400 24px/1.45 var(--body);color:var(--ink2)">Призначені для <b>механічного кулінарного обробляння</b> сировини й приготування напівфабрикатів.</p>
+    <div class="card rv" style="--d:3;padding:22px 26px;margin-top:26px"><div class="ptitle" style="font-size:26px">Овочевий</div><p style="font:400 20px/1.4 var(--body);color:var(--ink2);margin-top:8px">напівфабрикати з овочів, картоплі, зелені</p></div>
+    <div class="card rv" style="--d:4;padding:22px 26px;margin-top:20px;border-top-color:var(--ink)"><div class="ptitle" style="font-size:26px">М’ясо-рибний</div><p style="font:400 20px/1.4 var(--body);color:var(--ink2);margin-top:8px">напівфабрикати з м’яса, птиці, субпродуктів, риби</p></div>
+  </div>
+  <div class="abs" style="left:920px;top:250px;width:880px"><div class="lbl rv" style="--d:3;color:var(--accent);margin-bottom:6px">Потужність цехів залежно від типу закладу</div><div class="rv" style="--d:4;display:grid;grid-template-columns:60px 1fr;gap:16px;align-items:start;padding:18px 0;border-top:1.5px solid rgba(29,30,33,.3)"><span style="font:700 36px/1 var(--display);color:var(--accent)">1</span><div><div style="font:600 23px/1.2 var(--display);text-transform:uppercase">Фабрики й комбінати напівфабрикатів</div><div style="font:400 20.5px/1.4 var(--body);color:var(--ink2);margin-top:6px">спеціалізовані цехи великої потужності з максимальною механізацією (напр., лінія ЛПСК)</div></div></div><div class="rv" style="--d:5;display:grid;grid-template-columns:60px 1fr;gap:16px;align-items:start;padding:18px 0;border-top:1.5px solid rgba(29,30,33,.3)"><span style="font:700 36px/1 var(--display);color:var(--accent)">2</span><div><div style="font:600 23px/1.2 var(--display);text-transform:uppercase">Заклади на сировині, понад 50 місць</div><div style="font:400 20.5px/1.4 var(--body);color:var(--ink2);margin-top:6px">цехи середньої й малої потужності</div></div></div><div class="rv" style="--d:6;display:grid;grid-template-columns:60px 1fr;gap:16px;align-items:start;padding:18px 0;border-top:1.5px solid rgba(29,30,33,.3)"><span style="font:700 36px/1 var(--display);color:var(--accent)">3</span><div><div style="font:600 23px/1.2 var(--display);text-transform:uppercase">Безцехова структура, менше 50 місць</div><div style="font:400 20.5px/1.4 var(--body);color:var(--ink2);margin-top:6px">один загальнозаготівельний цех з окремими лініями чи робочими місцями</div></div></div><div class="rv" style="--d:7;display:grid;grid-template-columns:60px 1fr;gap:16px;align-items:start;padding:18px 0;border-top:1.5px solid rgba(29,30,33,.3)"><span style="font:700 36px/1 var(--display);color:var(--accent)">4</span><div><div style="font:600 23px/1.2 var(--display);text-transform:uppercase">Доготівельні заклади</div><div style="font:400 20.5px/1.4 var(--body);color:var(--ink2);margin-top:6px">цех (відділення) доробки напівфабрикатів</div></div></div></div>
+</section>
+
+<section class="sheet" data-sec="§2 Виробництво">
+  <div class="hd"><div class="kicker rv">§2 · Заготівельні цехи</div><h2 class="h2 rv" style="--d:1">Вимоги до заготівельних цехів</h2></div>
+  <div class="abs" style="left:150px;top:250px;width:820px">
+    <div class="lbl rv" style="--d:2;color:var(--accent);margin-bottom:6px">Функціонально-технологічний зв’язок (горизонтальний, вертикальний) з</div>
+    <div class="req rv" style="--d:3"><svg class="ico"><use href="#i-snow"/></svg><p>складами: <b>м’ясо-рибною камерою, коморою овочів</b></p></div><div class="req rv" style="--d:4"><svg class="ico"><use href="#i-pot"/></svg><p><b>доготівельними цехами</b> — для забезпечення напівфабрикатами</p></div><div class="req rv" style="--d:5;border-bottom:1.5px solid rgba(29,30,33,.25)"><svg class="ico"><use href="#i-leaf"/></svg><p>приміщенням для зберігання <b>харчових відходів</b></p></div>
+    <div class="note rv" style="--d:7;margin-top:24px"><div style="font:600 23px/1.2 var(--display);text-transform:uppercase">Великі овочеві цехи</div><p style="margin-top:6px">Над коморою овочів або поруч з нею, з безпосереднім входом — щоб не забруднювати виробничі коридори.</p></div>
+  </div>
+  <div class="abs" style="left:1050px;top:250px;width:750px;display:grid;gap:24px">
+    <div class="card rv" style="--d:4;padding:24px 28px"><div class="lbl" style="color:var(--accent)">Розміщення</div><p style="font:400 21px/1.45 var(--body);color:var(--ink2);margin-top:10px">Рекомендовано — <b>перший поверх</b>. Допускається підвал або цоколь, якщо є природне освітлення:</p><div style="font:700 60px/1 var(--display);color:var(--accent);margin-top:12px;text-transform:none">1 : 8</div><div style="font:400 19.5px/1.4 var(--body);color:var(--ink2);margin-top:6px">площа вікон до площі підлоги</div></div>
+    <div class="card rv" style="--d:5;padding:24px 28px;border-top-color:var(--ink)"><div class="lbl">Оснащення</div><div class="chips" style="margin-top:12px"><span class="chip">холодне водопостачання</span><span class="chip">каналізація</span><span class="chip acc">трап у підлозі</span></div></div>
+  </div>
+</section>
+
+<section class="sheet" data-sec="§2 Виробництво">
+  <div class="hd"><div class="kicker rv">§2 · Доготівельні цехи</div><h2 class="h2 rv" style="--d:1">Гарячий цех</h2></div>
+  <svg class="abs" style="left:640px;top:250px" width="670" height="520" fill="none" stroke="#1d1e21" stroke-width="2.5" stroke-dasharray="7 6">
+    <path class="fd" style="--d:5" d="M0 75L190 230M0 265H190M0 455L190 300M670 75L480 230M670 265H480M670 455L480 300"/>
+  </svg>
+  <div class="abs pp" data-depth="16" style="--d:2;left:830px;top:390px;width:290px;height:290px;background:var(--accent);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;box-shadow:0 0 0 14px var(--paper),0 0 0 16px var(--accent)">
+    <div style="font:700 40px/1.05 var(--display);text-transform:uppercase">Гарячий<br>цех</div>
+    <div style="font:500 19px/1.3 var(--mono);margin-top:14px">ПН / ПН-СХ</div>
+    <div style="font:700 34px/1 var(--display);margin-top:8px;text-transform:none">світло 1:6</div>
+  </div>
+  <div class="abs card rv" data-depth="10" style="--d:3;left:150px;top:260px;width:490px;height:130px;padding:20px 24px;display:flex;align-items:center;"><span style="font:600 25px/1.2 var(--display);text-transform:uppercase">Комора добового запасу</span></div><div class="abs card rv" data-depth="10" style="--d:4;left:150px;top:450px;width:490px;height:130px;padding:20px 24px;display:flex;align-items:center;"><span style="font:600 25px/1.2 var(--display);text-transform:uppercase">Заготівельні цехи</span></div><div class="abs card rv" data-depth="10" style="--d:5;left:150px;top:640px;width:490px;height:130px;padding:20px 24px;display:flex;align-items:center;"><span style="font:600 25px/1.2 var(--display);text-transform:uppercase">Холодний цех</span></div><div class="abs card rv" data-depth="10" style="--d:6;left:1310px;top:260px;width:490px;height:130px;padding:20px 24px;display:flex;align-items:center;"><span style="font:600 25px/1.2 var(--display);text-transform:uppercase">Мийна столового посуду</span></div><div class="abs card rv" data-depth="10" style="--d:7;left:1310px;top:450px;width:490px;height:130px;padding:20px 24px;display:flex;align-items:center;"><span style="font:600 25px/1.2 var(--display);text-transform:uppercase">Роздавальні → зала</span></div><div class="abs card rv" data-depth="10" style="--d:8;left:1310px;top:640px;width:490px;height:130px;padding:20px 24px;display:flex;align-items:center;border-color:var(--accent);"><span style="font:600 25px/1.2 var(--display);text-transform:uppercase">Мийна кухонного посуду</span></div>
+  <div class="abs rv" style="--d:10;left:150px;top:820px;width:1650px;font:500 21px/1.4 var(--body);color:var(--ink2)">Якщо зали на різних поверхах — гарячий цех проектують <b>поруч із залою з більшою кількістю місць</b>. Мийна кухонного посуду — поруч або з безпосереднім входом з цеху.</div>
+</section>
+
+<section class="sheet" data-sec="§2 Виробництво">
+  <div class="hd"><div class="kicker rv">§2 · Виробнича зона</div><h2 class="h2 rv" style="--d:1">Безцехова система і кондитерський цех</h2></div>
+  <div class="abs" style="left:150px;top:250px;width:1650px;display:grid;grid-template-columns:repeat(3,1fr);gap:30px">
+    <div class="card rv" style="--d:2;height:600px;padding:24px 26px"><div class="lbl" style="color:var(--accent)">Цехова і безцехова</div><div class="ptitle" style="font-size:28px;margin-top:6px">Структура цехів</div>
+      <ul class="bul" style="margin-top:16px"><li><span><b>50 і більше місць</b> — цехи в роздільних приміщеннях</span></li><li><span>менше — на напівфабрикатах високої готовності можна об’єднати гарячий і холодний цехи, мийні посуду</span></li><li><span>безцехова система спрощує процес і дозволяє переставляти обладнання</span></li></ul>
+      <div style="margin-top:18px;display:flex;align-items:baseline;gap:12px"><span style="font:700 50px/1 var(--display);color:var(--accent);text-transform:none">≤ 1,6 м</span><span style="font:500 19px/1.3 var(--body)">бар’єри між зонами</span></div></div>
+    <div class="card rv" style="--d:3;height:600px;padding:24px 26px;border-top-color:var(--ink)"><div class="lbl">Спеціалізований</div><div class="ptitle" style="font-size:28px;margin-top:6px">Кондитерський цех</div>
+      <p style="font:400 20px/1.45 var(--body);color:var(--ink2);margin-top:14px">У складі великих закладів, заготівельних підприємств або як самостійна одиниця.</p>
+      <div class="lbl" style="margin-top:16px">Зручний зв’язок з</div><div class="chips" style="margin-top:10px"><span class="chip">коморою сипучих</span><span class="chip">молочно-жировою камерою</span><span class="chip acc">експедицією</span></div>
+      <ul class="bul" style="margin-top:16px"><li><span>відділення — у послідовності потоку</span></li><li><span>експедиція — окремий вхід для відпускання виробів</span></li></ul></div>
+    <div class="card rv" style="--d:4;height:600px;padding:24px 26px"><div class="lbl" style="color:var(--accent)">У всіх приміщеннях</div><div class="ptitle" style="font-size:28px;margin-top:6px">Підлога</div>
+      <ul class="bul" style="margin-top:16px"><li><span>гладенька, без щілин і вибоїн, зручна для миття</span></li><li><span>з уклоном до трапів</span></li></ul>
+      <svg style="margin-top:22px" width="100%" height="160" viewBox="0 0 440 160"><rect x="4" y="4" width="432" height="152" fill="#ffffff" stroke="#1d1e21" stroke-width="3"/><rect x="200" y="60" width="40" height="40" fill="#E33C2A"/><g stroke="#5a5d63" stroke-width="2"><line x1="30" y1="30" x2="190" y2="70" marker-end="url(#arr)"/><line x1="410" y1="30" x2="250" y2="70" marker-end="url(#arr)"/><line x1="30" y1="130" x2="190" y2="92" marker-end="url(#arr)"/><line x1="410" y1="130" x2="250" y2="92" marker-end="url(#arr)"/></g></svg>
+      <div style="margin-top:14px;font:700 36px/1 var(--display);color:var(--accent);text-transform:none">1 трап / 100 м²</div><div style="font:400 19.5px/1.4 var(--body);color:var(--ink2);margin-top:6px">але не менше одного на приміщення</div></div>
+  </div>
+</section>
+
+<section class="sheet" id="sec3" data-sec="§3 Зберігання">
+  <svg class="abs fd" data-depth="-10" data-ds="5" style="left:90px;top:170px" width="760" height="760" viewBox="0 0 760 760">
+    <circle cx="380" cy="380" r="330" fill="none" stroke="#5a5d63" stroke-width="1.4" stroke-dasharray="3 9"/>
+    <path d="M380 20V740M20 380H740" stroke="#5a5d63" stroke-width="1.2" stroke-dasharray="26 6 4 6"/>
+  </svg>
+  <div class="abs slashes fd" style="--d:4;left:160px;top:760px;width:360px"></div>
+  <div class="abs big-n rv" style="left:150px;top:260px">03</div>
+  <div class="abs" style="left:880px;top:270px;width:900px">
+    <div class="kicker tag rv" style="--d:1">Розділ 3 / 3</div>
+    <h2 class="div-t rv" style="--d:2">Вимоги до зони зберігання сировини</h2>
+    <ul class="div-list rv" style="--d:3"><li><span>Розміщення складської групи</span></li><li><span>Класифікація складських приміщень</span></li><li><span>Охолоджувані камери</span></li><li><span>Комори: хліб, овочі, сухі продукти</span></li><li><span>Коридори, двері, відходи</span></li></ul>
+  </div>
+</section>
+
+<section class="sheet" data-sec="§3 Зберігання">
+  <div class="hd"><div class="kicker rv">§3 · Зона зберігання</div><h2 class="h2 rv" style="--d:1">Розміщення складської групи</h2></div>
+  <svg class="abs rv" style="--d:2;left:150px;top:250px" width="820" height="600" viewBox="0 0 820 600">
+    <rect x="10" y="10" width="800" height="500" fill="#ffffff" stroke="#1d1e21" stroke-width="5"/>
+    <rect x="10" y="10" width="420" height="500" fill="#e4e5e8"/><rect x="10" y="10" width="420" height="500" fill="url(#hatch)" opacity=".3"/>
+    <path d="M10 260H430M220 10V260M430 10V510" stroke="#1d1e21" stroke-width="3"/>
+    <g font-size="20" font-weight="700" fill="#1d1e21" text-anchor="middle"><text x="115" y="130">ОХОЛОДЖУВАНІ</text><text x="115" y="156">КАМЕРИ</text><text x="325" y="140">КОМОРИ</text><text x="220" y="390">ПРИЙМАННЯ</text><text x="220" y="416">ПРОДУКТІВ</text><text x="620" y="260" fill="#5a5d63">ВИРОБНИЧА ЗОНА</text></g>
+    <rect class="pp" style="--d:4" x="120" y="510" width="200" height="60" fill="#E33C2A"/><text x="220" y="548" text-anchor="middle" font-size="20" font-weight="700" fill="#fff">РАМПА</text>
+    <g class="fd" style="--d:5" stroke="#E33C2A" stroke-width="4" fill="none"><path d="M220 505V440" marker-end="url(#arrA)"/><path d="M180 360V270" marker-end="url(#arrA)"/><path d="M260 360V270" marker-end="url(#arrA)"/></g>
+    <text x="10" y="594" font-size="19" fill="#5a5d63" letter-spacing="1">З БОКУ ГОСПОДАРСЬКОЇ ЗОНИ</text>
+  </svg>
+  <div class="abs" style="left:1050px;top:250px;width:750px">
+    <div class="req rv" style="--d:3"><svg class="ico"><use href="#i-module"/></svg><p><b>одним блоком</b> у підвалі, цоколі або на першому поверсі — з боку господарської зони</p></div><div class="req rv" style="--d:4"><svg class="ico"><use href="#i-cycle"/></svg><p>взаємозв’язок — за функціональним призначенням і схемами вантажопотоків</p></div><div class="req rv" style="--d:5;border-bottom:1.5px solid rgba(29,30,33,.25)"><svg class="ico"><use href="#i-tray"/></svg><p>охолоджувані й неохолоджувані — максимально близько до завантажувального майданчика, приймання та рампи</p></div>
+    <div class="lbl rv" style="--d:7;margin-top:24px">Завантажувальний майданчик обладнують</div>
+    <div class="chips rv" style="--d:8;margin-top:10px"><span class="chip">люки</span><span class="chip">пандуси</span><span class="chip">похилі й вертикальні підйомники</span><span class="chip">ваги</span><span class="chip">засоби механізації</span></div>
+  </div>
+</section>
+
+<section class="sheet" data-sec="§3 Зберігання">
+  <div class="hd"><div class="kicker rv">§3 · Зона зберігання</div><h2 class="h2 rv" style="--d:1">Класифікація складських приміщень</h2></div>
+  <div class="abs" style="left:150px;top:250px;width:1650px;display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:30px">
+    <div class="card rv" style="--d:2;height:560px;padding:24px 26px"><div style="font:700 40px/1 var(--display);color:var(--accent)">1</div><div class="ptitle" style="font-size:26px;margin-top:8px">Зберігання сировини, напівфабрикатів, готової продукції</div>
+      <div class="lbl" style="margin-top:20px">Неохолоджувані комори</div><div class="chips" style="margin-top:10px"><span class="chip">сухих продуктів</span><span class="chip">овочів</span><span class="chip">напоїв</span></div>
+      <div class="lbl" style="margin-top:20px;color:var(--accent)">Охолоджувані камери</div><div class="chips" style="margin-top:10px"><span class="chip acc">м’ясо-рибна</span><span class="chip acc">молочно-жирова</span><span class="chip acc">фруктів</span><span class="chip acc">зелені</span><span class="chip acc">напоїв</span></div></div>
+    <div class="card rv" style="--d:3;height:560px;padding:24px 26px;border-top-color:var(--ink)"><div style="font:700 40px/1 var(--display);color:var(--accent)">2</div><div class="ptitle" style="font-size:26px;margin-top:8px">Засоби матеріально-технічного оснащення</div>
+      <div style="display:grid;gap:12px;margin-top:20px"><div class="sign">комора тари</div><div class="sign">комора інвентарю</div><div class="sign">білизняна</div></div></div>
+    <div class="card rv" style="--d:4;height:560px;padding:24px 26px;border-top-color:#5a5d63"><div style="font:700 40px/1 var(--display);color:var(--accent)">3</div><div class="ptitle" style="font-size:26px;margin-top:8px">Приймання і відпускання</div>
+      <div style="display:grid;gap:12px;margin-top:20px"><div class="sign">рампа</div><div class="sign">розвантажувально-завантажувальний майданчик</div><div class="sign">експедиція</div></div></div>
+  </div>
+</section>
+
+<section class="sheet" data-sec="§3 Зберігання">
+  <div class="hd"><div class="kicker rv">§3 · Охолоджувані камери</div><h2 class="h2 rv" style="--d:1">Розміщення охолоджуваних камер</h2></div>
+  <div class="abs lbl rv" style="--d:2;left:150px;top:250px">Для швидкопсувних продуктів регламентують</div>
+  <div class="abs rv" style="--d:3;left:150px;top:288px;width:1650px"><div class="chips"><span class="chip">термін зберігання</span><span class="chip">температуру</span><span class="chip">відносну вологість повітря</span><span class="chip">кратність обміну повітря за добу</span><span class="chip">навантаження на 1 м²</span></div></div>
+  <svg class="abs rv" style="--d:4;left:150px;top:380px" width="820" height="460" viewBox="0 0 820 460">
+    <rect x="10" y="10" width="560" height="300" fill="#ffffff" stroke="#1d1e21" stroke-width="5"/>
+    <path d="M200 10V310M390 10V310" stroke="#1d1e21" stroke-width="3"/>
+    <g font-size="19" font-weight="700" fill="#1d1e21" text-anchor="middle"><text x="105" y="160">М’ЯСО-РИБНА</text><text x="295" y="160">МОЛОЧНО-</text><text x="295" y="186">ЖИРОВА</text><text x="480" y="160">ЗЕЛЕНЬ</text></g>
+    <g fill="#5a5d63"><rect x="85" y="200" width="40" height="40"/></g><svg x="270" y="200" width="50" height="50"><use href="#i-snow" width="50" height="50" stroke="#E33C2A"/></svg>
+    <rect class="pp" style="--d:5" x="580" y="10" width="230" height="300" fill="#1d1e21"/><text x="695" y="150" text-anchor="middle" font-size="20" font-weight="700" fill="#fff">МАШИННЕ</text><text x="695" y="176" text-anchor="middle" font-size="20" font-weight="700" fill="#fff">ВІДДІЛЕННЯ</text>
+    <rect class="pp" style="--d:6" x="10" y="310" width="560" height="64" fill="#fdecea" stroke="#E33C2A" stroke-width="2.5" stroke-dasharray="9 6"/>
+    <text x="290" y="350" text-anchor="middle" font-size="20" font-weight="700" fill="#E33C2A">НЕОПАЛЮВАНИЙ ТАМБУР · 1,6 м</text>
+    <text x="10" y="420" font-size="19" fill="#5a5d63" letter-spacing="1">ЄДИНИЙ БЛОК · ПІВНІЧНА АБО ПН-СХ ЧАСТИНА</text>
+  </svg>
+  <div class="abs" style="left:1050px;top:380px;width:750px">
+    <div class="req rv" style="--d:5"><svg class="ico"><use href="#i-compass"/></svg><p>єдиним блоком у <b>північній або північно-східній</b> частині будівлі</p></div><div class="req rv" style="--d:6"><svg class="ico"><use href="#i-gear"/></svg><p>безпосередньо примикає <b>машинне відділення</b></p></div><div class="req rv" style="--d:7"><svg class="ico"><use href="#i-module"/></svg><p>група камер — прямокутної форми, без зайвих виступів і кутів</p></div><div class="req rv" style="--d:8;border-bottom:1.5px solid rgba(29,30,33,.25)"><svg class="ico"><use href="#i-layout"/></svg><p>двері відкриваються в <b>неопалюваний тамбур глибиною 1,6 м</b></p></div>
+  </div>
+</section>
+
+<section class="sheet" data-sec="§3 Зберігання">
+  <div class="hd"><div class="kicker rv">§3 · Охолоджувані камери</div><h2 class="h2 rv" style="--d:1">Норми для стаціонарних камер</h2></div>
+  <div class="abs" style="left:150px;top:250px;width:1650px;display:grid;grid-template-columns:repeat(4,1fr);gap:30px">
+    <div class="card rv" style="--d:2;height:280px;padding:22px 24px;border-color:var(--accent);box-shadow:8px 8px 0 rgba(227,60,42,.18);"><div style="font:700 60px/1 var(--display);color:var(--accent);text-transform:none;white-space:nowrap">≥ 5 м²</div><div style="font:600 23px/1.15 var(--display);text-transform:uppercase;margin-top:12px">площа камери</div><div style="font:400 19.5px/1.4 var(--body);color:var(--ink2);margin-top:8px">на плані — 2,1…2,4 м</div></div>
+    <div class="card rv" style="--d:3;height:280px;padding:22px 24px;"><div style="font:700 60px/1 var(--display);color:var(--accent);text-transform:none;white-space:nowrap">2,2–2,7 м</div><div style="font:600 23px/1.15 var(--display);text-transform:uppercase;margin-top:12px">висота камери</div><div style="font:400 19.5px/1.4 var(--body);color:var(--ink2);margin-top:8px">за більшої висоти — підшивна стеля</div></div>
+    <div class="card rv" style="--d:4;height:280px;padding:22px 24px;"><div style="font:700 60px/1 var(--display);color:var(--accent);text-transform:none;white-space:nowrap">≥ 0,9 м</div><div style="font:600 23px/1.15 var(--display);text-transform:uppercase;margin-top:12px">ширина дверей</div><div style="font:400 19.5px/1.4 var(--body);color:var(--ink2);margin-top:8px">одностулкові двері</div></div>
+    <div class="card rv" style="--d:5;height:280px;padding:22px 24px;"><div style="font:700 60px/1 var(--display);color:var(--accent);text-transform:none;white-space:nowrap">≥ 1,5 м</div><div style="font:600 23px/1.15 var(--display);text-transform:uppercase;margin-top:12px">з навантажувачами</div><div style="font:400 19.5px/1.4 var(--body);color:var(--ink2);margin-top:8px">вилочні навантажувачі та піддони</div></div>
+  </div>
+  <div class="abs" style="left:150px;top:590px;width:1650px;display:grid;grid-template-columns:1fr 1fr;gap:30px">
+    <div class="rv" style="--d:6;background:var(--ink);color:#fff;padding:24px 28px;display:flex;align-items:center;gap:24px"><span style="font:700 56px/1 var(--display);color:#ffb9ae;text-transform:none;white-space:nowrap">+2 °С</span><span style="font:400 21px/1.4 var(--body)">і вище в окремо розташованих камерах — <b style="color:#fff">можна без тамбурів</b></span></div>
+    <div class="rv" style="--d:7;background:var(--ink);color:#fff;padding:24px 28px;display:flex;align-items:center;gap:24px"><span style="font:700 56px/1 var(--display);color:#ffb9ae;text-transform:none;white-space:nowrap">≤ 4 °С</span><span style="font:400 21px/1.4 var(--body)">різниця температур сусідніх камер — <b style="color:#fff">без теплоізоляції</b> перегородок між ними</span></div>
+  </div>
+  <div class="abs note rv" style="--d:8;left:150px;top:740px;width:1400px"><p>Теплоізоляцію камер проектують відповідно до розрахункової внутрішньої температури.</p></div>
+</section>
+
+<section class="sheet" data-sec="§3 Зберігання">
+  <div class="hd"><div class="kicker rv">§3 · Комори</div><h2 class="h2 rv" style="--d:1">Хліб, овочі, сухі продукти</h2></div>
+  <div class="abs rv" style="--d:2;left:150px;top:240px;width:1650px;display:flex;gap:16px;align-items:center"><span class="lbl">Загальні вимоги</span><span class="chip">умови зберігання</span><span class="chip">товарне сусідство</span><span class="chip acc">комори не прохідні</span><span class="chip">вантажні візки</span></div>
+  <div class="abs" style="left:150px;top:320px;width:1650px;display:grid;grid-template-columns:repeat(3,1fr);gap:30px">
+    <div class="card rv" style="--d:3;padding:24px 28px;height:470px"><div class="lbl" style="color:var(--accent)">Хліб</div><div class="ptitle" style="font-size:28px;margin-top:6px">Комора хліба</div><ul class="bul" style="margin-top:16px"><li><span>окрема комора; житній і пшеничний хліб — роздільно</span></li><li><span>невеликі заклади — у холодному цеху, буфеті (барі) або на роздачі</span></li></ul></div>
+    <div class="card rv" style="--d:4;padding:24px 28px;height:470px;border-top-color:var(--ink)"><div class="lbl" style="color:var(--accent)">Овочі</div><div class="ptitle" style="font-size:28px;margin-top:6px">Комора овочів</div><ul class="bul" style="margin-top:16px"><li><span>одноповерхова будівля — поруч з овочевим цехом</span></li><li><span>багатоповерхова — безпосередньо під овочевим цехом або біля підйомника</span></li><li><span><b>без природного освітлення</b></span></li></ul></div>
+    <div class="card rv" style="--d:5;padding:24px 28px;height:470px"><div class="lbl" style="color:var(--accent)">Сухі продукти</div><div class="ptitle" style="font-size:28px;margin-top:6px">Комора сухих продуктів</div><ul class="bul" style="margin-top:16px"><li><span>у групі складських приміщень; є кондитерський цех — поблизу від нього</span></li><li><span>суха, може мати природне освітлення</span></li><li><span>ізольована від приміщень з підвищеною вологістю</span></li></ul></div>
+  </div>
+</section>
+
+<section class="sheet" data-sec="§3 Зберігання">
+  <div class="hd"><div class="kicker rv">§3 · Зона зберігання</div><h2 class="h2 rv" style="--d:1">Коридори і двері складської групи</h2></div>
+  <div class="abs card rv" style="--d:2;left:150px;top:250px;width:1000px;padding:0">
+    <table style="width:100%;border-collapse:collapse">
+      <tr><th style="background:var(--ink);color:#fff;text-align:left;padding:16px 22px;font:600 19px/1.2 var(--mono)">СТРАВ НА ДОБУ</th><th style="background:var(--ink);color:#fff;text-align:left;padding:16px 22px;font:600 19px/1.2 var(--mono)">МІСЦЬ У ЗАЛІ</th><th style="background:var(--accent);color:#fff;text-align:left;padding:16px 22px;font:600 19px/1.2 var(--mono)">ШИРИНА КОРИДОРУ</th></tr>
+      <tr><td style="padding:18px 22px;border-bottom:1.5px solid rgba(29,30,33,.25);font:600 24px/1.2 var(--display)">до 3000</td><td style="padding:18px 22px;border-bottom:1.5px solid rgba(29,30,33,.25);font:500 22px/1.2 var(--body)">до 100</td><td style="padding:18px 22px;border-bottom:1.5px solid rgba(29,30,33,.25);font:700 36px/1 var(--display);color:var(--ink);text-transform:none">1,3 м</td></tr><tr><td style="padding:18px 22px;border-bottom:1.5px solid rgba(29,30,33,.25);font:600 24px/1.2 var(--display)">3000–6000</td><td style="padding:18px 22px;border-bottom:1.5px solid rgba(29,30,33,.25);font:500 22px/1.2 var(--body)">100–200</td><td style="padding:18px 22px;border-bottom:1.5px solid rgba(29,30,33,.25);font:700 36px/1 var(--display);color:var(--ink);text-transform:none">1,5 м</td></tr><tr><td style="padding:18px 22px;border-bottom:1.5px solid rgba(29,30,33,.25);font:600 24px/1.2 var(--display)">понад 6000</td><td style="padding:18px 22px;border-bottom:1.5px solid rgba(29,30,33,.25);font:500 22px/1.2 var(--body)">понад 200</td><td style="padding:18px 22px;border-bottom:1.5px solid rgba(29,30,33,.25);font:700 36px/1 var(--display);color:var(--accent);text-transform:none">1,8 м</td></tr>
+    </table>
+  </div>
+  <div class="abs" style="left:1220px;top:250px;width:580px;display:grid;gap:24px">
+    <div class="card rv" style="--d:3;height:230px;padding:22px 24px;"><div style="font:700 60px/1 var(--display);color:var(--accent);text-transform:none;white-space:nowrap">≥ 0,9 м</div><div style="font:600 23px/1.15 var(--display);text-transform:uppercase;margin-top:12px">двері</div><div style="font:400 19.5px/1.4 var(--body);color:var(--ink2);margin-top:8px">у приміщеннях приймання й зберігання</div></div>
+    <div class="card rv" style="--d:4;height:230px;padding:22px 24px;border-color:var(--accent);box-shadow:8px 8px 0 rgba(227,60,42,.18);"><div style="font:700 60px/1 var(--display);color:var(--accent);text-transform:none;white-space:nowrap">≥ 1,5 м</div><div style="font:600 23px/1.15 var(--display);text-transform:uppercase;margin-top:12px">з навантажувачами</div><div style="font:400 19.5px/1.4 var(--body);color:var(--ink2);margin-top:8px">вилкові навантажувачі</div></div>
+  </div>
+  <div class="abs note rv" style="--d:5;left:150px;top:620px;width:1000px"><p>Ширину коридорів приймання та зберігання визначають за <b>кількістю страв на добу</b> — відповідна місткість зали наведена для орієнтиру.</p></div>
+</section>
+
+<section class="sheet" data-sec="§3 Зберігання">
+  <div class="hd"><div class="kicker rv">§3 · Зона зберігання</div><h2 class="h2 rv" style="--d:1">Харчові відходи і розвантаження</h2></div>
+  <div class="abs card rv" style="--d:2;left:150px;top:250px;width:800px;height:600px;padding:26px 30px">
+    <div class="lbl" style="color:var(--accent)">Харчові відходи</div><div class="ptitle" style="font-size:30px;margin-top:6px">Охолоджувана камера відходів</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:22px">
+      <div><div style="font:700 60px/1 var(--display);color:var(--accent)">100</div><div style="font:500 19px/1.3 var(--body);color:var(--ink2);margin-top:6px">місць — ресторани</div></div>
+      <div><div style="font:700 60px/1 var(--display);color:var(--ink)">150</div><div style="font:500 19px/1.3 var(--body);color:var(--ink2);margin-top:6px">місць — кафе, їдальні</div></div>
+    </div>
+    <ul class="bul" style="margin-top:22px"><li><span>камера або спеціальне приміщення з виходом через тамбур — у приміщення, коридор чи назовні (на першому поверсі)</span></li><li><span>зв’язок (по вертикалі чи горизонталі) з мийною столового посуду — <b>без зустрічних потоків</b> сировини й продукції</span></li></ul>
+  </div>
+  <div class="abs card rv" style="--d:3;left:1000px;top:250px;width:800px;height:600px;padding:26px 30px;border-top-color:var(--ink)">
+    <div class="lbl">Розвантаження</div><div class="ptitle" style="font-size:30px;margin-top:6px">Розвантажувальні майданчики</div>
+    <div style="display:flex;align-items:baseline;gap:14px;margin-top:22px"><span style="font:700 60px/1 var(--display);color:var(--accent);white-space:nowrap">до 500</span><span style="font:500 20px/1.3 var(--body)">місць — майданчики з підйомно-опускними механізмами</span></div>
+    <div class="lbl" style="margin-top:26px">Вбудовані та прибудовані до житлових будинків</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:14px">
+      <div class="note"><div style="font:600 21px/1.2 var(--display);text-transform:uppercase">Фасад з вікнами</div><p style="margin-top:6px">у спеціальних приміщеннях</p></div>
+      <div class="note"><div style="font:600 21px/1.2 var(--display);text-transform:uppercase">Торець без вікон</div><p style="margin-top:6px">під навісом</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="sheet" id="secR" data-sec="Довідник">
+  <div class="hd"><div class="kicker rv">Довідкові матеріали</div><h2 class="h2 rv" style="--d:1">Глосарій лекції</h2></div>
+  <dl class="abs" style="left:150px;top:240px;width:1650px;display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:repeat(5,auto);gap:0 60px"><div class="gl rv" style="--d:2"><dt>Торговельна група</dt><dd>Приміщення для відвідувачів: зала з естрадою, аванзала, банкетна зала та допоміжні приміщення.</dd></div><div class="gl rv" style="--d:3"><dt>Пропускна здатність</dt><dd>Визначається місткістю зали та швидкістю обслуговування споживачів.</dd></div><div class="gl rv" style="--d:4"><dt>Естрада</dt><dd>Місце для музикантів на висоті 30–40 см від підлоги; прямокутна, закруглена чи неправильна.</dd></div><div class="gl rv" style="--d:5"><dt>Роздавальна</dt><dd>Приміщення чи лінія видачі страв; зв’язок із цехами, мийною, сервізною, буфетом, хліборізкою.</dd></div><div class="gl rv" style="--d:6"><dt>Заготівельні цехи</dt><dd>Овочевий, м’ясо-рибний, загальнозаготівельний — механічне обробляння сировини, напівфабрикати.</dd></div><div class="gl rv" style="--d:2"><dt>Доготівельні цехи</dt><dd>Гарячий, холодний, кулінарний — приготування страв із напівфабрикатів.</dd></div><div class="gl rv" style="--d:3"><dt>Безцехова структура</dt><dd>Цехи в одному приміщенні, розділені бар’єрами до 1,6 м або обладнанням.</dd></div><div class="gl rv" style="--d:4"><dt>Охолоджувана камера</dt><dd>Не менше 5 м², висота 2,2–2,7 м, двері не менше 0,9 м; блок у північній частині.</dd></div><div class="gl rv" style="--d:5"><dt>Товарне сусідство</dt><dd>Вимога зберігати поруч лише продукти, що не впливають негативно одне на одного.</dd></div><div class="gl rv" style="--d:6"><dt>Експедиція</dt><dd>Приміщення відпускання продукції; у кондитерському цеху — з окремим входом.</dd></div></dl>
+</section>
+
+<section class="sheet" id="secS" data-sec="Самостійна робота">
+  <div class="hd"><div class="kicker rv">Завдання для самостійного виконання</div><h2 class="h2 rv" style="--d:1">Самостійна робота</h2></div>
+  <div class="abs" style="left:150px;top:250px;width:790px">
+    <div class="rv" style="--d:2;display:flex;align-items:baseline;gap:18px;margin-bottom:22px"><span style="font:700 54px/1 var(--display);color:var(--accent)">01</span><span class="ptitle" style="font-size:32px">Теоретичний аналіз</span></div>
+    <div class="steps">
+      <div class="step rv" style="--d:3">Складіть таблицю норм площі зали на 1 місце та розмірів місця за столом для різних типів закладів.</div>
+      <div class="step rv" style="--d:4">Накресліть схему функціональних зв’язків гарячого цеху з іншими приміщеннями.</div>
+      <div class="step rv" style="--d:5">Складіть схему класифікації складських приміщень із прикладами.</div>
+    </div>
+  </div>
+  <svg class="abs" data-depth="4" style="left:970px;top:250px" width="10" height="640"><line class="draw" pathLength="1" style="--d:2" x1="5" y1="0" x2="5" y2="640" stroke="#1d1e21" stroke-width="2"/></svg>
+  <div class="abs" style="left:1010px;top:250px;width:790px">
+    <div class="rv" style="--d:3;display:flex;align-items:baseline;gap:18px;margin-bottom:22px"><span style="font:700 54px/1 var(--display);color:var(--accent)">02</span><span class="ptitle" style="font-size:32px">Проектне завдання</span></div>
+    <div class="steps">
+      <div class="step rv" style="--d:4">Для кафе на 80 місць визначте площу зали, танцмайданчика (за наявності естради) і розміри місць за столом.</div>
+      <div class="step rv" style="--d:5">Визначте склад виробничих цехів цього кафе та послідовність їх розміщення на одному поверсі.</div>
+      <div class="step rv" style="--d:6">Визначте склад складської групи, ширину коридорів і дверей, потребу в камері відходів.</div>
+    </div>
+  </div>
+</section>
+
+<section class="sheet" id="secQ" data-sec="Контроль знань">
+  <div class="hd"><div class="kicker rv">Контроль знань · 1 / 2</div><h2 class="h2 rv" style="--d:1">Питання для самоперевірки</h2></div>
+  <div class="abs" style="left:150px;top:240px;width:1650px;display:grid;grid-template-columns:1fr 1fr;gap:18px 30px">
+    <div class="qa rv" style="--d:2"><span class="qn">01</span><div><div class="qq">На які підгрупи поділяються приміщення для відвідувачів?</div><div class="qans"><span>Відповідь</span>Основні (зала з естрадою, аванзала, банкетна зала) і допоміжні</div></div><span class="qhint">?</span></div>
+    <div class="qa rv" style="--d:3"><span class="qn">02</span><div><div class="qq">Коли входи до закладу обладнують тамбурами?</div><div class="qans"><span>Відповідь</span>За розрахункової температури зовнішнього повітря −15 °С (крім Закарпаття і Криму)</div></div><span class="qhint">?</span></div>
+    <div class="qa rv" style="--d:4"><span class="qn">03</span><div><div class="qq">Яка норма площі зали ресторану на 1 місце?</div><div class="qans"><span>Відповідь</span>Не менше 1,8 м²</div></div><span class="qhint">?</span></div>
+    <div class="qa rv" style="--d:5"><span class="qn">04</span><div><div class="qq">Яка норма площі на особу для бенкету-фуршету?</div><div class="qans"><span>Відповідь</span>0,4–0,6 м²</div></div><span class="qhint">?</span></div>
+    <div class="qa rv" style="--d:6"><span class="qn">05</span><div><div class="qq">Який мінімальний розмір місця в ресторані при повсякденному обслуговуванні?</div><div class="qans"><span>Відповідь</span>600–800 × 500 мм</div></div><span class="qhint">?</span></div>
+    <div class="qa rv" style="--d:7"><span class="qn">06</span><div><div class="qq">На якій висоті від підлоги влаштовують естраду?</div><div class="qans"><span>Відповідь</span>30–40 см</div></div><span class="qhint">?</span></div>
+    <div class="qa rv" style="--d:8"><span class="qn">07</span><div><div class="qq">Яке співвідношення сторін зали найраціональніше?</div><div class="qans"><span>Відповідь</span>1:1,5 – 1:3</div></div><span class="qhint">?</span></div>
+    <div class="qa rv" style="--d:9"><span class="qn">08</span><div><div class="qq">Яка площа кабінету дієтсестри?</div><div class="qans"><span>Відповідь</span>9 м²</div></div><span class="qhint">?</span></div>
+  </div>
+  <div class="hint fd" style="--d:10"><kbd>клік</kbd> — відповідь &nbsp;·&nbsp; <kbd>A</kbd> усі відповіді</div>
+</section>
+
+<section class="sheet" data-sec="Контроль знань">
+  <div class="hd"><div class="kicker rv">Контроль знань · 2 / 2</div><h2 class="h2 rv" style="--d:1">Питання для самоперевірки</h2></div>
+  <div class="abs" style="left:150px;top:240px;width:1650px;display:grid;grid-template-columns:1fr 1fr;gap:18px 30px">
+    <div class="qa rv" style="--d:2"><span class="qn">09</span><div><div class="qq">Яка мінімальна площа виробничого приміщення?</div><div class="qans"><span>Відповідь</span>7 м²</div></div><span class="qhint">?</span></div>
+    <div class="qa rv" style="--d:3"><span class="qn">10</span><div><div class="qq">Які цехи належать до доготівельних?</div><div class="qans"><span>Відповідь</span>Гарячий, холодний, кулінарний</div></div><span class="qhint">?</span></div>
+    <div class="qa rv" style="--d:4"><span class="qn">11</span><div><div class="qq">Чому виробничі приміщення не розміщують на фасаді?</div><div class="qans"><span>Відповідь</span>Щоб уникнути поширення специфічних запахів</div></div><span class="qhint">?</span></div>
+    <div class="qa rv" style="--d:5"><span class="qn">12</span><div><div class="qq">Який коефіцієнт природного освітлення гарячого цеху?</div><div class="qans"><span>Відповідь</span>1:6</div></div><span class="qhint">?</span></div>
+    <div class="qa rv" style="--d:6"><span class="qn">13</span><div><div class="qq">Де розміщують групу складських приміщень?</div><div class="qans"><span>Відповідь</span>Одним блоком у підвалі, цоколі або на 1-му поверсі з боку господарської зони</div></div><span class="qhint">?</span></div>
+    <div class="qa rv" style="--d:7"><span class="qn">14</span><div><div class="qq">Яка мінімальна площа стаціонарної охолоджуваної камери?</div><div class="qans"><span>Відповідь</span>5 м²</div></div><span class="qhint">?</span></div>
+    <div class="qa rv" style="--d:8"><span class="qn">15</span><div><div class="qq">Яка ширина коридорів складської групи при понад 6000 страв на добу?</div><div class="qans"><span>Відповідь</span>1,8 м</div></div><span class="qhint">?</span></div>
+    <div class="qa done rv" style="--d:9;background:var(--ink);border-color:var(--ink);color:#fff;cursor:default"><span class="qn" style="color:#ffb9ae">✓</span><div><div class="qq" style="color:#fff">Усі питання пройдено</div><div style="font:400 19px/1.4 var(--body);color:#c3c5c9;margin-top:6px">Поверніться до аркушів, де відповіді давалися складно, — план лекції веде до кожного розділу.</div></div></div>
+  </div>
+  <div class="hint fd" style="--d:10"><kbd>клік</kbd> — відповідь &nbsp;·&nbsp; <kbd>A</kbd> усі відповіді</div>
+</section>
+
+<section class="sheet" data-sec="Висновки">
+  <div class="hd"><div class="kicker rv">Висновки</div></div>
+  <div class="abs rv" data-depth="14" style="--d:1;left:150px;top:150px;width:1220px;font:600 60px/1.08 var(--display);letter-spacing:.02em;text-transform:uppercase">Процесні зони — у <span class="acc-t">зручному зв’язку</span></div>
+  <div class="abs slashes fd" style="--d:6;left:150px;top:350px;width:420px"></div>
+  <div class="stamp" style="left:1440px;top:170px"><span>ТЕМА 4 · ЛЕКЦІЯ 1</span><b>ЛЕКЦІЮ<br>ЗАВЕРШЕНО</b></div>
+  <div class="abs" style="left:150px;top:420px;width:1650px;display:grid;grid-template-columns:repeat(3,1fr);gap:30px">
+    <div class="card rv" style="--d:3;padding:26px 30px;border-top-color:#5a5d63"><div style="font:600 27px/1.1 var(--display);text-transform:uppercase">Зберігання</div><div style="font:400 21px/1.45 var(--body);color:var(--ink2);margin-top:14px">Складська група — одним блоком у підвалі, цоколі або на першому поверсі з боку господарської зони.</div></div>
+    <div class="card rv" style="--d:4;padding:26px 30px;border-top-color:var(--ink)"><div style="font:600 27px/1.1 var(--display);text-transform:uppercase">Виробництво</div><div style="font:400 21px/1.45 var(--body);color:var(--ink2);margin-top:14px">Виробничі приміщення не рекомендують проектувати з боку головного фасаду.</div></div>
+    <div class="card rv" style="--d:5;padding:26px 30px"><div style="font:600 27px/1.1 var(--display);text-transform:uppercase">Обслуговування</div><div style="font:400 21px/1.45 var(--body);color:var(--ink2);margin-top:14px">Послідовність приміщень — за схемами руху відвідувачів, персоналу, чистого й використаного посуду.</div></div>
+  </div>
+  <div class="abs rv" style="--d:7;left:150px;top:820px;font:500 19.5px/1.7 var(--mono);color:var(--ink2)">
+    Використані літературні джерела: [1], [10], [11]<br>
+    <span style="color:var(--accent)">Далі →</span> наступна лекція курсу
+  </div>
+</section>
+
+<div class="tape tl"></div><div class="tape tr"></div>
+</div>
+
+<script>
+(function(){
+  if (/[?&]static/.test(location.search)) document.documentElement.classList.add('noanim');
+  var stage = document.getElementById('stage');
+  var sheets = Array.prototype.slice.call(document.querySelectorAll('.sheet'));
+  var N = sheets.length, cur = -1;
+  function pad(n){ return (n < 10 ? '0' : '') + n; }
+  var progMax = 1920 - 96 - 36 - 820;
+  sheets.forEach(function(s, i){
+    var sec = s.getAttribute('data-sec') || '';
+    s.insertAdjacentHTML('beforeend',
+      '<div class="frame"></div>' +
+      '<div class="mlabel">PUET · Тема 4 · Лекція 1 · Просторове забезпечення процесу</div>' +
+      '<div class="tb"><div class="l">Дисципліна</div><div class="l">Розділ</div><div class="l">Аркуш</div><div class="l">Аркушів</div>' +
+      '<div class="c">Проектування закладів ресторанного господарства</div><div class="s">' + sec + '</div>' +
+      '<div class="n cur">' + pad(i + 1) + '</div><div class="n">' + pad(N) + '</div></div>' +
+      '<div class="prog" style="width:' + Math.round(progMax * (i + 1) / N) + 'px"></div>');
+  });
+  // ----- parallax: depth layers -----
+  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var plxOn = !reduced && !document.documentElement.classList.contains('noanim');
+  var skip = '.grid,.bgart,.frame,.tb,.prog,.mlabel';
+  function autoDepth(el){
+    if (el.matches('.hd')) return 5;
+    if (el.matches('.big-n')) return 26;
+    if (el.matches('.stamp')) return 20;
+    if (el.matches('.hint')) return 3;
+    if (el.tagName.toLowerCase() === 'svg') return 16;
+    if (el.matches('.card')) return 12;
+    return 9;
+  }
+  function setDepth(el, z){
+    var s = el.closest('.sheet');
+    (s._plx || (s._plx = [])).push({ el: el, z: z });
+    el.classList.add('plx');
+    el.style.setProperty('--z', z);
+    if (el.hasAttribute('data-ds')) el.style.setProperty('--zs', el.getAttribute('data-ds'));
+  }
+  sheets.forEach(function(s, i){
+    var ox = -(40 + (i * 137) % 400), oy = -(40 + (i * 89) % 240);
+    s.insertAdjacentHTML('afterbegin',
+      '<div class="grid plx" style="--z:-5;--zs:2"></div>' +
+      '<svg class="bgart plx" aria-hidden="true" style="--z:-9;--zs:3;left:' + ox + 'px;top:' + oy + 'px" viewBox="0 0 2400 1400"><use href="#bgart"/></svg>');
+    s._plx = [{ el: s.children[0], z: -5 }, { el: s.children[1], z: -9 }];
+    Array.prototype.forEach.call(s.children, function(el){
+      if (el.matches(skip)) return;
+      setDepth(el, el.hasAttribute('data-depth') ? +el.getAttribute('data-depth') : autoDepth(el));
+    });
+    Array.prototype.forEach.call(s.querySelectorAll('[data-depth]'), function(el){
+      if (!el.classList.contains('plx')) setDepth(el, +el.getAttribute('data-depth'));
+    });
+  });
+  var root = document.documentElement, desk = document.getElementById('desk'), fillMode = false;
+  var mx = 0, my = 0, gx = 0, gy = 0, raf = null;
+  function tick(){
+    mx += (gx - mx) * 0.07; my += (gy - my) * 0.07;
+    applyM();
+    raf = (Math.abs(gx - mx) > 0.0005 || Math.abs(gy - my) > 0.0005) ? requestAnimationFrame(tick) : null;
+  }
+  function kick(){ if (!raf) raf = requestAnimationFrame(tick); }
+  var deskgrid = document.getElementById('deskgrid');
+  var dks = Array.prototype.map.call(document.querySelectorAll('.dk'), function(el){ return { el: el, z: +el.style.getPropertyValue('--z') || 0 }; });
+  function px3(v){ return (+v.toFixed(3)) + 'px'; }
+  function applySheet(s, x, y){
+    s._plx.forEach(function(p){
+      p.el.style.translate = 'calc(' + px3(p.z * x * -1) + ' + var(--zs,var(--z,0)) * var(--sx) * 10px) ' + px3(p.z * y * -1);
+    });
+  }
+  function setSx(s, v){ s._plx.forEach(function(p){ p.el.style.setProperty('--sx', v); }); }
+  function applyM(){
+    var x = +mx.toFixed(4), y = +my.toFixed(4);
+    dks.forEach(function(d){
+      d.el.style.translate = 'calc(' + px3(d.z * x * -2) + ' + var(--z,0) * var(--px) * -5px) calc(' + px3(d.z * y * -2) + ' + var(--z,0) * var(--py) * -3px)';
+    });
+    stage.style.translate = px3(x * -4) + ' ' + px3(y * -4);
+    sheets.forEach(function(s, i){ if (i === cur || s.classList.contains('leaving')) applySheet(s, x, y); });
+  }
+  document.addEventListener('mousemove', function(e){
+    if (!plxOn) return;
+    gx = (e.clientX / window.innerWidth - 0.5) * 2;
+    gy = (e.clientY / window.innerHeight - 0.5) * 2;
+    kick();
+  });
+  document.documentElement.addEventListener('mouseleave', function(){ gx = gy = 0; kick(); });
+  function togglePlx(){ plxOn = !plxOn; if (!plxOn) { gx = gy = 0; kick(); } }
+
+  function fit(){
+    var s = Math.min(window.innerWidth / 1920, window.innerHeight / 1080) * (fillMode ? 1 : 0.88);
+    var t = 'translate(-50%,-50%) scale(' + s + ')';
+    stage.style.transform = t;
+    desk.style.transform = t;
+  }
+  function go(n){
+    n = Math.max(0, Math.min(N - 1, n));
+    if (n === cur) return;
+    var dir = n > cur ? 1 : -1, s = sheets[n];
+    if (cur >= 0) {
+      var old = sheets[cur];
+      old.classList.remove('active');
+      old.classList.add('leaving');
+      clearTimeout(old._lt);
+      old._lt = setTimeout(function(){ old.classList.remove('leaving'); }, 700);
+      if (plxOn) setSx(old, -dir);
+    }
+    clearTimeout(s._lt);
+    s.classList.add('leaving');   // un-skip it so the slide-in start value gets computed
+    if (plxOn && cur >= 0) {
+      s._plx.forEach(function(p){ p.el.style.transition = 'none'; });
+      setSx(s, dir);
+      void s.offsetWidth;
+      s._plx.forEach(function(p){ p.el.style.transition = ''; });
+    }
+    cur = n;
+    s.classList.remove('leaving');
+    applySheet(s, +mx.toFixed(4), +my.toFixed(4));
+    s.classList.add('active');
+    setSx(s, 0);
+    if (plxOn) {
+      var ppx = Math.sin(n * 0.9).toFixed(3), ppy = Math.cos(n * 0.7).toFixed(3);
+      dks.forEach(function(d){ d.el.style.setProperty('--px', ppx); d.el.style.setProperty('--py', ppy); });
+    }
+    if (history.replaceState) history.replaceState(null, '', '#' + (cur + 1));
+  }
+  function fromHash(){
+    var h = parseInt((location.hash || '').replace('#', ''), 10);
+    return isNaN(h) ? 0 : h - 1;
+  }
+  window.addEventListener('resize', fit);
+  window.addEventListener('hashchange', function(){ go(fromHash()); });
+  document.addEventListener('keydown', function(e){
+    var k = e.key;
+    if (k === 'ArrowRight' || k === 'ArrowDown' || k === 'PageDown' || k === ' ' || k === 'Enter') { e.preventDefault(); go(cur + 1); }
+    else if (k === 'ArrowLeft' || k === 'ArrowUp' || k === 'PageUp' || k === 'Backspace') { e.preventDefault(); go(cur - 1); }
+    else if (k === 'a' || k === 'A' || k === 'ф' || k === 'Ф') {
+      var cards = sheets[cur].querySelectorAll('.qa:not(.done)'), anyClosed = false;
+      Array.prototype.forEach.call(cards, function(c){ if (!c.classList.contains('open')) anyClosed = true; });
+      Array.prototype.forEach.call(cards, function(c){ c.classList.toggle('open', anyClosed); });
+    }
+    else if (k === 'Home') go(0);
+    else if (k === 'End') go(N - 1);
+    else if (k === 'p' || k === 'P' || k === 'з' || k === 'З') togglePlx();
+    else if (k === 'z' || k === 'Z' || k === 'я' || k === 'Я') { fillMode = !fillMode; fit(); }
+    else if (k === 'f' || k === 'F' || k === 'а' || k === 'А') {
+      if (!document.fullscreenElement) { if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen(); }
+      else if (document.exitFullscreen) document.exitFullscreen();
+    }
+  });
+  document.addEventListener('click', function(e){
+    var q = e.target.closest('.qa');
+    if (q) { if (!q.classList.contains('done')) q.classList.toggle('open'); return; }
+    var g = e.target.closest('[data-go]');
+    if (g) { var t = document.getElementById(g.getAttribute('data-go')); if (t) go(sheets.indexOf(t)); return; }
+    if (window.getSelection && String(window.getSelection()).length) return;
+    if (e.clientX < window.innerWidth * 0.3) go(cur - 1); else go(cur + 1);
+  });
+  var tx = null, ty = null;
+  document.addEventListener('touchstart', function(e){ tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, {passive:true});
+  document.addEventListener('touchend', function(e){
+    if (tx === null) return;
+    var dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) go(cur + (dx < 0 ? 1 : -1));
+    tx = null;
+  });
+  fit();
+  go(fromHash());
+})();
+</script>
+</body>
+</html>

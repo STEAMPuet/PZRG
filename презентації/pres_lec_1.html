@@ -1,0 +1,1685 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PUET — Лекція 1. Нормативно-правові засади проектної діяльності · презентація</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f2f2f3; --paper-l:#ffffff; --ink:#1d1e21; --ink2:#3a3c41; --ink3:#62656b;
+  --accent:#E33C2A; --accent-d:#b92a1a; --accent-l:#fdecea; --blue:#5a5d63;
+  --g1:rgba(90,93,99,.065); --g2:rgba(90,93,99,.13);
+  --display:'Oswald','Arial Narrow',Arial,sans-serif;
+  --body:'Montserrat','Segoe UI',Arial,sans-serif;
+  --mono:'JetBrains Mono',Consolas,'Courier New',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#0d0e10}
+
+/* ----- drafting desk around the sheet ----- */
+@property --px{syntax:'<number>';inherits:false;initial-value:0}
+@property --py{syntax:'<number>';inherits:false;initial-value:0}
+:root{--mx:0;--my:0}
+.dk{transition:--px 1.4s cubic-bezier(.2,.7,.2,1),--py 1.4s cubic-bezier(.2,.7,.2,1)}
+.dk{translate:calc(var(--z,0) * var(--mx) * -2px + var(--z,0) * var(--px) * -5px) calc(var(--z,0) * var(--my) * -2px + var(--z,0) * var(--py) * -3px);will-change:translate}
+#deskgrid{position:fixed;inset:-160px;z-index:0;pointer-events:none;
+  background-image:radial-gradient(ellipse at 50% 50%,rgba(90,93,99,.22),transparent 65%),
+    linear-gradient(rgba(166,169,174,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(166,169,174,.08) 1px,transparent 1px),
+    linear-gradient(rgba(166,169,174,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(166,169,174,.035) 1px,transparent 1px);
+  background-size:100% 100%,100px 100px,100px 100px,20px 20px,20px 20px;background-position:center}
+#desk{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center center;z-index:1;pointer-events:none}
+#desk>*{position:absolute}
+#deskshade{position:fixed;inset:0;z-index:2;pointer-events:none;background:radial-gradient(ellipse at 50% 48%,transparent 52%,rgba(0,0,0,.55) 100%)}
+.glow{left:-700px;top:-600px;width:1900px;height:1500px;background:radial-gradient(circle at 45% 45%,rgba(255,255,255,.06),transparent 60%)}
+.under{left:0;top:0;width:1920px;height:1080px;box-shadow:0 24px 60px rgba(0,0,0,.55)}
+.under.blue{background-color:#2d3035;background-image:linear-gradient(rgba(255,255,255,.10) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.10) 1px,transparent 1px);background-size:60px 60px}
+.under.paper{background-color:#e4e5e8;background-image:linear-gradient(rgba(90,93,99,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(90,93,99,.08) 1px,transparent 1px);background-size:24px 24px}
+.tool{filter:drop-shadow(0 16px 14px rgba(0,0,0,.45)) drop-shadow(0 3px 3px rgba(0,0,0,.3))}
+.tape{position:absolute;width:190px;height:48px;z-index:30;pointer-events:none;background:linear-gradient(180deg,rgba(246,246,247,.86),rgba(228,229,232,.80));
+  box-shadow:0 3px 8px rgba(0,0,0,.18);clip-path:polygon(3% 0,97% 4%,100% 22%,98% 48%,100% 76%,96% 100%,4% 96%,0 74%,2% 50%,0 24%)}
+.tape.tl{left:-58px;top:2px;transform:rotate(-37deg)}
+.tape.tr{right:-58px;top:2px;transform:rotate(37deg)}
+body{font-family:var(--body);color:var(--ink);-webkit-font-smoothing:antialiased}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center center;z-index:3;background:var(--paper);
+  box-shadow:0 40px 90px rgba(0,0,0,.6),0 6px 16px rgba(0,0,0,.35);will-change:translate}
+.sheet{position:absolute;inset:0;overflow:hidden;color:var(--ink);
+  background-color:var(--paper);
+  background-image:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .11  0 0 0 0 .12  0 0 0 0 .13  0 0 0 .14 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>"),
+    radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(29,30,33,.12) 100%);
+  opacity:0;visibility:hidden;transition:opacity .45s ease,visibility 0s linear .45s}
+.sheet.active{opacity:1;visibility:visible;transition:opacity .45s ease}
+.sheet .plx{transition:--sx .6s cubic-bezier(.4,0,.7,1)}
+.sheet.active .plx{transition:--sx 1s cubic-bezier(.16,1,.3,1)}
+.sheet:not(.active):not(.leaving){content-visibility:hidden}
+
+/* ----- parallax ----- */
+@property --sx{syntax:'<number>';inherits:false;initial-value:0}
+.grid{position:absolute;inset:-60px;pointer-events:none;
+  background-image:
+    linear-gradient(var(--g2) 1px,transparent 1px),linear-gradient(90deg,var(--g2) 1px,transparent 1px),
+    linear-gradient(var(--g1) 1px,transparent 1px),linear-gradient(90deg,var(--g1) 1px,transparent 1px);
+  background-size:120px 120px,120px 120px,24px 24px,24px 24px;
+  background-position:156px 96px,156px 96px,156px 96px,156px 96px}
+.bgart{position:absolute;width:2400px;height:1400px;pointer-events:none}
+.plx{translate:calc(var(--z,0) * var(--mx) * -1px + var(--zs,var(--z,0)) * var(--sx) * 10px) calc(var(--z,0) * var(--my) * -1px)}
+.sheet.active .plx{will-change:translate}
+
+/* ----- drawing frame, title block ----- */
+.frame{position:absolute;inset:36px 36px 36px 96px;border:2.5px solid var(--ink);pointer-events:none}
+.mlabel{position:absolute;left:66px;top:540px;transform:translate(-50%,-50%) rotate(-90deg);white-space:nowrap;
+  font:500 13px/1 var(--mono);letter-spacing:.22em;text-transform:uppercase;color:var(--ink3)}
+.tb{position:absolute;right:36px;bottom:36px;width:780px;height:100px;display:grid;
+  grid-template-columns:300px 1fr 100px 100px;grid-template-rows:26px 1fr;gap:1.5px;background:var(--ink);border:2.5px solid var(--ink)}
+.tb>div{background:var(--paper-l);padding:0 12px;display:flex;align-items:center}
+.tb .l{font:600 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)}
+.tb .c{font:500 14px/1.25 var(--mono)}
+.tb .s{font:600 16px/1.25 var(--body)}
+.tb .n{font:600 30px/1 var(--display);justify-content:center}
+.tb .n.cur{color:var(--accent)}
+.prog{position:absolute;left:96px;bottom:38px;height:5px;background:var(--accent);transition:width .5s}
+
+/* ----- type ----- */
+.abs{position:absolute}
+.hd{position:absolute;left:150px;top:80px;right:110px}
+.kicker{font:600 17px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);display:flex;align-items:center;gap:14px}
+.kicker::before{content:"";width:44px;height:2.5px;background:currentColor;flex:none}
+.h2{font:600 52px/1.08 var(--display);letter-spacing:-.01em;margin-top:16px}
+.lead{font:400 24px/1.45 var(--body);color:var(--ink2)}
+.lbl{font:600 14px/1.25 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink3)}
+.card{background:var(--paper-l);border:2px solid var(--ink);box-shadow:8px 8px 0 rgba(29,30,33,.10)}
+.chip{display:inline-flex;align-items:center;gap:8px;font:500 16px/1.1 var(--mono);padding:9px 14px;border:1.5px solid var(--ink);background:var(--paper-l)}
+.chip.acc{border-color:var(--accent);color:var(--accent-d);background:#fdecea}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.ico{width:1em;height:1em;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+b,strong{font-weight:600;color:var(--ink)}
+.acc-t{color:var(--accent)}
+mark{background:linear-gradient(transparent 58%,var(--accent-l) 58%);color:inherit}
+svg text{font-family:var(--mono)}
+svg text.dsp{font-family:var(--display)}
+.t{font-family:var(--mono);font-size:13px;fill:var(--ink);letter-spacing:.08em}
+.tb-ico{display:grid;place-items:center;border-radius:50%;flex:none}
+
+/* ----- animation ----- */
+@keyframes rise{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes stamp{0%{opacity:0;transform:rotate(-11deg) scale(1.7)}60%{opacity:1;transform:rotate(-11deg) scale(.96)}100%{opacity:1;transform:rotate(-11deg) scale(1)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.rv,.fd,.pp{opacity:0}
+.active .rv{animation:rise .75s cubic-bezier(.2,.75,.2,1) both;animation-delay:calc(var(--d,0)*110ms + 120ms)}
+.active .fd{animation:fade .9s ease both;animation-delay:calc(var(--d,0)*110ms + 120ms)}
+.pp{transform-box:fill-box;transform-origin:center}
+.active .pp{animation:pop .55s cubic-bezier(.3,1.5,.5,1) both;animation-delay:calc(var(--d,0)*70ms + 300ms)}
+.draw{stroke-dasharray:1;stroke-dashoffset:1}
+.active .draw{animation:draw 1.5s cubic-bezier(.6,.1,.3,1) both;animation-delay:calc(var(--d,0)*110ms + 150ms)}
+.noanim .rv,.noanim .fd,.noanim .pp,.noanim .draw,.noanim .stamp{animation:none!important;opacity:1!important;stroke-dashoffset:0!important}
+.noanim .stamp{transform:rotate(-11deg)!important}
+@media (prefers-reduced-motion:reduce){
+  .rv,.fd,.pp,.draw,.stamp{animation:none!important;opacity:1!important;stroke-dashoffset:0!important}
+  .stamp{transform:rotate(-11deg)!important}
+}
+
+/* ----- title slide ----- */
+.h1{font:600 68px/1.08 var(--display);letter-spacing:-.015em;margin-top:28px}
+.stats{display:flex;gap:56px;margin-top:64px}
+.stat .num{font:700 100px/.9 var(--display);color:var(--accent)}
+.stat .lbl{margin-top:14px;width:220px;color:var(--ink2)}
+.hint{position:absolute;left:150px;bottom:64px;font:500 15px/1 var(--mono);color:var(--ink3);letter-spacing:.06em}
+.hint kbd{font:600 13px/1 var(--mono);border:1.5px solid var(--ink3);padding:3px 7px;margin:0 3px;border-radius:3px}
+
+/* ----- agenda ----- */
+.ag-row{display:grid;grid-template-columns:230px 1fr 560px;align-items:center;padding:24px 0;border-top:2.5px solid var(--ink);cursor:pointer;color:inherit;text-decoration:none}
+.ag-row:last-child{border-bottom:2.5px solid var(--ink)}
+.ag-n{font:700 112px/1 var(--display);color:transparent;-webkit-text-stroke:2px var(--ink);transition:color .25s,-webkit-text-stroke-color .25s}
+.ag-row:hover .ag-n{color:var(--accent);-webkit-text-stroke-color:var(--accent)}
+.ag-t{font:600 38px/1.15 var(--display);padding-right:30px}
+.ag-s{font:500 17px/1.6 var(--mono);color:var(--ink2)}
+
+/* ----- divider ----- */
+.big-n{font:700 380px/1 var(--display);color:transparent;-webkit-text-stroke:3px var(--accent);letter-spacing:-.04em}
+.div-t{font:600 64px/1.1 var(--display);letter-spacing:-.015em;margin-top:26px}
+.div-list{list-style:none;margin-top:44px;display:grid;gap:14px}
+.div-list li{font:500 21px/1.3 var(--mono);color:var(--ink2);display:flex;gap:16px}
+.div-list li::before{content:"—";color:var(--accent)}
+
+/* ----- misc components ----- */
+.pill{position:absolute;left:0;width:360px;height:84px;border:2px solid var(--ink);background:var(--paper-l);display:flex;align-items:center;gap:18px;padding:0 24px;font:500 26px/1.1 var(--body)}
+.pill .i{font:600 15px/1 var(--mono);color:var(--accent)}
+.cbox{flex:1;min-height:120px;border:2px solid var(--ink);background:var(--paper-l);padding:18px 22px;font:500 20px/1.35 var(--body);display:flex;align-items:center}
+.cbox.acc{background:var(--accent);border-color:var(--accent);color:#fff;font:600 21px/1.3 var(--display)}
+.carrow{width:56px;flex:none;display:grid;place-items:center;color:var(--ink)}
+.doc{position:relative;height:470px;padding:0;display:flex;flex-direction:column}
+.doc .il{height:180px;border-bottom:2px solid var(--ink);background:var(--paper)}
+.doc .bd{padding:22px 26px}
+.doc h3{font:600 26px/1.15 var(--display);margin:8px 0 12px}
+.doc p{font:400 19px/1.45 var(--body);color:var(--ink2)}
+.doc .stampmini{position:absolute;right:0;bottom:0;width:120px;height:34px;border-top:1.5px solid var(--ink);border-left:1.5px solid var(--ink);font:500 11px/32px var(--mono);text-align:center;color:var(--ink3)}
+.sat{position:absolute;width:300px;height:110px;border:2px solid var(--ink);background:var(--paper-l);display:flex;align-items:center;gap:18px;padding:0 22px}
+.sat .tb-ico{width:58px;height:58px;background:var(--accent-l);color:var(--accent-d);font-size:30px}
+.sat h4{font:600 21px/1.2 var(--display)}
+.sat span{font:500 14px/1.3 var(--mono);color:var(--ink3)}
+.floor{position:absolute;border:2.5px solid var(--ink);background:var(--paper-l)}
+.cell{border-right:2px solid var(--ink);padding:14px 16px;display:flex;flex-direction:column;gap:10px;font:500 18px/1.3 var(--body)}
+.cell:last-child{border-right:none}
+.cell .ico{font-size:34px;color:var(--blue)}
+.basebox{background:var(--paper-l);border:2.5px solid var(--ink);padding:14px 22px;font:600 21px/1 var(--display)}
+.basebox.acc{background:var(--accent);border-color:var(--accent);color:#fff}
+.note{border-left:5px solid var(--accent);padding:6px 0 6px 24px}
+.note p{font:400 20px/1.45 var(--body);color:var(--ink2)}
+.pillar{position:absolute;top:370px;width:380px}
+.pillar .cap{height:34px;margin:0 -18px;border:3px solid var(--ink);background:var(--paper-l)}
+.pillar .shaft{height:420px;margin:0 6px;border-left:3px solid var(--ink);border-right:3px solid var(--ink);
+  background:repeating-linear-gradient(90deg,transparent 0 30px,rgba(29,30,33,.10) 30px 32px),var(--paper);padding:24px 18px}
+.pillar .in{background:var(--paper-l);border:1.5px solid var(--ink);height:100%;padding:24px 24px;display:flex;flex-direction:column;gap:14px}
+.pillar .nm{font:600 28px/1.1 var(--display);color:var(--accent)}
+.pillar p{font:400 19px/1.45 var(--body);color:var(--ink2)}
+.pillar .base{height:34px;margin:0 -18px;border:3px solid var(--ink);background:var(--paper-l)}
+.flist{list-style:none;counter-reset:f}
+.flist li{counter-increment:f;display:grid;grid-template-columns:44px 1fr;padding:9px 0;border-top:1.5px dashed rgba(29,30,33,.3);font:400 18px/1.38 var(--body);color:var(--ink2)}
+.flist li::before{content:"0" counter(f);font:600 15px/1.6 var(--mono);color:var(--accent)}
+.ptitle{font:600 28px/1.15 var(--display)}
+.pdef{font:400 19px/1.45 var(--body);color:var(--ink2);margin-top:10px}
+.sp-card{padding:26px 28px;display:flex;flex-direction:column;gap:12px;height:300px}
+.sp-card h3{font:600 28px/1.1 var(--display)}
+.sp-card .row{font:400 19px/1.3 var(--body);color:var(--ink2)}
+.sp-card .row .lbl{display:inline-block;width:150px}
+.benefit{display:flex;align-items:center;gap:18px;flex:1;font:500 20px/1.3 var(--body)}
+.benefit .tb-ico{width:68px;height:68px;border:2px solid var(--ink);font-size:32px;background:var(--paper-l)}
+.sign{border:2.5px solid var(--ink);background:var(--paper-l);padding:15px 18px;font:600 17px/1 var(--display);text-transform:uppercase;letter-spacing:.02em;display:flex;align-items:center;gap:12px;box-shadow:5px 5px 0 rgba(29,30,33,.10)}
+.sign::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--accent);flex:none}
+.bul{list-style:none;display:grid;gap:10px}
+.bul li{font:400 20px/1.4 var(--body);color:var(--ink2);display:grid;grid-template-columns:22px 1fr}
+.bul li::before{content:"";width:9px;height:9px;background:var(--accent);margin-top:10px}
+.eq{display:flex;align-items:center;gap:14px;border:1.5px solid var(--ink);background:var(--paper-l);padding:12px 16px;font:500 19px/1 var(--body)}
+.eq .ico{font-size:28px;color:var(--accent)}
+.flowb{flex:1;border:2px solid var(--ink);background:var(--paper-l);padding:16px 22px;display:flex;flex-direction:column;justify-content:center;gap:6px;min-height:100px}
+.flowb .v{font:500 19px/1.3 var(--body)}
+.pr{position:relative;padding:20px 22px;display:flex;flex-direction:column;gap:8px}
+.pr .top{display:flex;justify-content:space-between;align-items:center}
+.pr .ico{font-size:40px;color:var(--accent)}
+.pr .no{font:600 14px/1 var(--mono);color:var(--ink3)}
+.pr h4{font:600 22px/1.15 var(--display)}
+.pr p{font:400 16.5px/1.38 var(--body);color:var(--ink2)}
+.seas{display:grid;grid-template-columns:230px repeat(3,1fr);gap:0}
+.seas .h{font:600 13px/1.2 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);padding:0 0 12px;text-align:center}
+.seas .rl{padding:14px 16px 14px 0;border-top:1.5px solid var(--ink);height:122px}
+.seas .rl h4{font:600 22px/1.1 var(--display)}
+.seas .rl p{font:400 15px/1.35 var(--body);color:var(--ink2);margin-top:6px}
+.seas .c{border-top:1.5px solid var(--ink);border-left:1.5px dashed rgba(29,30,33,.25);display:flex;flex-direction:column;justify-content:flex-end;gap:4px;padding:12px 16px}
+.bar{height:34px}
+.bar.y{background:var(--ink)}
+.bar.s{background:var(--accent)}
+.bar.off{border:1.5px dashed rgba(29,30,33,.35);background:transparent;font:500 12px/31px var(--mono);text-align:center;color:var(--ink3)}
+.leg{display:flex;gap:28px;margin-top:16px;font:500 15px/1 var(--mono);color:var(--ink2)}
+.leg span{display:flex;align-items:center;gap:10px}
+.leg i{width:22px;height:14px;display:inline-block}
+.mat{display:grid;grid-template-columns:150px 1fr;gap:24px;align-items:center;padding:18px 0;border-top:1.5px solid var(--ink)}
+.mat h4{font:600 24px/1.1 var(--display);margin-bottom:10px}
+.mat p{font:400 17px/1.35 var(--body);color:var(--ink2);margin-bottom:10px}
+.mob{display:grid;grid-template-columns:130px 1fr;gap:24px;align-items:center;padding:16px 0;border-top:1.5px solid var(--ink)}
+.mob h4{font:600 24px/1.1 var(--display)}
+.mob p{font:400 18px/1.35 var(--body);color:var(--ink2);margin-top:6px}
+.blk h4{font:600 23px/1.1 var(--display);display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.blk h4 i{width:16px;height:16px;display:inline-block}
+.blk ul{list-style:none;display:grid;gap:6px}
+.blk li{font:400 17.5px/1.38 var(--body);color:var(--ink2);padding-left:22px;position:relative}
+.blk li::before{content:"—";position:absolute;left:0;color:var(--accent)}
+.fact{display:grid;grid-template-columns:240px 1fr;gap:20px;padding:14px 0;border-top:1.5px solid var(--ink)}
+.fact .lbl{padding-top:4px}
+.fact div:last-child{font:400 19px/1.4 var(--body);color:var(--ink2)}
+.req{display:grid;grid-template-columns:52px 1fr;gap:16px;align-items:start;padding:11px 0;border-top:1.5px solid rgba(29,30,33,.25)}
+.req .ico{font-size:34px;color:var(--accent);margin-top:2px}
+.req p{font:400 17.5px/1.38 var(--body);color:var(--ink2)}
+.stamp{position:absolute;border:5px double var(--accent);color:var(--accent);padding:20px 30px;text-align:center;opacity:0;transform:rotate(-11deg)}
+.active .stamp{animation:stamp .6s cubic-bezier(.3,1.3,.5,1) both;animation-delay:1.3s}
+.stamp b{display:block;font:700 26px/1.15 var(--display);color:var(--accent)}
+.stamp span{font:500 14px/1 var(--mono);letter-spacing:.14em}
+
+/* ===== PUET lecture style layer ===== */
+:root{--s2:#f0624f;--pink:#ffb9ae}
+.h1,.h2,.div-t,.ag-t,.ptitle,.doc h3,.sat h4,.pr h4,.sp-card h3,.mat h4,.mob h4,.blk h4,.seas .rl h4,.pillar .nm,.basebox,.sign,.cbox.acc,.stat .lbl{text-transform:uppercase}
+.h1{font-weight:700;font-size:88px;line-height:1.0;letter-spacing:.01em}
+.h2{font-size:60px;font-weight:600;letter-spacing:.02em;line-height:1.05}
+.div-t{font-size:74px;font-weight:600;letter-spacing:.02em;line-height:1.04}
+.ag-t{font-size:44px;font-weight:500;letter-spacing:.02em}
+.ag-n{font-size:124px}
+.big-n{font-size:420px;letter-spacing:0}
+.ptitle{font-size:31px;font-weight:600;letter-spacing:.02em}
+.doc h3,.sp-card h3{font-size:30px;font-weight:600;letter-spacing:.02em}
+.sat h4,.pr h4,.mat h4,.mob h4,.blk h4,.seas .rl h4{font-weight:600;letter-spacing:.03em}
+.pr h4{font-size:24px}
+.pillar .nm{font-size:34px}
+.stat .num{font-size:118px;font-weight:700}
+.tb .n{font-size:34px;font-weight:600}
+.tb .n.cur{background:var(--accent);color:#fff}
+.sheet [style*="font:600"][style*="var(--display)"],.sheet [style*="font:700"][style*="var(--display)"]{text-transform:uppercase;letter-spacing:.02em}
+/* kicker: animated red slashes from the lecture */
+.kicker::before{width:74px;height:13px;background:repeating-linear-gradient(115deg,var(--accent) 0 8px,transparent 8px 14px);background-size:28px 100%;animation:slide 1.6s linear infinite}
+@keyframes slide{to{background-position:28px 0}}
+/* slanted red tag (lecture hero-tag / section idx) */
+.kicker.tag{display:inline-flex;background:var(--accent);color:#fff;padding:9px 40px 9px 16px;clip-path:polygon(0 0,100% 0,calc(100% - 18px) 100%,0 100%)}
+.kicker.tag::before{display:none}
+.slashes{position:absolute;height:22px;background:repeating-linear-gradient(115deg,var(--accent) 0 16px,transparent 16px 28px);background-size:56px 100%;animation:slide2 1.6s linear infinite}
+.slashes.dark{background-image:repeating-linear-gradient(115deg,var(--ink) 0 16px,transparent 16px 28px)}
+@keyframes slide2{to{background-position:56px 0}}
+/* cards: red top edge like lecture cards */
+.card{border-top:6px solid var(--accent)}
+.card.sp-card[style*="dashed"]{border-top:2px dashed var(--ink)}
+.chip.acc{background:var(--accent);border-color:var(--accent);color:#fff}
+.prog{background:linear-gradient(90deg,var(--accent),#ff7a5c)}
+.pill{border-left:6px solid var(--accent)}
+.sign::before{border-radius:0;transform:skewX(-14deg)}
+.bul li::before{transform:skewX(-14deg)}
+mark{background:linear-gradient(transparent 58%,#fdecea 58%)}
+/* lecture-style steps */
+.steps{counter-reset:step;display:grid;gap:14px}
+.step{position:relative;background:#fff;border:2px solid var(--ink);padding:18px 22px 18px 92px;min-height:118px;font:400 18.5px/1.45 var(--body);color:var(--ink2);display:flex;align-items:center;box-shadow:6px 6px 0 rgba(29,30,33,.08)}
+.step::before{counter-increment:step;content:counter(step,decimal-leading-zero);position:absolute;left:0;top:0;bottom:0;width:68px;display:grid;place-items:center;background:linear-gradient(160deg,#ee5a49,#E33C2A 60%,#c4301f);color:#fff;font:700 26px/1 var(--display)}
+.step:nth-child(even)::before{background:linear-gradient(160deg,#3a3c41,#1d1e21 60%,#0f1012)}
+/* glossary */
+.gl{padding:20px 0 18px;border-top:1.5px solid var(--ink)}
+.gl:nth-child(5),.gl:nth-child(10){border-bottom:1.5px solid var(--ink)}
+.gl dt{font:600 27px/1.1 var(--display);text-transform:uppercase;letter-spacing:.03em;color:var(--accent);display:flex;align-items:center;gap:12px}
+.gl dt::before{content:"";width:12px;height:12px;background:var(--accent);transform:skewX(-14deg);flex:none}
+.gl dd{font:400 19px/1.42 var(--body);color:var(--ink2);margin-top:6px}
+/* question / answer cards (click to reveal) */
+.qa{position:relative;height:146px;background:#fff;border:2px solid var(--ink);border-left:8px solid var(--ink);padding:16px 54px 14px 20px;display:grid;grid-template-columns:62px 1fr;gap:4px;cursor:pointer;box-shadow:6px 6px 0 rgba(29,30,33,.08);transition:border-color .25s,box-shadow .25s}
+.qa:nth-child(even){border-left-color:var(--accent)}
+.qa:hover{box-shadow:10px 10px 0 rgba(227,60,42,.16)}
+.qn{font:700 34px/1 var(--display);color:var(--accent)}
+.qq{font:600 17.5px/1.4 var(--body);color:var(--ink)}
+.qans{margin-top:8px;font:500 16px/1.38 var(--body);color:var(--ink2);opacity:0;transform:translateY(8px);transition:opacity .35s,transform .35s}
+.qans span{display:inline-block;font:600 11.5px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;background:var(--accent);color:#fff;padding:5px 18px 5px 8px;margin-right:10px;clip-path:polygon(0 0,100% 0,calc(100% - 8px) 100%,0 100%);vertical-align:2px}
+.qa.open .qans{opacity:1;transform:none}
+.qa.open{border-color:var(--accent);border-left-color:var(--accent)}
+.qhint{position:absolute;right:14px;top:14px;width:28px;height:28px;display:grid;place-items:center;background:var(--ink);color:#fff;font:700 15px/1 var(--display);transition:background .25s}
+.qa.open .qhint{background:var(--accent)}
+.qa.open .qhint::after{content:"✓";position:absolute;inset:0;display:grid;place-items:center;background:var(--accent)}
+.qa.done .qhint{display:none}
+/* graphite marquee band (lecture) */
+.marq{position:absolute;left:96px;right:36px;height:46px;background:linear-gradient(90deg,#0f1012,#1d1e21 30%,#3a3c41 50%,#1d1e21 70%,#0f1012);color:#fff;overflow:hidden;white-space:nowrap;display:flex;align-items:center}
+.marq div{display:inline-block;font:500 22px/1 var(--display);letter-spacing:.14em;text-transform:uppercase;animation:marq 34s linear infinite}
+.marq em{font-style:normal;color:var(--accent);margin:0 20px}
+.marq .o{color:transparent;-webkit-text-stroke:1px #fff}
+@keyframes marq{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.kicker::before,.slashes,.marq div{animation:none!important}.qans{transition:none}}
+.noanim .kicker::before,.noanim .slashes,.noanim .marq div{animation:none!important}
+
+/* ===== readability: larger information text ===== */
+.lead{font-size:27px}
+.lbl{font-size:15.5px}
+.chip{font-size:18px;padding:10px 15px}
+.kicker{font-size:18px}
+.div-list li{font-size:25px}
+.ag-s{font-size:20px;line-height:1.5}
+.hint{font-size:16.5px}
+.tb .c{font-size:15px}.tb .s{font-size:18px}.tb .l{font-size:12px}
+.stat .lbl{font-size:16px}
+.pill{font-size:29px}.pill .i{font-size:17px}
+.cbox{font-size:22.5px}.cbox.acc{font-size:24px}
+.doc p{font-size:21.5px}
+.doc .stampmini{font-size:12.5px}
+.sat span{font-size:16px}
+.cell{font-size:20px}
+.note p{font-size:22px}
+.pillar p{font-size:21.5px}
+.flist li{font-size:20px;padding:8px 0}
+.flist li::before{font-size:16.5px}
+.pdef{font-size:22px}
+.sp-card .row{font-size:21.5px}
+.benefit{font-size:22.5px}
+.sign{font-size:19px}
+.bul li{font-size:22.5px}
+.eq{font-size:21px}
+.flowb .v{font-size:21.5px}
+.pr p{font-size:18.5px;line-height:1.36}
+.pr{gap:6px}
+.seas .h{font-size:14.5px}
+.seas .rl p{font-size:17px}
+.bar.off{font-size:13.5px}
+.leg{font-size:17px}
+.mat p{font-size:19.5px}
+.mob p{font-size:20.5px}
+.blk li{font-size:19.5px}
+.fact div:last-child{font-size:21.5px}
+.req p{font-size:19.5px}
+.req{padding:10px 0}
+.qq{font-size:19.5px;line-height:1.35}
+.qans{font-size:18px;margin-top:6px}
+.qans span{font-size:12.5px}
+.qa{height:150px}
+.gl dd{font-size:20.5px}
+.step{font-size:20.5px;line-height:1.42}
+.stamp span{font-size:15px}
+.sheet .card svg{flex-shrink:0}
+.mv .bul{gap:7px}.mv .bul li{font-size:20.5px;line-height:1.36}.mv .pdef{font-size:20px}
+.mv svg{margin:14px 0 10px!important}
+.floor .cell{font-size:19px;padding:11px 14px;gap:7px}
+.floor .cell .ico{font-size:30px}
+.pillar p{font-size:20.5px}
+.pillar .in{gap:10px;padding:22px 22px}
+
+/* ===== minimum 19px text ===== */
+.lbl{font-size:19px;letter-spacing:.07em}
+.kicker{font-size:19px;letter-spacing:.1em}
+.chip{font-size:19px;padding:9px 14px}
+.hint{font-size:19px;letter-spacing:.02em}
+.hint kbd{font-size:19px}
+.qans{font-size:19px}
+.qhint{font-size:19px;width:32px;height:32px}
+.mlabel{font-size:19px;letter-spacing:.06em}
+.tb{height:118px;grid-template-rows:32px 1fr;width:820px;grid-template-columns:330px 1fr 100px 100px}
+.tb .l{font-size:19px;letter-spacing:.04em;padding:0 10px}
+.tb .c{font-size:19px;line-height:1.2}
+.tb .s{font-size:20px}
+.t{font-size:19px}
+.stat .lbl{font-size:19px}
+.pill .i{font-size:19px}
+.doc .stampmini{font-size:19px;width:150px;height:38px;line-height:36px}
+.sat span{font-size:19px}
+.flist li::before{font-size:19px}
+.pr p{font-size:19px}
+.pr .no{font-size:19px}
+.seas .h{font-size:19px;letter-spacing:.04em}
+.seas .rl p{font-size:19px}
+.bar.off{font-size:19px}
+.leg{font-size:19px}
+.qans span{font-size:19px}
+.ag-s{font-size:20px}
+.stamp span{font-size:19px}
+.blk li,.req p,.mat p{font-size:20px}
+</style>
+</head>
+<body>
+
+<!-- global defs: patterns, markers, icons -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <pattern id="hatch" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="12" stroke="#1d1e21" stroke-width="1.3"/></pattern>
+    <pattern id="hatchA" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="10" stroke="#E33C2A" stroke-width="1.4"/></pattern>
+    <pattern id="brick" width="40" height="20" patternUnits="userSpaceOnUse"><rect width="40" height="20" fill="#fdecea"/><path d="M0 .5H40M0 10H40M20 0V10M0 10V20M40 10V20" stroke="#b92a1a" stroke-width="1.4" fill="none"/></pattern>
+    <pattern id="wood" width="60" height="18" patternUnits="userSpaceOnUse"><rect width="60" height="18" fill="#f6f6f7"/><path d="M0 5Q15 1 30 5T60 5M0 13Q15 9 30 13T60 13" stroke="#62656b" stroke-width="1.3" fill="none"/></pattern>
+    <pattern id="conc" width="26" height="26" patternUnits="userSpaceOnUse"><rect width="26" height="26" fill="#e4e5e8"/><circle cx="5" cy="6" r="1.4" fill="#1d1e21"/><circle cx="17" cy="15" r="1.1" fill="#1d1e21"/><path d="M14 3l3 4h-5zM4 18l3 4H1z" fill="none" stroke="#1d1e21" stroke-width="1"/></pattern>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1d1e21"/></marker>
+    <marker id="arrA" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#E33C2A"/></marker>
+    <marker id="arrB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5a5d63"/></marker>
+    <marker id="tick" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto"><path d="M1.5 8.5L8.5 1.5" stroke="#5a5d63" stroke-width="1.6"/></marker>
+    <marker id="tickA" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto"><path d="M1.5 8.5L8.5 1.5" stroke="#E33C2A" stroke-width="1.8"/></marker>
+    <g id="tbl"><circle r="24" fill="#ffffff" stroke="#1d1e21" stroke-width="2"/><circle cx="-38" r="7" fill="none" stroke="#1d1e21" stroke-width="1.6"/><circle cx="38" r="7" fill="none" stroke="#1d1e21" stroke-width="1.6"/><circle cy="-38" r="7" fill="none" stroke="#1d1e21" stroke-width="1.6"/><circle cy="38" r="7" fill="none" stroke="#1d1e21" stroke-width="1.6"/></g>
+    <g id="tblS"><circle r="13" fill="#fdecea" stroke="#E33C2A" stroke-width="2"/><circle cx="-22" r="5" fill="none" stroke="#E33C2A" stroke-width="1.5"/><circle cx="22" r="5" fill="none" stroke="#E33C2A" stroke-width="1.5"/></g>
+    <g id="tblm"><circle r="14" fill="#ffffff" stroke="#1d1e21" stroke-width="1.8"/><circle cx="-23" r="5" fill="none" stroke="#1d1e21" stroke-width="1.4"/><circle cx="23" r="5" fill="none" stroke="#1d1e21" stroke-width="1.4"/></g>
+  </defs>
+  <symbol id="bgart" viewBox="0 0 2400 1400">
+    <g fill="none" stroke="#5a5d63" stroke-width="1.6" opacity=".12">
+      <g stroke-dasharray="44 9 6 9" stroke-width="1.2"><path d="M300 90V1400M900 90V1400M1500 90V1400M2100 90V1400M90 250H2400M90 750H2400M90 1250H2400"/></g>
+      <circle cx="300" cy="60" r="26"/><circle cx="900" cy="60" r="26"/><circle cx="1500" cy="60" r="26"/><circle cx="2100" cy="60" r="26"/><circle cx="60" cy="250" r="26"/><circle cx="60" cy="750" r="26"/><circle cx="60" cy="1250" r="26"/>
+      <g fill="#5a5d63" stroke="none" font-size="24" font-weight="700" font-family="JetBrains Mono, Consolas, monospace"><text x="300" y="69" text-anchor="middle">1</text><text x="900" y="69" text-anchor="middle">2</text><text x="1500" y="69" text-anchor="middle">3</text><text x="2100" y="69" text-anchor="middle">4</text><text x="60" y="259" text-anchor="middle">А</text><text x="60" y="759" text-anchor="middle">Б</text><text x="60" y="1259" text-anchor="middle">В</text></g>
+      <path stroke-width="9" d="M300 250H1500V750H960M820 750H300Z"/>
+      <path stroke-width="1.2" stroke-dasharray="6 6" d="M820 750A140 140 0 0 1 960 750"/>
+      <g fill="#5a5d63" stroke="none" opacity=".6"><rect x="288" y="238" width="24" height="24"/><rect x="288" y="738" width="24" height="24"/><rect x="888" y="238" width="24" height="24"/><rect x="888" y="738" width="24" height="24"/><rect x="1488" y="238" width="24" height="24"/><rect x="1488" y="738" width="24" height="24"/><rect x="2088" y="238" width="24" height="24"/><rect x="2088" y="738" width="24" height="24"/><rect x="888" y="1238" width="24" height="24"/><rect x="288" y="1238" width="24" height="24"/></g>
+      <path d="M300 170H1500M300 150V190M900 150V190M1500 150V190M1500 170H2100M2100 150V190"/>
+      <g fill="#5a5d63" stroke="none" font-size="22" font-family="JetBrains Mono, Consolas, monospace"><text x="600" y="158" text-anchor="middle">6000</text><text x="1200" y="158" text-anchor="middle">6000</text><text x="1800" y="158" text-anchor="middle">6000</text></g>
+      <g transform="translate(450 400)"><circle r="34"/><circle cx="-52" r="10"/><circle cx="52" r="10"/><circle cy="-52" r="10"/><circle cy="52" r="10"/></g><g transform="translate(450 580)"><circle r="34"/><circle cx="-52" r="10"/><circle cx="52" r="10"/><circle cy="-52" r="10"/><circle cy="52" r="10"/></g><g transform="translate(600 400)"><circle r="34"/><circle cx="-52" r="10"/><circle cx="52" r="10"/><circle cy="-52" r="10"/><circle cy="52" r="10"/></g><g transform="translate(600 580)"><circle r="34"/><circle cx="-52" r="10"/><circle cx="52" r="10"/><circle cy="-52" r="10"/><circle cy="52" r="10"/></g><g transform="translate(750 400)"><circle r="34"/><circle cx="-52" r="10"/><circle cx="52" r="10"/><circle cy="-52" r="10"/><circle cy="52" r="10"/></g><g transform="translate(750 580)"><circle r="34"/><circle cx="-52" r="10"/><circle cx="52" r="10"/><circle cy="-52" r="10"/><circle cy="52" r="10"/></g><g transform="translate(1110 360)"><rect x="-60" y="-30" width="120" height="60"/><circle cx="-30" cy="-46" r="10"/><circle cx="30" cy="-46" r="10"/><circle cx="-30" cy="46" r="10"/><circle cx="30" cy="46" r="10"/></g><g transform="translate(1110 520)"><rect x="-60" y="-30" width="120" height="60"/><circle cx="-30" cy="-46" r="10"/><circle cx="30" cy="-46" r="10"/><circle cx="-30" cy="46" r="10"/><circle cx="30" cy="46" r="10"/></g><g transform="translate(1110 660)"><rect x="-60" y="-30" width="120" height="60"/><circle cx="-30" cy="-46" r="10"/><circle cx="30" cy="-46" r="10"/><circle cx="-30" cy="46" r="10"/><circle cx="30" cy="46" r="10"/></g><g transform="translate(1340 360)"><rect x="-60" y="-30" width="120" height="60"/><circle cx="-30" cy="-46" r="10"/><circle cx="30" cy="-46" r="10"/><circle cx="-30" cy="46" r="10"/><circle cx="30" cy="46" r="10"/></g><g transform="translate(1340 520)"><rect x="-60" y="-30" width="120" height="60"/><circle cx="-30" cy="-46" r="10"/><circle cx="30" cy="-46" r="10"/><circle cx="-30" cy="46" r="10"/><circle cx="30" cy="46" r="10"/></g><g transform="translate(1340 660)"><rect x="-60" y="-30" width="120" height="60"/><circle cx="-30" cy="-46" r="10"/><circle cx="30" cy="-46" r="10"/><circle cx="-30" cy="46" r="10"/><circle cx="30" cy="46" r="10"/></g>
+      <path stroke-width="6" d="M1500 250H2100V750H1500"/>
+      <rect x="1600" y="320" width="270" height="110"/><circle cx="1655" cy="375" r="30"/><circle cx="1735" cy="375" r="30"/><circle cx="1815" cy="375" r="30"/>
+      <rect x="1600" y="520" width="170" height="95"/><rect x="1618" y="536" width="134" height="63" rx="14"/>
+      <rect x="1920" y="380" width="130" height="270"/><path d="M1920 420l130 -40M1920 470l130 -40M1920 520l130 -40M1920 570l130 -40M1920 620l130 -40M1940 650l110 -32"/>
+      <g fill="#5a5d63" stroke="none" font-size="20" letter-spacing="3" font-family="JetBrains Mono, Consolas, monospace"><text x="900" y="520" text-anchor="middle">ЗАЛА</text><text x="1800" y="700" text-anchor="middle">ГАРЯЧИЙ ЦЕХ</text></g>
+      <path d="M1640 1280H2340M1720 1280V1020L1920 900L2120 1020V1280M1720 1100H2120M1720 1190H2120M1880 1280V1210H1960V1280"/>
+      <path d="M2180 1280h70M2180 1100h70M2180 1020h70"/><path d="M2195 1280l12-16h-24zM2195 1100l12-16h-24zM2195 1020l12-16h-24z" fill="#5a5d63"/>
+      <g fill="#5a5d63" stroke="none" font-size="20" font-family="JetBrains Mono, Consolas, monospace"><text x="2215" y="1272">±0.000</text><text x="2215" y="1092">+3.300</text><text x="2215" y="1012">+6.600</text></g>
+      <circle cx="470" cy="1060" r="120"/><circle cx="470" cy="1060" r="86"/>
+      <path d="M300 950V1170M285 950V1010a15 15 0 0 0 30 0V950M640 1170V950c-22 18-28 60-24 110h24"/>
+      <path d="M1100 1250A260 260 0 0 1 1360 990M1100 1250L1360 990M1100 1250H1400"/><path d="M1180 1250A80 80 0 0 0 1157 1193"/>
+      <g fill="#5a5d63" stroke="none" font-size="20" font-family="JetBrains Mono, Consolas, monospace"><text x="1230" y="1235">45°</text><text x="1260" y="1090">R 3680</text></g>
+      <circle cx="2260" cy="130" r="48"/><path d="M2260 70L2280 150L2260 136L2240 150Z" fill="#5a5d63"/>
+      <text x="2260" y="214" text-anchor="middle" fill="#5a5d63" stroke="none" font-size="22" font-weight="700" font-family="JetBrains Mono, Consolas, monospace">Пн</text>
+    </g>
+    <g fill="none" stroke="#E33C2A" opacity=".09">
+      <path stroke-width="7" d="M1655 1120a74 70 8 1 1 -6 -2"/>
+      <path stroke-width="3" d="M1600 1085a68 64 0 0 1 112 -16"/>
+    </g>
+  </symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v5.5c0 4.5-3 8-7 9.5-4-1.5-7-5-7-9.5V6z"/></symbol>
+  <symbol id="i-hourglass" viewBox="0 0 24 24"><path d="M6 3h12M6 21h12M7.5 3c0 5 4.5 6 4.5 9s-4.5 4-4.5 9M16.5 3c0 5-4.5 6-4.5 9s4.5 4 4.5 9"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="6.5"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></symbol>
+  <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><path d="M11 7L6 21M13 7l5 14M8 15.5h8"/></symbol>
+  <symbol id="i-coins" viewBox="0 0 24 24"><ellipse cx="12" cy="6.5" rx="8" ry="3"/><path d="M4 6.5v5c0 1.7 3.6 3 8 3s8-1.3 8-3v-5M4 11.5v5c0 1.7 3.6 3 8 3s8-1.3 8-3v-5"/></symbol>
+  <symbol id="i-safe" viewBox="0 0 24 24"><path d="M12 3l7 3v5.5c0 4.5-3 8-7 9.5-4-1.5-7-5-7-9.5V6z"/><path d="M9 12l2.2 2.2L15.5 10"/></symbol>
+  <symbol id="i-person" viewBox="0 0 24 24"><circle cx="12" cy="4.5" r="2"/><path d="M12 7v7M7 10h10M12 14l-3.5 7M12 14l3.5 7"/></symbol>
+  <symbol id="i-limit" viewBox="0 0 24 24"><path d="M8 3H4v18h4M16 3h4v18h-4M9 12h6"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
+  <symbol id="i-cycle" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4.5h-4.5"/></symbol>
+  <symbol id="i-pot" viewBox="0 0 24 24"><path d="M4 10h16v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4zM2 10h20M9 7c0-1.2 1-1.3 1-2.5M14 7c0-1.2 1-1.3 1-2.5"/></symbol>
+  <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 3c.8 3.5 6 5.5 6 11a6 6 0 0 1-12 0c0-3 1.8-4.3 2.8-6.2.4 2 1.4 3 2.4 3.2C11 8 10.6 5.6 12 3z"/></symbol>
+  <symbol id="i-snow" viewBox="0 0 24 24"><path d="M12 2v20M3.3 7l17.4 10M3.3 17l17.4-10M9.5 3.5L12 6l2.5-2.5M9.5 20.5L12 18l2.5 2.5"/></symbol>
+  <symbol id="i-tray" viewBox="0 0 24 24"><path d="M3 16h18M5 16a7 7 0 0 1 14 0M12 7.5V9M2 19h20"/><circle cx="12" cy="6.5" r="1"/></symbol>
+  <symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0 5 5L11 20a2.1 2.1 0 0 1-3-3l8.7-8.7a4 4 0 0 1-2-2zM14.7 6.3l2.8-2.8a4 4 0 0 1 3 3l-2.8 2.8"/></symbol>
+  <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2L5 13h6l-1 9 8-11h-6z"/></symbol>
+  <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M5 19C5 11 11 5 20 5c0 9-6 15-14 15M5 19l7-7"/></symbol>
+  <symbol id="i-wind" viewBox="0 0 24 24"><path d="M3 9h11a3 3 0 1 0-3-3M3 15h15a3 3 0 1 1-3 3M3 12h8"/></symbol>
+  <symbol id="i-wheel" viewBox="0 0 24 24"><circle cx="10" cy="4" r="1.6"/><path d="M10 7v6h6l2.5 5.5M10 10h5"/><path d="M7.5 11.5A5 5 0 1 0 14 18.5"/></symbol>
+  <symbol id="i-ruler" viewBox="0 0 24 24"><path d="M3 17L17 3l4 4L7 21zM7 13l2 2M10 10l2 2M13 7l2 2"/></symbol>
+  <symbol id="i-layout" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18"/><path d="M3 9h18M9 9v12"/></symbol>
+  <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.6-.8 1.6-1.6 0-1.2-1-1.5-1-2.5 0-.9.8-1.5 1.8-1.5H17a4 4 0 0 0 4-4C21 6.7 17 3 12 3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/></symbol>
+  <symbol id="i-sign" viewBox="0 0 24 24"><path d="M4 4h16v9H4zM8 13v7M16 13v7M7.5 8.5h9"/></symbol>
+  <symbol id="i-utensils" viewBox="0 0 24 24"><path d="M7 3v18M4.5 3v5a2.5 2.5 0 0 0 5 0V3M17 21V3c-2.5 1.5-3 5-3 8h3"/></symbol>
+  <symbol id="i-building" viewBox="0 0 24 24"><path d="M4 21V7l8-4 8 4v14M2 21h20M9 21v-5h6v5M8 10h2M14 10h2"/></symbol>
+  <symbol id="i-people" viewBox="0 0 24 24"><circle cx="8" cy="7" r="2.6"/><circle cx="16.5" cy="8" r="2.2"/><path d="M3 20c0-4 2.2-6.5 5-6.5s5 2.5 5 6.5M13.5 13.8c.9-.5 1.9-.8 3-.8 2.5 0 4.5 2.2 4.5 6"/></symbol>
+  <symbol id="i-plan" viewBox="0 0 24 24"><path d="M3 3h18v18H3zM3 10h7v11M10 3v4M14 10h7M14 10v5"/></symbol>
+  <symbol id="i-swap" viewBox="0 0 24 24"><path d="M4 8h15l-3.5-3.5M20 16H5l3.5 3.5"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v15M6 13l6 6 6-6"/></symbol>
+  <symbol id="i-module" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8"/><rect x="13" y="3" width="8" height="8"/><rect x="3" y="13" width="8" height="8"/><rect x="13" y="13" width="8" height="8"/></symbol>
+</svg>
+
+<div id="deskgrid" class="dk" style="--z:-14"></div>
+<div id="desk" aria-hidden="true">
+  <div class="dk glow" style="--z:-2"></div>
+  <svg class="dk" style="--z:-12;left:-700px;top:-400px" width="3320" height="1880" viewBox="-700 -400 3320 1880">
+    <g stroke="#c3c5c9" stroke-width="1.6" fill="none" opacity=".32">
+      <path d="M0 -75V-18M1920 -75V-18M0 -45H1920M-9 -36L9 -54M1911 -36L1929 -54"/>
+      <path d="M1950 0H2025M1950 1080H2025M1995 0V1080M1986 9L2004 -9M1986 1089L2004 1071"/>
+      <path d="M-30 1110V1165M1920 1110V1165"/>
+      <circle cx="-55" cy="-45" r="11"/><path d="M-75 -45h40M-55 -65v40"/><circle cx="1975" cy="-45" r="11"/><path d="M1955 -45h40M1975 -65v40"/><circle cx="-55" cy="1125" r="11"/><path d="M-75 1125h40M-55 1105v40"/><circle cx="1975" cy="1125" r="11"/><path d="M1955 1125h40M1975 1105v40"/><path d="M-432 180h24M-420 168v24"/><path d="M-392 860h24M-380 848v24"/><path d="M-572 520h24M-560 508v24"/><path d="M2318 260h24M2330 248v24"/><path d="M2278 980h24M2290 968v24"/><path d="M2468 620h24M2480 608v24"/><path d="M508 1290h24M520 1278v24"/><path d="M1438 1300h24M1450 1288v24"/><path d="M368 -230h24M380 -242v24"/><path d="M1488 -260h24M1500 -272v24"/><path d="M-312 -200h24M-300 -212v24"/><path d="M2238 -220h24M2250 -232v24"/><path d="M-262 1300h24M-250 1288v24"/><path d="M2188 1320h24M2200 1308v24"/>
+      <path stroke-dasharray="10 10" d="M-560 700A520 520 0 0 1 -40 180"/>
+      <path stroke-dasharray="4 10" d="M2060 -260A420 420 0 0 1 2480 160"/>
+      <path d="M-640 1240L-200 1240M-640 1225V1255M-200 1225V1255"/>
+    </g>
+    <g fill="#c3c5c9" opacity=".42" font-family="JetBrains Mono, Consolas, monospace" font-size="22" letter-spacing="3">
+      <text x="960" y="-56" text-anchor="middle">841</text>
+      <text transform="translate(2022 540) rotate(90)" text-anchor="middle">594</text>
+      <text x="0" y="1150" font-size="19">ФОРМАТ А1 · 841 × 594 · М 1:100</text>
+      <text x="-640" y="1275" font-size="19">L = 3680</text>
+      <text x="2120" y="-140" font-size="19" transform="rotate(12 2120 -140)">ЛЕКЦІЯ 1</text>
+    </g>
+  </svg>
+  <div class="dk under blue" style="--z:-6;transform:rotate(2.4deg) translate(34px,22px)"></div>
+  <div class="dk under paper" style="--z:-3;transform:rotate(-1.6deg) translate(-16px,12px)"></div>
+  <svg class="dk tool" style="--z:-7;left:-280px;top:10px;transform:rotate(7deg)" width="150" height="580" viewBox="0 0 150 580">
+    <defs><linearGradient id="tubeG" x1="0" x2="1"><stop offset="0" stop-color="#a6a9ae"/><stop offset=".45" stop-color="#e9ecef"/><stop offset="1" stop-color="#a6a9ae"/></linearGradient></defs>
+    <rect x="20" y="30" width="110" height="530" rx="8" fill="url(#tubeG)"/>
+    <rect x="20" y="270" width="110" height="12" fill="#E33C2A"/><rect x="20" y="300" width="110" height="5" fill="#5a5d63" opacity=".5"/>
+    <ellipse cx="75" cy="30" rx="55" ry="22" fill="#f6f6f7" stroke="#a6a9ae" stroke-width="2"/>
+    <path d="M35 30a40 15 0 1 0 80 0a32 12 0 1 0 -64 0a24 9 0 1 0 48 0a16 6 0 1 0 -32 0" fill="none" stroke="#a6a9ae" stroke-width="2"/>
+  </svg>
+  <svg class="dk tool" style="--z:-8;left:-350px;top:500px;transform:rotate(-11deg)" width="520" height="520" viewBox="0 0 520 520">
+    <path d="M10 510H510L10 10ZM95 452H335L95 212Z" fill-rule="evenodd" fill="rgba(166,169,174,.26)" stroke="rgba(228,229,232,.8)" stroke-width="2.5"/>
+    <g stroke="rgba(228,229,232,.85)" stroke-width="1.6"><path d="M30 510v-14"/><path d="M50 510v-8"/><path d="M70 510v-8"/><path d="M90 510v-8"/><path d="M110 510v-8"/><path d="M130 510v-14"/><path d="M150 510v-8"/><path d="M170 510v-8"/><path d="M190 510v-8"/><path d="M210 510v-8"/><path d="M230 510v-14"/><path d="M250 510v-8"/><path d="M270 510v-8"/><path d="M290 510v-8"/><path d="M310 510v-8"/><path d="M330 510v-14"/><path d="M350 510v-8"/><path d="M370 510v-8"/><path d="M390 510v-8"/><path d="M410 510v-8"/><path d="M430 510v-14"/><path d="M450 510v-8"/><path d="M470 510v-8"/></g>
+    <text x="440" y="496" fill="rgba(228,229,232,.9)" font-size="19" font-family="JetBrains Mono, Consolas, monospace">45°</text>
+  </svg>
+  <svg class="dk tool" style="--z:-6;left:250px;top:-100px;transform:rotate(-1.3deg)" width="1360" height="74" viewBox="0 0 1360 74">
+    <defs><linearGradient id="woodG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e4e5e8"/><stop offset="1" stop-color="#a6a9ae"/></linearGradient></defs>
+    <rect x="0" y="0" width="1360" height="74" rx="6" fill="url(#woodG)" stroke="#7d848c" stroke-width="1.5"/>
+    <g stroke="#1d1e21" stroke-width="1.4"><path d="M20 0v24"/><path d="M33 0v9"/><path d="M46 0v9"/><path d="M59 0v9"/><path d="M72 0v9"/><path d="M85 0v16"/><path d="M98 0v9"/><path d="M111 0v9"/><path d="M124 0v9"/><path d="M137 0v9"/><path d="M150 0v24"/><path d="M163 0v9"/><path d="M176 0v9"/><path d="M189 0v9"/><path d="M202 0v9"/><path d="M215 0v16"/><path d="M228 0v9"/><path d="M241 0v9"/><path d="M254 0v9"/><path d="M267 0v9"/><path d="M280 0v24"/><path d="M293 0v9"/><path d="M306 0v9"/><path d="M319 0v9"/><path d="M332 0v9"/><path d="M345 0v16"/><path d="M358 0v9"/><path d="M371 0v9"/><path d="M384 0v9"/><path d="M397 0v9"/><path d="M410 0v24"/><path d="M423 0v9"/><path d="M436 0v9"/><path d="M449 0v9"/><path d="M462 0v9"/><path d="M475 0v16"/><path d="M488 0v9"/><path d="M501 0v9"/><path d="M514 0v9"/><path d="M527 0v9"/><path d="M540 0v24"/><path d="M553 0v9"/><path d="M566 0v9"/><path d="M579 0v9"/><path d="M592 0v9"/><path d="M605 0v16"/><path d="M618 0v9"/><path d="M631 0v9"/><path d="M644 0v9"/><path d="M657 0v9"/><path d="M670 0v24"/><path d="M683 0v9"/><path d="M696 0v9"/><path d="M709 0v9"/><path d="M722 0v9"/><path d="M735 0v16"/><path d="M748 0v9"/><path d="M761 0v9"/><path d="M774 0v9"/><path d="M787 0v9"/><path d="M800 0v24"/><path d="M813 0v9"/><path d="M826 0v9"/><path d="M839 0v9"/><path d="M852 0v9"/><path d="M865 0v16"/><path d="M878 0v9"/><path d="M891 0v9"/><path d="M904 0v9"/><path d="M917 0v9"/><path d="M930 0v24"/><path d="M943 0v9"/><path d="M956 0v9"/><path d="M969 0v9"/><path d="M982 0v9"/><path d="M995 0v16"/><path d="M1008 0v9"/><path d="M1021 0v9"/><path d="M1034 0v9"/><path d="M1047 0v9"/><path d="M1060 0v24"/><path d="M1073 0v9"/><path d="M1086 0v9"/><path d="M1099 0v9"/><path d="M1112 0v9"/><path d="M1125 0v16"/><path d="M1138 0v9"/><path d="M1151 0v9"/><path d="M1164 0v9"/><path d="M1177 0v9"/><path d="M1190 0v24"/><path d="M1203 0v9"/><path d="M1216 0v9"/><path d="M1229 0v9"/><path d="M1242 0v9"/><path d="M1255 0v16"/><path d="M1268 0v9"/><path d="M1281 0v9"/><path d="M1294 0v9"/><path d="M1307 0v9"/><path d="M1320 0v24"/></g>
+    <g fill="#1d1e21" font-size="19" font-weight="700" font-family="JetBrains Mono, Consolas, monospace"><text x="20" y="44" text-anchor="middle">0</text><text x="150" y="44" text-anchor="middle">1</text><text x="280" y="44" text-anchor="middle">2</text><text x="410" y="44" text-anchor="middle">3</text><text x="540" y="44" text-anchor="middle">4</text><text x="670" y="44" text-anchor="middle">5</text><text x="800" y="44" text-anchor="middle">6</text><text x="930" y="44" text-anchor="middle">7</text><text x="1060" y="44" text-anchor="middle">8</text><text x="1190" y="44" text-anchor="middle">9</text><text x="1320" y="44" text-anchor="middle">10</text></g>
+    <text x="1350" y="64" text-anchor="end" fill="#3a3c41" font-size="19" letter-spacing="2" font-family="JetBrains Mono, Consolas, monospace">CM · 1:1</text>
+  </svg>
+  <svg class="dk tool" style="--z:-9;left:1965px;top:120px;transform:rotate(15deg)" width="200" height="480" viewBox="0 0 200 480">
+    <defs><linearGradient id="metalG" x1="0" x2="1"><stop offset="0" stop-color="#7d848c"/><stop offset=".5" stop-color="#e9ecef"/><stop offset="1" stop-color="#7d848c"/></linearGradient></defs>
+    <rect x="94" y="0" width="12" height="34" rx="5" fill="#3a3c41"/>
+    <path d="M93 52L38 432L48 434L106 58Z" fill="url(#metalG)" stroke="#6c7076"/>
+    <path d="M107 52L162 404L152 406L94 58Z" fill="url(#metalG)" stroke="#6c7076"/>
+    <path d="M42 432L39 470" stroke="#e4e5e8" stroke-width="2.5"/>
+    <rect x="146" y="396" width="20" height="30" rx="3" fill="#5a5d63"/><path d="M156 426L160 462" stroke="#2d3035" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="100" cy="46" r="17" fill="url(#metalG)" stroke="#6c7076" stroke-width="2"/><circle cx="100" cy="46" r="5" fill="#5a5d63"/>
+  </svg>
+  <svg class="dk tool" style="--z:-11;left:1820px;top:-210px" width="330" height="330" viewBox="0 0 330 330">
+    <defs><radialGradient id="cofG" cx=".42" cy=".4"><stop offset="0" stop-color="#3a3c41"/><stop offset=".75" stop-color="#1d1e21"/><stop offset="1" stop-color="#0f1012"/></radialGradient></defs>
+    <circle cx="160" cy="160" r="142" fill="#f6f6f7" stroke="#c3c5c9" stroke-width="3"/>
+    <circle cx="160" cy="160" r="112" fill="none" stroke="#e4e5e8" stroke-width="2"/>
+    <rect x="236" y="146" width="70" height="30" rx="15" fill="#ffffff" stroke="#c3c5c9" stroke-width="2.5"/>
+    <circle cx="160" cy="160" r="90" fill="#ffffff" stroke="#c3c5c9" stroke-width="3"/>
+    <circle cx="160" cy="160" r="72" fill="url(#cofG)"/>
+    <ellipse cx="140" cy="138" rx="30" ry="14" fill="rgba(255,255,255,.22)" transform="rotate(-30 140 138)"/>
+    <path d="M40 250L110 200" stroke="#a6a9ae" stroke-width="7" stroke-linecap="round"/><ellipse cx="118" cy="194" rx="16" ry="10" fill="#c3c5c9" transform="rotate(-35 118 194)"/>
+  </svg>
+  <svg class="dk tool" style="--z:-10;left:1560px;top:1088px;transform:rotate(-6deg)" width="600" height="44" viewBox="0 0 600 44">
+    <path d="M60 6H500V38H60Z" fill="#E33C2A"/><path d="M60 6H500V16H60Z" fill="#f0624f"/><path d="M60 28H500V38H60Z" fill="#b92a1a"/>
+    <path d="M60 6L0 22L60 38Z" fill="#e4e5e8"/><path d="M0 22L20 16.6V27.4Z" fill="#1d1e21"/>
+    <rect x="500" y="5" width="40" height="34" fill="url(#metalG)"/><path d="M510 5V39M520 5V39M530 5V39" stroke="#7d848c" stroke-width="1.5"/>
+    <rect x="540" y="6" width="50" height="32" rx="7" fill="#ffb9ae"/>
+    <text x="300" y="27" fill="#ffffff" font-size="19" font-weight="700" letter-spacing="3" font-family="JetBrains Mono, Consolas, monospace">НВ · ЛЕКЦІЯ</text>
+  </svg>
+  <svg class="dk tool" style="--z:-9;left:-180px;top:1015px;transform:rotate(-17deg)" width="160" height="70" viewBox="0 0 160 70">
+    <rect x="5" y="8" width="150" height="54" rx="9" fill="#f6f6f7"/><path d="M80 8H146a9 9 0 0 1 9 9V53a9 9 0 0 1 -9 9H80Z" fill="#5a5d63"/>
+    <path d="M80 8V62" stroke="#1d1e21" stroke-opacity=".25"/>
+  </svg>
+  <svg class="dk tool" style="--z:-10;left:-110px;top:360px" width="40" height="40" viewBox="0 0 40 40"><circle cx="20" cy="20" r="13" fill="#E33C2A"/><circle cx="15" cy="15" r="4.5" fill="#fff" opacity=".5"/></svg>
+  <svg class="dk tool" style="--z:-10;left:2030px;top:880px" width="40" height="40" viewBox="0 0 40 40"><circle cx="20" cy="20" r="13" fill="#5a5d63"/><circle cx="15" cy="15" r="4.5" fill="#fff" opacity=".5"/></svg>
+</div>
+<div id="deskshade"></div>
+
+<div id="stage">
+
+<!-- ================= 1. TITLE ================= -->
+<section class="sheet" data-sec="Титульний аркуш">
+  <div class="abs" data-depth="7" style="left:150px;top:140px;width:960px">
+    <div class="kicker tag rv">Тема 1 · Лекція 1</div>
+    <h1 class="h1 rv" style="--d:1">Нормативно-правові <span class="acc-t">засади</span> проектної діяльності</h1>
+    <p class="lead rv" style="--d:2;max-width:820px;margin-top:32px">Мета і завдання, основні принципи та загальні вимоги до проектування закладів ресторанного господарства</p>
+    <div class="stats" style="gap:40px">
+      <div class="stat rv" style="--d:3"><div class="num">3</div><div class="lbl" style="width:200px">питання лекції</div></div>
+      <div class="stat rv" style="--d:4"><div class="num">3</div><div class="lbl" style="width:200px">методи проектування</div></div>
+      <div class="stat rv" style="--d:5"><div class="num">9</div><div class="lbl" style="width:200px">принципів проектування</div></div>
+      <div class="stat rv" style="--d:6"><div class="num">15</div><div class="lbl" style="width:200px">контрольних питань</div></div>
+    </div>
+  </div>
+  <svg class="abs" data-depth="22" style="left:1120px;top:140px" width="700" height="720" viewBox="0 0 720 740">
+    <!-- dimension lines -->
+    <g class="fd" style="--d:6" stroke="#5a5d63" stroke-width="1.4" fill="none">
+      <path d="M60 28V72M660 28V72M18 80H52M18 560H52"/>
+      <line x1="60" y1="40" x2="660" y2="40" marker-start="url(#tick)" marker-end="url(#tick)"/>
+      <line x1="28" y1="80" x2="28" y2="560" marker-start="url(#tick)" marker-end="url(#tick)"/>
+    </g>
+    <g class="fd" style="--d:6">
+      <text x="360" y="30" text-anchor="middle" fill="#5a5d63" font-size="19" font-weight="600">24 000</text>
+      <text transform="translate(20 320) rotate(-90)" text-anchor="middle" fill="#5a5d63" font-size="19" font-weight="600">18 000</text>
+    </g>
+    <rect x="60" y="80" width="200" height="480" fill="url(#hatch)" opacity=".22"/>
+    <!-- walls -->
+    <path class="draw" pathLength="1" d="M520 560H60V80H660V560H590" fill="none" stroke="#1d1e21" stroke-width="7"/>
+    <path class="draw" pathLength="1" style="--d:2" d="M260 80V250M260 320V560" fill="none" stroke="#1d1e21" stroke-width="5"/>
+    <path class="fd" style="--d:5" d="M260 250H322M322 250A62 62 0 0 1 260 312M590 560V500M590 500A60 60 0 0 0 530 560" fill="none" stroke="#1d1e21" stroke-width="1.4" stroke-dasharray="4 4"/>
+    <!-- kitchen equipment -->
+    <g class="fd" style="--d:4" fill="#ffffff" stroke="#1d1e21" stroke-width="2">
+      <rect x="80" y="100" width="160" height="44"/><rect x="80" y="170" width="70" height="66"/><rect x="170" y="170" width="70" height="66"/>
+      <rect x="100" y="290" width="120" height="54"/><rect x="80" y="400" width="66" height="140"/><rect x="174" y="440" width="66" height="100"/>
+      <circle cx="115" cy="203" r="18"/><circle cx="205" cy="203" r="18"/>
+    </g>
+    <text class="t fd" style="--d:5" x="160" y="127" text-anchor="middle" font-size="19">ПЛИТИ</text>
+    <!-- serving line -->
+    <rect class="pp" style="--d:3" x="276" y="100" width="30" height="180" fill="#E33C2A"/>
+    <text class="fd" style="--d:5" transform="translate(296 190) rotate(-90)" text-anchor="middle" font-size="19" fill="#fff" letter-spacing="2">РОЗДАВАЛЬНА</text>
+    <!-- tables -->
+    <use href="#tbl" x="390" y="150" class="pp" style="--d:4"/><use href="#tbl" x="500" y="150" class="pp" style="--d:5"/><use href="#tbl" x="610" y="150" class="pp" style="--d:6"/>
+    <use href="#tbl" x="390" y="270" class="pp" style="--d:5"/><use href="#tbl" x="500" y="270" class="pp" style="--d:6"/><use href="#tbl" x="610" y="270" class="pp" style="--d:7"/>
+    <use href="#tbl" x="390" y="390" class="pp" style="--d:6"/><use href="#tbl" x="500" y="390" class="pp" style="--d:7"/><use href="#tbl" x="610" y="390" class="pp" style="--d:8"/>
+    <text class="t fd" style="--d:8" x="470" y="500" text-anchor="middle" font-size="19">ТОРГОВЕЛЬНА ЗАЛА</text>
+    <text class="t fd" style="--d:8" x="160" y="380" text-anchor="middle" font-size="19">ВИРОБНИЦТВО</text>
+    <!-- terrace -->
+    <rect class="fd" style="--d:9" x="70" y="592" width="420" height="92" fill="none" stroke="#E33C2A" stroke-width="2.2" stroke-dasharray="10 6"/>
+    <use href="#tblS" x="130" y="638" class="pp" style="--d:10"/><use href="#tblS" x="210" y="638" class="pp" style="--d:10"/><use href="#tblS" x="290" y="638" class="pp" style="--d:11"/><use href="#tblS" x="370" y="638" class="pp" style="--d:11"/><use href="#tblS" x="440" y="638" class="pp" style="--d:12"/>
+    <text class="fd" style="--d:11" x="280" y="712" text-anchor="middle" font-size="19" fill="#E33C2A" letter-spacing="1.5">ЛІТНІЙ МАЙДАНЧИК · СЕЗОННІ МІСЦЯ</text>
+    <line class="fd" style="--d:10" x1="555" y1="690" x2="555" y2="585" stroke="#E33C2A" stroke-width="2.5" marker-end="url(#arrA)"/>
+    <text class="fd" style="--d:10" x="555" y="712" text-anchor="middle" font-size="19" fill="#E33C2A" font-weight="700" letter-spacing="2">ВХІД</text>
+  </svg>
+  <div class="marq fd" style="--d:8;top:36px"><div>Проект <em>■</em> <span class="o">Типізація</span> <em>■</em> Спеціалізація <em>■</em> <span class="o">Уніфікація</span> <em>■</em> Ефективність <em>■</em> <span class="o">Безпечність</span> <em>■</em> Ергономічність <em>■</em> Проект <em>■</em> <span class="o">Типізація</span> <em>■</em> Спеціалізація <em>■</em> <span class="o">Уніфікація</span> <em>■</em> Ефективність <em>■</em> <span class="o">Безпечність</span> <em>■</em> Ергономічність <em>■</em> Проект <em>■</em> <span class="o">Типізація</span> <em>■</em> Спеціалізація <em>■</em> <span class="o">Уніфікація</span> <em>■</em> Ефективність <em>■</em> <span class="o">Безпечність</span> <em>■</em> Ергономічність <em>■</em> Проект <em>■</em> <span class="o">Типізація</span> <em>■</em> Спеціалізація <em>■</em> <span class="o">Уніфікація</span> <em>■</em> Ефективність <em>■</em> <span class="o">Безпечність</span> <em>■</em> Ергономічність <em>■</em> </div></div>
+  <div class="hint fd" style="--d:9"><kbd>→</kbd> далі &nbsp;·&nbsp; <kbd>←</kbd> назад &nbsp;·&nbsp; <kbd>F</kbd> екран &nbsp;·&nbsp; <kbd>P</kbd> паралакс</div>
+</section>
+
+<!-- ================= 2. PLAN ================= -->
+<section class="sheet" data-sec="Зміст">
+  <div class="hd"><div class="kicker rv">Зміст лекції</div><h2 class="h2 rv" style="--d:1">План</h2></div>
+  <div class="abs" style="left:150px;top:290px;width:1650px">
+    <a class="ag-row rv" style="--d:2" data-go="sec1"><span class="ag-n">01</span><span class="ag-t">Мета і завдання проектування</span><span class="ag-s">проектування як процес · автоматизація · проект · технологічне проектування · взаємозв’язок видів</span></a>
+    <a class="ag-row rv" style="--d:3" data-go="sec2"><span class="ag-n">02</span><span class="ag-t">Основні принципи проектування</span><span class="ag-s">типізація · спеціалізація · уніфікація · мета й завдання · 9 принципів</span></a>
+    <a class="ag-row rv" style="--d:4" data-go="sec3"><span class="ag-n">03</span><span class="ag-t">Загальні вимоги до проектування закладів ресторанного господарства</span><span class="ag-s">класифікація підприємств · сезонні місця · загальні вимоги</span></a>
+  </div>
+  <div class="abs rv" style="--d:5;left:150px;top:840px;display:flex;align-items:center;gap:14px">
+    <span class="lbl" style="color:var(--accent);margin-right:6px">Також у презентації&nbsp;→</span>
+    <a class="chip" data-go="secP" style="cursor:pointer">тренажер «визначте метод»</a>
+    <a class="chip" data-go="secR" style="cursor:pointer">глосарій</a>
+    <a class="chip" data-go="secS" style="cursor:pointer">самостійна робота</a>
+    <a class="chip acc" data-go="secQ" style="cursor:pointer">15 контрольних питань</a>
+  </div>
+  <div class="hint fd" style="--d:6">Використані літературні джерела: [1], [10], [11]</div>
+</section>
+
+<!-- ================= 3. DIVIDER 1 ================= -->
+<section class="sheet" id="sec1" data-sec="§1 Мета і завдання">
+  <svg class="abs fd" data-depth="-10" data-ds="5" style="left:90px;top:170px" width="760" height="760" viewBox="0 0 760 760">
+    <circle cx="380" cy="380" r="330" fill="none" stroke="#5a5d63" stroke-width="1.4" stroke-dasharray="3 9"/>
+    <path d="M380 20V740M20 380H740" stroke="#5a5d63" stroke-width="1.2" stroke-dasharray="26 6 4 6"/>
+  </svg>
+  <div class="abs slashes fd" style="--d:4;left:160px;top:760px;width:360px"></div>
+  <div class="abs big-n rv" style="left:150px;top:260px">01</div>
+  <div class="abs" style="left:880px;top:290px;width:900px">
+    <div class="kicker tag rv" style="--d:1">Розділ 1 / 3</div>
+    <h2 class="div-t rv" style="--d:2">Мета і завдання проектування</h2>
+    <ul class="div-list rv" style="--d:3">
+      <li>Проектування як процес</li><li>Автоматизація та оптимальне проектування</li><li>Проект і його склад</li><li>Технологічне проектування</li><li>Взаємозв’язок видів проектування</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ================= 4. PROCESS ================= -->
+<section class="sheet" data-sec="§1 Мета і завдання">
+  <div class="hd"><div class="kicker rv">§1 · Мета і завдання проектування</div><h2 class="h2 rv" style="--d:1">Проектування як процес</h2></div>
+  <div class="abs" data-depth="7" style="left:150px;top:300px;width:560px">
+    <p class="rv" style="--d:2;font:500 34px/1.35 var(--display)">За своєю суттю проектування є <mark>інформаційною підготовкою перебудови дійсності</mark></p>
+    <svg class="rv" style="--d:3;margin-top:50px" width="560" height="90" viewBox="0 0 560 90">
+      <line class="draw" pathLength="1" style="--d:4" x1="0" y1="40" x2="540" y2="40" stroke="#1d1e21" stroke-width="2.5" marker-end="url(#arr)"/>
+      <g fill="#E33C2A"><circle cx="40" cy="40" r="7"/><circle cx="180" cy="40" r="7"/><circle cx="320" cy="40" r="7"/><circle cx="460" cy="40" r="9"/></g>
+      <text x="552" y="30" font-size="19" font-weight="700" fill="#1d1e21" text-anchor="end">t</text>
+      <text x="0" y="80" font-size="19" fill="#3a3c41" letter-spacing="1">ПРОЦЕС, ЩО РОЗВИВАЄТЬСЯ В ЧАСІ</text>
+    </svg>
+    <p class="lead rv" style="--d:5;margin-top:30px;font-size:24px">Сьогодні проектування розглядається як процес, що розвивається в часі.</p>
+  </div>
+  <div class="abs lbl rv" data-depth="11" style="--d:2;left:790px;top:262px">Ця зміна повинна бути:</div>
+  <div class="abs" data-depth="11" style="left:790px;top:300px;width:360px;height:524px">
+    <div class="pill rv" style="--d:3;top:0"><span class="i">01</span>об’єктивною</div>
+    <div class="pill rv" style="--d:4;top:110px"><span class="i">02</span>запланованою</div>
+    <div class="pill rv" style="--d:5;top:220px"><span class="i">03</span>ефективною</div>
+    <div class="pill rv" style="--d:6;top:330px"><span class="i">04</span>припустимою</div>
+    <div class="pill rv" style="--d:7;top:440px;font-size:26px"><span class="i">05</span>естетично позитивною</div>
+  </div>
+  <svg class="abs" data-depth="14" style="left:1150px;top:300px" width="240" height="524" viewBox="0 0 240 524" fill="none" stroke="#E33C2A" stroke-width="2.2">
+    <path class="draw" pathLength="1" style="--d:8" d="M0 42C130 42 110 262 236 262"/>
+    <path class="draw" pathLength="1" style="--d:8" d="M0 152C130 152 110 262 236 262"/>
+    <path class="draw" pathLength="1" style="--d:8" d="M0 262H236"/>
+    <path class="draw" pathLength="1" style="--d:8" d="M0 372C130 372 110 262 236 262"/>
+    <path class="draw" pathLength="1" style="--d:8" d="M0 482C130 482 110 262 236 262"/>
+  </svg>
+  <div class="abs rv" data-depth="20" style="--d:10;left:1390px;top:452px;width:410px;height:220px;background:var(--accent);color:#fff;display:flex;flex-direction:column;justify-content:center;padding:0 36px;box-shadow:10px 10px 0 rgba(29,30,33,.15)">
+    <div style="font:500 19px/1 var(--mono);letter-spacing:.16em;opacity:.85">ТОБТО</div>
+    <div style="font:700 40px/1.1 var(--display);margin:12px 0 10px">ДОЦІЛЬНОЮ</div>
+    <div style="font:400 22px/1.3 var(--body);opacity:.9">зміною дійсності</div>
+  </div>
+</section>
+
+<!-- ================= 5. AUTOMATION ================= -->
+<section class="sheet" data-sec="§1 Мета і завдання">
+  <div class="hd"><div class="kicker rv">§1 · Мета і завдання проектування</div><h2 class="h2 rv" style="--d:1">Автоматизація проектування</h2></div>
+  <div class="abs" style="left:150px;top:270px;width:1650px;display:flex;align-items:stretch">
+    <div class="cbox rv" style="--d:2">Вдалі технічні рішення раніше спроектованих об’єктів</div>
+    <div class="carrow rv" style="--d:3"><svg width="40" height="20"><line x1="0" y1="10" x2="36" y2="10" stroke="#1d1e21" stroke-width="2.5" marker-end="url(#arr)"/></svg></div>
+    <div class="cbox rv" style="--d:3">Накопичений досвід виготовлення й експлуатації об’єктів</div>
+    <div class="carrow rv" style="--d:4"><svg width="40" height="20"><line x1="0" y1="10" x2="36" y2="10" stroke="#1d1e21" stroke-width="2.5" marker-end="url(#arr)"/></svg></div>
+    <div class="cbox rv" style="--d:4">Технічні засоби та ПЕОМ в інженерних розрахунках</div>
+    <div class="carrow rv" style="--d:5"><svg width="40" height="20"><line x1="0" y1="10" x2="36" y2="10" stroke="#1d1e21" stroke-width="2.5" marker-end="url(#arr)"/></svg></div>
+    <div class="cbox acc rv" style="--d:5">Автоматизація проектування — новий науковий напрям</div>
+  </div>
+  <div class="abs" style="left:150px;top:460px;width:860px">
+    <div class="lbl rv" style="--d:6">Вперше в нашій країні — у широкому масштабі</div>
+    <div class="rv" style="--d:6;font:700 170px/.95 var(--display);color:var(--accent);letter-spacing:-.03em;margin-top:8px">1957</div>
+    <p class="rv" style="--d:7;font:400 24px/1.45 var(--body);color:var(--ink2);margin-top:14px;width:800px">Автоматизоване оптимальне проектування в <b>електротехнічній промисловості</b> — проектування серії електричних двигунів.</p>
+    <div class="rv" style="--d:8;display:flex;align-items:center;gap:16px;margin-top:26px">
+      <span class="lbl" style="color:var(--accent)">Сьогодні&nbsp;→</span>
+      <div class="chips"><span class="chip">будівництво</span><span class="chip">суднобудування</span><span class="chip">авіабудування</span><span class="chip">електроніка</span></div>
+    </div>
+  </div>
+  <div class="abs card rv" style="--d:7;left:1080px;top:470px;width:720px;padding:30px 34px">
+    <div class="lbl" style="color:var(--accent)">Найефективніший розділ автоматизації</div>
+    <div style="font:600 34px/1.1 var(--display);margin:12px 0 22px">Оптимальне проектування</div>
+    <div style="display:flex;align-items:center;gap:12px;font:500 20.5px/1.2 var(--body)">
+      <span class="chip">математичні методи</span><span style="font:600 26px var(--mono)">+</span><span class="chip">програмно-технічні засоби</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:14px;margin:16px 0 18px">
+      <svg width="34" height="30"><line x1="6" y1="2" x2="6" y2="26" stroke="#E33C2A" stroke-width="2.5" marker-end="url(#arrA)"/></svg>
+      <span style="font:500 23px/1.35 var(--body)">оптимальні значення <b>конструктивних параметрів</b> об’єктів — на ЕОМ</span>
+    </div>
+    <div class="lbl" style="margin-bottom:10px">Критерії оптимальності</div>
+    <div class="chips"><span class="chip acc">мінімальна вартість</span><span class="chip acc">надійність</span><span class="chip">+ технічні можливості промислових підприємств</span></div>
+  </div>
+</section>
+
+<!-- ================= 6. PROJECT ================= -->
+<section class="sheet" data-sec="§1 Мета і завдання">
+  <div class="hd"><div class="kicker rv">§1 · Результат проектування</div><h2 class="h2 rv" style="--d:1">Проект — комплексний технічний документ</h2></div>
+  <p class="abs lead rv" style="--d:2;left:150px;top:228px;width:1500px">…відповідно до якого <b>будують і експлуатують</b> об’єкт, що проектується. Він складається з чотирьох груп документів:</p>
+  <div class="abs" style="left:150px;top:320px;width:1650px;display:grid;grid-template-columns:repeat(4,1fr);gap:34px">
+    <div class="card doc rv" style="--d:3">
+      <div class="il"><svg width="100%" height="178" viewBox="0 0 370 178"><g fill="#1d1e21"><rect x="36" y="30" width="150" height="10"/><rect x="36" y="58" width="290" height="5" opacity=".35"/><rect x="36" y="74" width="270" height="5" opacity=".35"/><rect x="36" y="90" width="295" height="5" opacity=".35"/><rect x="36" y="106" width="200" height="5" opacity=".35"/></g><text x="36" y="150" font-size="22" fill="#E33C2A" font-weight="700">Σ = ∫ ··· → обґрунтування</text></svg></div>
+      <div class="bd"><div class="lbl">Аркуш 1</div><h3>Текстова частина</h3><p>Пояснювальна записка, розрахунки, обґрунтування</p></div><div class="stampmini">ПЗ</div>
+    </div>
+    <div class="card doc rv" style="--d:4">
+      <div class="il"><svg width="100%" height="178" viewBox="0 0 370 178"><path d="M60 30H310V150H60Z M160 30V95 M160 120V150 M160 95H230" fill="none" stroke="#1d1e21" stroke-width="4"/><g fill="none" stroke="#1d1e21" stroke-width="1.6"><circle cx="210" cy="125" r="11"/><circle cx="270" cy="125" r="11"/><circle cx="270" cy="62" r="11"/></g><line x1="60" y1="16" x2="310" y2="16" stroke="#5a5d63" stroke-width="1.3" marker-start="url(#tick)" marker-end="url(#tick)"/><rect x="70" y="40" width="80" height="100" fill="url(#hatch)" opacity=".3"/></svg></div>
+      <div class="bd"><div class="lbl">Аркуш 2</div><h3>Графічна частина</h3><p>Креслення й схеми</p></div><div class="stampmini">АР · ТХ</div>
+    </div>
+    <div class="card doc rv" style="--d:5">
+      <div class="il"><svg width="100%" height="178" viewBox="0 0 370 178"><g fill="none" stroke="#1d1e21" stroke-width="1.6"><rect x="40" y="26" width="290" height="130"/><path d="M40 52H330M40 78H330M40 104H330M40 130H330M80 26V156M240 26V156M290 26V156"/></g><rect x="40" y="26" width="290" height="26" fill="#1d1e21"/><g fill="#E33C2A"><rect x="96" y="62" width="110" height="6"/><rect x="96" y="88" width="90" height="6"/><rect x="96" y="114" width="126" height="6"/><rect x="96" y="140" width="70" height="6"/></g></svg></div>
+      <div class="bd"><div class="lbl">Аркуш 3</div><h3>Специфікації</h3><p>Замовлені специфікації на матеріали, вироби й обладнання</p></div><div class="stampmini">СП</div>
+    </div>
+    <div class="card doc rv" style="--d:6">
+      <div class="il"><svg width="100%" height="178" viewBox="0 0 370 178"><g fill="#1d1e21"><rect x="60" y="100" width="34" height="50"/><rect x="110" y="76" width="34" height="74"/><rect x="160" y="54" width="34" height="96"/></g><rect x="210" y="30" width="34" height="120" fill="#E33C2A"/><line x1="44" y1="150" x2="270" y2="150" stroke="#1d1e21" stroke-width="2"/><text x="300" y="112" font-size="64" font-weight="700" fill="#E33C2A" class="dsp" text-anchor="middle">₴</text></svg></div>
+      <div class="bd"><div class="lbl">Аркуш 4</div><h3>Кошторисна документація</h3><p>Кошторисні документи на спорудження об’єкта</p></div><div class="stampmini">КД</div>
+    </div>
+  </div>
+  <div class="abs rv" style="--d:8;left:150px;top:850px;display:flex;align-items:center;gap:18px;font:600 20.5px/1 var(--mono);letter-spacing:.1em">
+    <span style="background:var(--ink);color:var(--paper);padding:10px 16px">ПРОЕКТ</span>
+    <svg width="60" height="16"><line x1="0" y1="8" x2="56" y2="8" stroke="#E33C2A" stroke-width="2.5" marker-end="url(#arrA)"/></svg>
+    <span>БУДІВНИЦТВО</span>
+    <svg width="60" height="16"><line x1="0" y1="8" x2="56" y2="8" stroke="#E33C2A" stroke-width="2.5" marker-end="url(#arrA)"/></svg>
+    <span>ЕКСПЛУАТАЦІЯ</span>
+  </div>
+</section>
+
+<!-- ================= 7. TECHNOLOGICAL DESIGN ================= -->
+<section class="sheet" data-sec="§1 Мета і завдання">
+  <div class="hd"><div class="kicker rv">§1 · Мета і завдання проектування</div><h2 class="h2 rv" style="--d:1">Технологічне проектування</h2></div>
+  <div class="abs" style="left:150px;top:250px;width:640px">
+    <p class="rv" style="--d:2;font:400 27px/1.45 var(--body)">Проектування, побудоване на рішенні <mark><b>технологічних завдань</b></mark>, що визначають основу всього проекту підприємства харчування.</p>
+    <div class="rv lbl" style="--d:3;margin-top:22px;color:var(--accent)">Спрямоване на розробку → технічної характеристики виробництва</div>
+    <div class="card rv" style="--d:4;margin-top:30px;padding:24px 28px">
+      <div class="lbl">Невід’ємна частина</div>
+      <div style="font:600 26px/1.15 var(--display);margin:8px 0 14px">Організаційне проектування</div>
+      <ul class="bul"><li>побудова технологічних ліній</li><li>організація робочих місць</li><li>підходи до компонувальних рішень</li></ul>
+    </div>
+    <div class="rv" style="--d:5;margin-top:26px;display:grid;gap:10px">
+      <div class="lbl">Неможливо відокремити від:</div>
+      <div style="font:400 22px/1.4 var(--body);color:var(--ink2)"><b>економічного</b> — показує ефективність прийнятих інженерних рішень</div>
+      <div style="font:400 22px/1.4 var(--body);color:var(--ink2)"><b>соціального</b> — обґрунтовані рішення з розробки виробничої програми</div>
+    </div>
+  </div>
+  <div class="abs" style="left:850px;top:250px;width:960px;height:640px">
+    <svg class="abs" style="left:0;top:0" width="960" height="640" fill="none" stroke="#1d1e21" stroke-width="2" stroke-dasharray="6 6">
+      <path class="fd" style="--d:5" d="M300 95L400 220M660 95L560 220M300 545L400 420M660 545L560 420"/>
+    </svg>
+    <div class="abs pp" data-depth="10" style="--d:2;left:320px;top:160px;width:320px;height:320px;border-radius:50%;background:var(--accent);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px;box-shadow:0 0 0 14px var(--paper),0 0 0 16px var(--accent)">
+      <div style="font:500 19px/1 var(--mono);letter-spacing:.16em;opacity:.85">СУКУПНІСТЬ ДАНИХ</div>
+      <div style="font:600 25px/1.2 var(--display);margin-top:12px">Технічна характеристика виробництва</div>
+    </div>
+    <div class="sat rv" style="--d:6;left:0;top:40px"><div class="tb-ico"><svg class="ico"><use href="#i-plan"/></svg></div><div><h4>Групи приміщень</h4><span>наявність різних груп</span></div></div>
+    <div class="sat rv" style="--d:7;left:660px;top:40px"><div class="tb-ico"><svg class="ico"><use href="#i-ruler"/></svg></div><div><h4>Площі</h4><span>площі приміщень</span></div></div>
+    <div class="sat rv" style="--d:8;left:0;top:490px"><div class="tb-ico"><svg class="ico"><use href="#i-pot"/></svg></div><div><h4>Устаткування</h4><span>основне й допоміжне</span></div></div>
+    <div class="sat rv" style="--d:9;left:660px;top:490px"><div class="tb-ico"><svg class="ico"><use href="#i-people"/></svg></div><div><h4>Робоча сила</h4><span>персонал підприємства</span></div></div>
+  </div>
+</section>
+
+<!-- ================= 8. RELATIONSHIP ================= -->
+<section class="sheet" data-sec="§1 Мета і завдання">
+  <div class="hd"><div class="kicker rv">§1 · Мета і завдання проектування</div><h2 class="h2 rv" style="--d:1">Взаємозв’язок видів проектування</h2></div>
+  <svg class="abs rv" data-depth="17" style="--d:7;left:150px;top:250px" width="1050" height="132" viewBox="0 0 1050 132">
+    <polygon points="8,128 525,8 1042,128" fill="#ffffff" stroke="#1d1e21" stroke-width="3" stroke-linejoin="round"/>
+    <text x="525" y="104" text-anchor="middle" font-size="19" font-weight="700" letter-spacing="2.5" fill="#1d1e21">ПРОЕКТ ПІДПРИЄМСТВА ХАРЧУВАННЯ</text>
+  </svg>
+  <div class="floor rv" data-depth="14" style="--d:6;left:170px;top:380px;width:1010px;height:210px;display:flex;flex-direction:column">
+    <div class="lbl" style="padding:10px 16px;border-bottom:2px solid var(--ink)">Інженерно-технічні комунікації та екологія</div>
+    <div style="flex:1;display:grid;grid-template-columns:repeat(4,1fr)">
+      <div class="cell"><svg class="ico"><use href="#i-wind"/></svg>Опалення, вентиляція й кондиціювання повітря</div>
+      <div class="cell"><svg class="ico"><use href="#i-drop"/></svg>Водопостачання й каналізація</div>
+      <div class="cell"><svg class="ico"><use href="#i-bolt"/></svg>Електропостачання</div>
+      <div class="cell"><svg class="ico"><use href="#i-leaf"/></svg>Екологічне проектування</div>
+    </div>
+  </div>
+  <div class="floor rv" data-depth="12" style="--d:5;left:170px;top:598px;width:1010px;height:92px;display:flex;align-items:center;gap:18px;padding:0 22px">
+    <svg class="ico" style="font-size:40px;color:var(--blue)"><use href="#i-building"/></svg>
+    <div><div style="font:600 23px/1.1 var(--display)">Архітектурно-будівельне</div><div style="font:400 19px/1.3 var(--body);color:var(--ink2);margin-top:4px">проект будинку</div></div>
+  </div>
+  <div class="abs rv" data-depth="10" style="--d:4;left:150px;top:700px;width:1050px;height:54px;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font:700 19.5px/1 var(--mono);letter-spacing:.2em">ТЕХНІЧНА ХАРАКТЕРИСТИКА ВИРОБНИЦТВА</div>
+  <div class="abs rv" data-depth="8" style="--d:2;left:150px;top:764px;width:1050px;height:134px;border:3px solid var(--ink);background:repeating-linear-gradient(45deg,rgba(29,30,33,.10) 0 1.5px,transparent 1.5px 12px),var(--paper-l)">
+    <div class="lbl" style="position:absolute;left:14px;top:-11px;background:var(--paper);padding:0 8px;color:var(--ink)">Фундамент · базові види проектування</div>
+    <div style="display:flex;align-items:center;justify-content:center;gap:12px;height:100%">
+      <div class="basebox">Організаційне</div>
+      <svg class="ico" style="font-size:34px"><use href="#i-swap"/></svg>
+      <div class="basebox acc">Технологічне</div>
+      <svg class="ico" style="font-size:34px"><use href="#i-swap"/></svg>
+      <div class="basebox">Економічне</div>
+    </div>
+  </div>
+  <div class="abs" style="left:1270px;top:258px;width:530px;display:grid;gap:30px">
+    <div class="rv" style="--d:8">
+      <div class="lbl" style="color:var(--accent);margin-bottom:10px">Спільність об’єктів → взаємозв’язок завдань</div>
+      <p style="font:400 22px/1.45 var(--body);color:var(--ink2)">Технологічні рішення впливають на економічне й організаційне проектування — і навпаки. Від якості технічної характеристики виробництва залежить якість проекту будинку та інженерно-технічних комунікацій.</p>
+    </div>
+    <div class="rv" style="--d:9;font:400 22px/1.45 var(--body);color:var(--ink2)"><b>Кожен вид проектування</b> має свій об’єкт розробки, що забезпечує створення проекту із заданими характеристиками.</div>
+    <div class="note rv" style="--d:10">
+      <div style="font:600 25px/1.3 var(--display)">«Проектування — це творче мислення в інженерній діяльності»</div>
+      <p style="margin-top:10px">Потрібні різнобічні знання фахівців різного профілю.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 9. DIVIDER 2 ================= -->
+<section class="sheet" id="sec2" data-sec="§2 Основні принципи">
+  <svg class="abs fd" data-depth="-10" data-ds="5" style="left:90px;top:170px" width="760" height="760" viewBox="0 0 760 760">
+    <circle cx="380" cy="380" r="330" fill="none" stroke="#5a5d63" stroke-width="1.4" stroke-dasharray="3 9"/>
+    <path d="M380 20V740M20 380H740" stroke="#5a5d63" stroke-width="1.2" stroke-dasharray="26 6 4 6"/>
+  </svg>
+  <div class="abs slashes fd" style="--d:4;left:160px;top:760px;width:360px"></div>
+  <div class="abs big-n rv" style="left:150px;top:260px">02</div>
+  <div class="abs" style="left:880px;top:290px;width:900px">
+    <div class="kicker tag rv" style="--d:1">Розділ 2 / 3</div>
+    <h2 class="div-t rv" style="--d:2">Основні принципи проектування</h2>
+    <ul class="div-list rv" style="--d:3">
+      <li>Методологія: типізація, спеціалізація, уніфікація</li><li>Види спеціалізації</li><li>Мета і завдання проектування підприємства</li><li>Дев’ять принципів проектування</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ================= 10. PILLARS ================= -->
+<section class="sheet" data-sec="§2 Основні принципи">
+  <div class="hd"><div class="kicker rv">§2 · Основні принципи проектування</div><h2 class="h2 rv" style="--d:1">Методологія проектування</h2></div>
+  <div class="abs rv" data-depth="15" style="--d:2;left:290px;top:270px;width:1340px;height:82px;border:3px solid var(--ink);background:var(--paper-l);display:flex;align-items:center;justify-content:center;font:600 22px/1.2 var(--display);box-shadow:inset 0 -8px 0 var(--paper),inset 0 -11px 0 var(--ink)">В основі методології проектування підприємств харчування</div>
+  <div class="pillar rv" data-depth="12" style="--d:3;left:330px">
+    <div class="cap"></div>
+    <div class="shaft"><div class="in">
+      <div class="lbl">Метод 01</div><div class="nm">Типізація</div>
+      <p>Розробка визначених вимог до проектування кожного типу підприємств харчування.</p>
+      <div class="chips" style="margin-top:auto"><span class="chip" style="font-size:19px">функціонально-технологічна</span><span class="chip" style="font-size:19px">архітектурно-будівельна</span></div>
+    </div></div>
+    <div class="base"></div>
+  </div>
+  <div class="pillar rv" data-depth="12" style="--d:4;left:770px">
+    <div class="cap"></div>
+    <div class="shaft"><div class="in">
+      <div class="lbl">Метод 02</div><div class="nm">Спеціалізація</div>
+      <p>Введення обмеження в коло завдань, характерних для виробничої діяльності підприємства.</p>
+      <div class="chips" style="margin-top:auto"><span class="chip" style="font-size:19px">функціональна</span><span class="chip" style="font-size:19px">технологічна</span></div>
+    </div></div>
+    <div class="base"></div>
+  </div>
+  <div class="pillar rv" data-depth="12" style="--d:5;left:1210px">
+    <div class="cap"></div>
+    <div class="shaft"><div class="in">
+      <div class="lbl">Метод 03</div><div class="nm">Уніфікація</div>
+      <p>Забезпечення схожості елементів виробничих процесів, обладнання, інвентарю.</p>
+      <div class="chips" style="margin-top:auto"><span class="chip" style="font-size:19px">менше типів</span><span class="chip" style="font-size:19px">взаємозамінність</span></div>
+    </div></div>
+    <div class="base"></div>
+  </div>
+  <div class="abs rv" data-depth="8" style="--d:6;left:270px;top:858px;width:1380px;height:30px;border:3px solid var(--ink);background:repeating-linear-gradient(45deg,rgba(29,30,33,.16) 0 1.5px,transparent 1.5px 10px),var(--paper-l)"></div>
+</section>
+
+<!-- ================= 11. TYPIFICATION ================= -->
+<section class="sheet" data-sec="§2 Основні принципи">
+  <div class="hd"><div class="kicker rv">§2 · Метод 01</div><h2 class="h2 rv" style="--d:1">Типізація: два види</h2></div>
+  <svg class="abs" style="left:150px;top:300px" width="1650" height="70" fill="none" stroke="#1d1e21" stroke-width="2.5">
+    <path class="draw" pathLength="1" style="--d:2" d="M810 0V30H390V68"/>
+    <path class="draw" pathLength="1" style="--d:2" d="M810 0V30H1250V68"/>
+    <circle cx="810" cy="4" r="6" fill="#E33C2A" stroke="none"/><text x="828" y="12" font-size="19" fill="#E33C2A" stroke="none" letter-spacing="2" font-weight="700">ТИПІЗАЦІЯ</text>
+  </svg>
+  <div class="abs card rv" style="--d:3;left:150px;top:370px;width:790px;padding:24px 30px 18px">
+    <div class="ptitle">Функціонально-технологічна</div>
+    <div class="pdef">Зведення в єдину групу підприємств за визначеними ознаками, що зумовлює їх характерні риси. Фактори:</div>
+    <ol class="flist" style="margin-top:12px">
+      <li>асортимент реалізованої продукції, її різноманітність і складність виготовлення</li>
+      <li>технічна оснащеність: матеріальна база, інженерно-технічне оснащення й обладнання, склад приміщень, архітектурно-планувальне рішення</li>
+      <li>методи обслуговування</li>
+      <li>кваліфікація персоналу</li>
+      <li>рівень якості обслуговування: комфортність, етика спілкування, естетика</li>
+      <li>номенклатура наданих споживачам послуг</li>
+    </ol>
+  </div>
+  <div class="abs card rv" style="--d:4;left:1000px;top:370px;width:800px;padding:24px 30px">
+    <div class="ptitle">Архітектурно-будівельна</div>
+    <div class="pdef">Добір якісних і економічно вигідних типів будівлі, їх планувальних, конструктивних елементів, деталей й окремих параметрів — обґрунтоване зведення їх різноманіття до невеликого числа.</div>
+    <svg style="margin-top:16px" width="740" height="290" viewBox="0 0 740 290">
+      <g fill="#ffffff" stroke="#1d1e21" stroke-width="2" stroke-linejoin="round">
+        <rect class="pp" style="--d:4" x="20" y="50" width="50" height="50"/>
+        <path class="pp" style="--d:5" d="M100 100V60L125 40L150 60V100Z"/>
+        <rect class="pp" style="--d:6" x="186" y="20" width="30" height="80"/>
+        <path class="pp" style="--d:7" d="M260 100V55H290V75H316V100Z"/>
+        <path class="pp" style="--d:8" d="M340 100V70A25 25 0 0 1 390 70V100Z"/>
+        <path class="pp" style="--d:9" d="M420 100V40H475V100ZM432 40V28H462V40"/>
+        <path class="pp" style="--d:10" d="M500 100V65L550 45V100Z"/>
+        <rect class="pp" style="--d:11" x="580" y="60" width="60" height="40"/>
+        <path class="pp" style="--d:12" d="M668 100V35L688 24L708 35V100Z"/>
+      </g>
+      <line x1="10" y1="100" x2="725" y2="100" stroke="#1d1e21" stroke-width="1.5"/>
+      <g fill="none" stroke="#5a5d63" stroke-width="1.6" stroke-dasharray="6 5">
+        <path class="fd" style="--d:10" d="M20 115L232 196M720 115L486 196"/>
+      </g>
+      <line class="fd" style="--d:10" x1="360" y1="115" x2="360" y2="186" stroke="#5a5d63" stroke-width="2" marker-end="url(#arrB)"/>
+      <g fill="#ffffff" stroke="#1d1e21" stroke-width="2">
+        <rect class="pp" style="--d:13" x="240" y="200" width="66" height="74"/><rect class="pp" style="--d:14" x="327" y="200" width="66" height="74"/><rect class="pp" style="--d:15" x="414" y="200" width="66" height="74"/>
+      </g>
+      <g class="fd" style="--d:15" stroke="#1d1e21" stroke-width="1.2"><path d="M240 225H306M240 250H306M273 200V274M327 225H393M327 250H393M360 200V274M414 225H480M414 250H480M447 200V274"/></g>
+      <line x1="220" y1="274" x2="500" y2="274" stroke="#1d1e21" stroke-width="1.5"/>
+      <g class="pp" style="--d:16"><rect x="530" y="212" width="196" height="52" fill="#E33C2A"/><text x="628" y="244" text-anchor="middle" font-size="19" font-weight="700" fill="#fff" letter-spacing="2">ТИПОВІ ПРОЕКТИ</text></g>
+    </svg>
+  </div>
+</section>
+
+<!-- ================= 12. SPECIALIZATION 1 ================= -->
+<section class="sheet" data-sec="§2 Основні принципи">
+  <div class="hd"><div class="kicker rv">§2 · Метод 02</div><h2 class="h2 rv" style="--d:1">Спеціалізація</h2></div>
+  <p class="abs lead rv" style="--d:2;left:150px;top:228px;width:1600px;font-size:25px">Тісно пов’язана з функціонально-технологічною типізацією: припускає введення обмеження в коло завдань, характерних для виробничої діяльності підприємства.</p>
+  <div class="abs lbl rv" style="--d:3;left:150px;top:340px">За спеціалізацією підприємства харчування поділяються на:</div>
+  <div class="abs" style="left:150px;top:378px;width:1650px;display:grid;grid-template-columns:1fr 1fr .62fr;gap:30px">
+    <div class="card sp-card rv" style="--d:4">
+      <div class="lbl" style="color:var(--accent)">А</div><h3>Загального типу</h3>
+      <div class="row"><span class="lbl">Асортимент</span>різноманітний</div>
+      <div class="row"><span class="lbl">Відвідувачі</span>різний контингент</div>
+      <div class="chips" style="margin-top:auto"><span class="chip">їдальні</span><span class="chip">ресторани</span><span class="chip">кафе</span></div>
+    </div>
+    <div class="card sp-card rv" style="--d:5;border-color:var(--accent);box-shadow:8px 8px 0 rgba(227,60,42,.18)">
+      <div class="lbl" style="color:var(--accent)">Б</div><h3>Спеціалізовані</h3>
+      <div class="row"><span class="lbl">Продукція</span>однорідна</div>
+      <div class="row"><span class="lbl">Асортимент</span>специфічний</div>
+      <div class="chips" style="margin-top:auto"><span class="chip acc">ресторани з національною кухнею</span><span class="chip acc">кафе-кондитерські</span><span class="chip acc">шашличні</span><span class="chip acc">вареничні</span></div>
+    </div>
+    <div class="card sp-card rv" style="--d:6;border-style:dashed;box-shadow:none;background:transparent">
+      <div class="lbl" style="color:var(--accent)">В</div><h3>Комплексні</h3>
+      <svg style="margin-top:auto" width="150" height="110" viewBox="0 0 150 110" fill="none" stroke="#1d1e21" stroke-width="2"><rect x="6" y="20" width="70" height="70"/><rect x="40" y="6" width="70" height="70" stroke="#E33C2A"/><rect x="74" y="34" width="70" height="70" fill="url(#hatch)"/></svg>
+    </div>
+  </div>
+  <div class="abs lbl rv" style="--d:7;left:150px;top:722px">Що дає спеціалізація</div>
+  <div class="abs" style="left:150px;top:760px;width:1650px;display:flex;gap:30px">
+    <div class="benefit rv" style="--d:8"><div class="tb-ico"><svg class="ico"><use href="#i-star"/></svg></div>поліпшення якості виробів</div>
+    <div class="benefit rv" style="--d:9"><div class="tb-ico"><svg class="ico"><use href="#i-pot"/></svg></div>застосування спеціалізованої техніки</div>
+    <div class="benefit rv" style="--d:10"><div class="tb-ico"><svg class="ico"><use href="#i-clock"/></svg></div>прискорення обслуговування споживачів</div>
+    <div class="benefit rv" style="--d:11"><div class="tb-ico"><svg class="ico"><use href="#i-cycle"/></svg></div>збільшення оборотності одного місця</div>
+  </div>
+</section>
+
+<!-- ================= 13. SPECIALIZATION 2 ================= -->
+<section class="sheet" data-sec="§2 Основні принципи">
+  <div class="hd"><div class="kicker rv">§2 · Метод 02</div><h2 class="h2 rv" style="--d:1">Види спеціалізації</h2></div>
+  <svg class="abs" data-depth="4" style="left:970px;top:258px" width="10" height="640"><line class="draw" pathLength="1" style="--d:2" x1="5" y1="0" x2="5" y2="640" stroke="#1d1e21" stroke-width="2"/></svg>
+  <div class="abs" style="left:150px;top:258px;width:780px">
+    <div class="rv" style="--d:2;display:flex;align-items:baseline;gap:18px"><span style="font:700 54px/1 var(--display);color:var(--accent)">01</span><span class="ptitle" style="font-size:34px">Функціональна</span></div>
+    <p class="pdef rv" style="--d:3;font-size:24px;margin-top:16px">На окремих підприємствах виробляється визначена продукція, яка відповідає його профілю.</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:30px">
+      <div class="sign rv" style="--d:4">ресторан рибний</div><div class="sign rv" style="--d:4">ресторан пивний</div>
+      <div class="sign rv" style="--d:5">кафе-морозиво</div><div class="sign rv" style="--d:5">кафе-кондитерська</div>
+      <div class="sign rv" style="--d:6">кафе-молочна</div><div class="sign rv" style="--d:6">сосисочна</div>
+      <div class="sign rv" style="--d:7">пельменна</div><div class="sign rv" style="--d:7">млинцева</div>
+    </div>
+  </div>
+  <div class="abs" style="left:1020px;top:258px;width:780px">
+    <div class="rv" style="--d:3;display:flex;align-items:baseline;gap:18px"><span style="font:700 54px/1 var(--display);color:var(--accent)">02</span><span class="ptitle" style="font-size:34px">Технологічна</span></div>
+    <p class="pdef rv" style="--d:4;font-size:24px;margin-top:16px">Виділення в структурі підприємства окремих виробничих підрозділів, розроблення технологічних процесів для окремих цехів.</p>
+    <svg class="rv" style="--d:5;margin-top:26px" width="780" height="330" viewBox="0 0 780 330">
+      <rect x="4" y="4" width="772" height="290" fill="#ffffff" stroke="#1d1e21" stroke-width="5"/>
+      <path d="M262 4V200M520 4V200M4 200H776" stroke="#1d1e21" stroke-width="3.5"/>
+      <rect x="10" y="206" width="760" height="82" fill="url(#hatch)" opacity=".18"/>
+      <g class="pp" style="--d:7"><rect x="40" y="40" width="190" height="34" fill="#1d1e21"/><text x="135" y="62" text-anchor="middle" font-size="19" fill="#f2f2f3" font-weight="700" letter-spacing="2">М’ЯСНИЙ ЦЕХ</text></g>
+      <g class="pp" style="--d:8"><rect x="298" y="40" width="190" height="34" fill="#E33C2A"/><text x="393" y="62" text-anchor="middle" font-size="19" fill="#fff" font-weight="700" letter-spacing="2">ГАРЯЧИЙ ЦЕХ</text></g>
+      <g class="pp" style="--d:9"><rect x="556" y="40" width="190" height="34" fill="#5a5d63"/><text x="651" y="62" text-anchor="middle" font-size="19" fill="#fff" font-weight="700" letter-spacing="2">ХОЛОДНИЙ ЦЕХ</text></g>
+      <g fill="none" stroke="#1d1e21" stroke-width="1.8">
+        <rect x="40" y="100" width="80" height="60"/><rect x="140" y="100" width="90" height="34"/><circle cx="185" cy="160" r="16"/>
+        <rect x="298" y="100" width="190" height="40"/><circle cx="330" cy="120" r="12"/><circle cx="370" cy="120" r="12"/><circle cx="410" cy="120" r="12"/><circle cx="450" cy="120" r="12"/><rect x="330" y="152" width="120" height="30"/>
+        <rect x="556" y="100" width="110" height="40"/><rect x="686" y="100" width="60" height="80" stroke-dasharray="5 4"/><rect x="556" y="152" width="110" height="28"/>
+      </g>
+      <text x="390" y="255" text-anchor="middle" font-size="19" fill="#3a3c41" letter-spacing="2">… ІНШІ ВИРОБНИЧІ ПІДРОЗДІЛИ</text>
+      <text x="4" y="322" font-size="19" fill="#5a5d63" letter-spacing="1.5">СХЕМА · ЦЕХОВА СТРУКТУРА ПІДПРИЄМСТВА ХАРЧУВАННЯ</text>
+    </svg>
+  </div>
+</section>
+
+<!-- ================= 14. UNIFICATION ================= -->
+<section class="sheet" data-sec="§2 Основні принципи">
+  <div class="hd"><div class="kicker rv">§2 · Метод 03</div><h2 class="h2 rv" style="--d:1">Уніфікація</h2></div>
+  <div class="abs" style="left:150px;top:250px;width:770px">
+    <p class="rv" style="--d:2;font:400 27px/1.45 var(--body)">Забезпечення схожості елементів, які є складовими компонентами <b>виробничих процесів, обладнання, інвентарю</b>.</p>
+    <div class="rv" style="--d:3;display:flex;gap:14px;margin-top:22px">
+      <span class="chip acc" style="font-size:19px"><svg class="ico" style="font-size:20px"><use href="#i-down"/></svg>скорочення числа типів</span>
+      <span class="chip acc" style="font-size:19px"><svg class="ico" style="font-size:20px"><use href="#i-swap"/></svg>взаємозамінність</span>
+    </div>
+    <ul class="bul rv" style="--d:4;margin-top:26px">
+      <li>модулі будівельних конструкцій</li>
+      <li>модульоване обладнання: подібні габарити й зовнішній вигляд, простіше розміщення в цехах та експлуатація</li>
+    </ul>
+    <div class="card rv" style="--d:5;margin-top:28px;padding:22px 26px">
+      <div style="display:flex;align-items:baseline;gap:16px"><span style="font:700 40px/1 var(--display);color:var(--accent)">ЄВСМУ</span><span class="lbl" style="font-size:19px">єдина взаємозалежна система машин і обладнання</span></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px">
+        <div class="eq"><svg class="ico"><use href="#i-flame"/></svg>теплове</div>
+        <div class="eq"><svg class="ico"><use href="#i-snow"/></svg>холодильне</div>
+        <div class="eq"><svg class="ico"><use href="#i-tray"/></svg>роздавальне</div>
+        <div class="eq"><svg class="ico"><use href="#i-wrench"/></svg>допоміжне</div>
+      </div>
+    </div>
+  </div>
+  <div class="abs" style="left:990px;top:250px;width:810px">
+    <svg width="810" height="290" viewBox="0 0 810 290">
+      <g stroke="#5a5d63" stroke-width="1.3" fill="none" class="fd" style="--d:4">
+        <path d="M5 18V60M105 18V60M305 18V60M405 18V60M505 18V60M705 18V60M805 18V60"/>
+        <line x1="5" y1="30" x2="805" y2="30" marker-start="url(#tick)" marker-end="url(#tick)"/>
+        <g marker-start="url(#tick)"><path d="M105 30h1M305 30h1M405 30h1M505 30h1M705 30h1"/></g>
+        <path d="M790 70H818M790 210H818"/><line x1="806" y1="70" x2="806" y2="210" marker-start="url(#tick)" marker-end="url(#tick)"/>
+      </g>
+      <g class="fd" style="--d:4" fill="#5a5d63" font-size="19" font-weight="700" text-anchor="middle"><text x="55" y="22">M</text><text x="205" y="22">2M</text><text x="355" y="22">M</text><text x="455" y="22">M</text><text x="605" y="22">2M</text><text x="755" y="22">M</text></g>
+      <g stroke="#1d1e21" stroke-width="2.5">
+        <rect class="pp" style="--d:5" x="7" y="70" width="96" height="140" fill="#fdecea"/>
+        <rect class="pp" style="--d:6" x="107" y="70" width="196" height="140" fill="#fdecea"/>
+        <rect class="pp" style="--d:7" x="307" y="70" width="96" height="140" fill="#e4e5e8"/>
+        <rect class="pp" style="--d:8" x="407" y="70" width="96" height="140" fill="#ffffff"/>
+        <rect class="pp" style="--d:9" x="507" y="70" width="196" height="140" fill="#ffffff"/>
+        <rect class="pp" style="--d:10" x="707" y="70" width="96" height="140" fill="#e4e5e8"/>
+      </g>
+      <g class="fd" style="--d:9" fill="none" stroke="#1d1e21" stroke-width="1.6">
+        <circle cx="55" cy="125" r="20"/><circle cx="160" cy="110" r="20"/><circle cx="250" cy="110" r="20"/><circle cx="160" cy="170" r="20"/><circle cx="250" cy="170" r="20"/>
+        <path d="M325 95H385V185H325ZM325 140H385"/><path d="M420 90H490V120H420ZM420 130H490V160H420Z"/><path d="M520 90H690V190H520ZM605 90V190M562 90V190M648 90V190"/><path d="M720 100H790M720 140H790M720 180H790"/>
+      </g>
+      <line x1="0" y1="226" x2="810" y2="226" stroke="#1d1e21" stroke-width="1.2" stroke-dasharray="10 5"/>
+      <g font-size="19" letter-spacing="1.5" fill="#3a3c41" class="fd" style="--d:10"><text x="155" y="252" text-anchor="middle">ТЕПЛОВЕ</text><text x="355" y="252" text-anchor="middle">ХОЛОД.</text><text x="455" y="252" text-anchor="middle">РОЗДАВ.</text><text x="605" y="252" text-anchor="middle">ДОПОМІЖНЕ</text><text x="755" y="252" text-anchor="middle">ДОП.</text></g>
+      <text x="5" y="284" font-size="19" fill="#5a5d63" letter-spacing="1.2">СХЕМА · ОДНАКОВА ГЛИБИНА D, ШИРИНА КРАТНА МОДУЛЮ M</text>
+    </svg>
+    <p class="rv" style="--d:6;font:400 22px/1.45 var(--body);color:var(--ink2);margin:20px 0 22px">Обладнання пристосоване до прийнятої в європейських країнах <b>стандартної модульної системи</b>, уніфікованої за зовнішніми розмірами. На основі уніфікації налагоджене виробництво ємностей різного модуля, контейнерів:</p>
+    <svg class="rv" style="--d:7" width="810" height="170" viewBox="0 0 810 170">
+      <g fill="#ffffff" stroke="#1d1e21" stroke-width="2.5">
+        <rect x="5" y="10" width="180" height="110"/>
+        <rect x="213" y="10" width="180" height="110"/><rect x="421" y="10" width="180" height="110"/><rect x="629" y="10" width="176" height="110"/>
+      </g>
+      <g stroke="#E33C2A" stroke-width="2.5"><path d="M303 10V120M481 10V120M541 10V120M717 10V120M629 65H805"/></g>
+      <g font-size="19" font-weight="700" fill="#1d1e21" text-anchor="middle"><text x="95" y="150">1/1</text><text x="303" y="150">2 × 1/2</text><text x="511" y="150">3 × 1/3</text><text x="717" y="150">4 × 1/4</text></g>
+    </svg>
+  </div>
+</section>
+
+
+<!-- ================= PRACTICE: DETERMINE THE METHOD ================= -->
+<section class="sheet" id="secP" data-sec="§2 Практикум">
+  <div class="hd"><div class="kicker rv">§2 · Практикум</div><h2 class="h2 rv" style="--d:1">Тренажер: визначте метод</h2></div>
+  <div class="abs" style="left:150px;top:240px;width:1650px;display:grid;grid-template-columns:1fr 1fr;gap:18px 30px">
+    <div class="qa rv" style="--d:2"><span class="qn">01</span><div><div class="qq">Підприємства групують за асортиментом продукції, методами обслуговування та кваліфікацією персоналу, щоб визначити вимоги до кожного типу.</div><div class="qans"><span>Метод</span>функціонально-технологічна типізація</div></div><span class="qhint">?</span></div>
+    <div class="qa rv" style="--d:3"><span class="qn">02</span><div><div class="qq">Різноманіття типів будівель зводять до невеликого числа економічно вигідних рішень і на їх основі розробляють типові проекти.</div><div class="qans"><span>Метод</span>архітектурно-будівельна типізація</div></div><span class="qhint">?</span></div>
+    <div class="qa rv" style="--d:4"><span class="qn">03</span><div><div class="qq">Місто відкриває вареничну, яка випускає однорідну продукцію специфічного асортименту.</div><div class="qans"><span>Метод</span>спеціалізація (функціональна)</div></div><span class="qhint">?</span></div>
+    <div class="qa rv" style="--d:5"><span class="qn">04</span><div><div class="qq">У кухні ресторану ставлять теплове, холодильне й роздавальне обладнання однакових модульних габаритів, що легко замінюється.</div><div class="qans"><span>Метод</span>уніфікація</div></div><span class="qhint">?</span></div>
+    <div class="qa rv" style="--d:6"><span class="qn">05</span><div><div class="qq">У структурі підприємства виділяють окремі м’ясний, гарячий і холодний цехи з власними технологічними процесами.</div><div class="qans"><span>Метод</span>спеціалізація (технологічна)</div></div><span class="qhint">?</span></div>
+    <div class="qa rv" style="--d:7"><span class="qn">06</span><div><div class="qq">Для нового закладу добирають стандартні планувальні та конструктивні елементи будівлі замість індивідуальних.</div><div class="qans"><span>Метод</span>архітектурно-будівельна типізація</div></div><span class="qhint">?</span></div>
+    <div class="qa rv" style="--d:8"><span class="qn">07</span><div><div class="qq">Ємності та контейнери виготовляють за єдиним модулем, щоб вони пасували до всього обладнання.</div><div class="qans"><span>Метод</span>уніфікація</div></div><span class="qhint">?</span></div>
+    <div class="qa rv" style="--d:9"><span class="qn">08</span><div><div class="qq">Під час віднесення закладу до певного типу враховують рівень комфортності, етику спілкування й номенклатуру послуг.</div><div class="qans"><span>Метод</span>функціонально-технологічна типізація</div></div><span class="qhint">?</span></div>
+  </div>
+  <div class="hint fd" style="--d:10">Назвіть метод — і <kbd>клік</kbd> по картці для перевірки</div>
+</section>
+
+<!-- ================= 15. GOAL & TASKS ================= -->
+<section class="sheet" data-sec="§2 Основні принципи">
+  <div class="hd"><div class="kicker rv">§2 · Основні принципи проектування</div><h2 class="h2 rv" style="--d:1">Мета і завдання проектування підприємства</h2></div>
+  <div class="abs" style="left:150px;top:262px;width:1650px;display:flex;align-items:stretch">
+    <div class="flowb rv" style="--d:2"><div class="lbl">Основа</div><div class="v">єдині державні норми, стандарти і вимоги</div></div>
+    <div class="carrow rv" style="--d:3"><svg width="40" height="20"><line x1="0" y1="10" x2="36" y2="10" stroke="#1d1e21" stroke-width="2.5" marker-end="url(#arr)"/></svg></div>
+    <div class="flowb rv" style="--d:3"><div class="lbl">Виконавці — фахівці проектних організацій</div><div class="v">архітектори · інженери · техніки</div></div>
+    <div class="carrow rv" style="--d:4"><svg width="40" height="20"><line x1="0" y1="10" x2="36" y2="10" stroke="#1d1e21" stroke-width="2.5" marker-end="url(#arr)"/></svg></div>
+    <div class="flowb rv" style="--d:4"><div class="lbl">Зміст</div><div class="v">розрахункові й проектно-конструкторські роботи</div></div>
+  </div>
+  <div class="abs card rv" style="--d:5;left:150px;top:420px;width:790px;height:460px;padding:28px 32px;display:flex;flex-direction:column">
+    <div style="display:flex;align-items:center;gap:16px"><svg class="ico" style="font-size:46px;color:var(--accent)"><use href="#i-target"/></svg><span style="font:700 40px/1 var(--display)">МЕТА</span></div>
+    <p style="font:400 24px/1.45 var(--body);color:var(--ink2);margin-top:16px">Розробка <b>комплексної технічної документації</b>, на підставі якої здійснюється будівництво або реконструкція підприємства на відведеній земельній ділянці.</p>
+    <svg style="margin-top:auto" width="726" height="170" viewBox="0 0 726 170">
+      <path d="M10 130L60 14L380 4L420 138Z" fill="url(#hatchA)" fill-opacity=".25" stroke="#E33C2A" stroke-width="2.2" stroke-dasharray="12 5 3 5"/>
+      <rect x="140" y="38" width="170" height="80" fill="#ffffff" stroke="#1d1e21" stroke-width="4"/>
+      <text x="225" y="84" text-anchor="middle" font-size="19" font-weight="700" letter-spacing="2" fill="#1d1e21">ЗРГ</text>
+      <text x="215" y="164" text-anchor="middle" font-size="19" fill="#E33C2A" letter-spacing="1.5">ВІДВЕДЕНА ЗЕМЕЛЬНА ДІЛЯНКА</text>
+      <g transform="translate(470 40)"><rect width="230" height="40" fill="#1d1e21"/><text x="115" y="26" text-anchor="middle" font-size="19" fill="#f2f2f3" font-weight="700" letter-spacing="2">БУДІВНИЦТВО</text>
+      <text x="115" y="66" text-anchor="middle" font-size="19" fill="#3a3c41">або</text>
+      <rect y="80" width="230" height="40" fill="none" stroke="#1d1e21" stroke-width="2"/><text x="115" y="106" text-anchor="middle" font-size="19" font-weight="700" letter-spacing="2" fill="#1d1e21">РЕКОНСТРУКЦІЯ</text></g>
+    </svg>
+  </div>
+  <div class="abs card rv" style="--d:6;left:1000px;top:420px;width:800px;height:460px;padding:28px 32px;display:flex;flex-direction:column">
+    <div style="display:flex;align-items:center;gap:16px"><svg class="ico" style="font-size:46px;color:var(--accent)"><use href="#i-layout"/></svg><span style="font:700 40px/1 var(--display)">ЗАВДАННЯ</span></div>
+    <p style="font:400 24px/1.45 var(--body);color:var(--ink2);margin-top:16px">Створення проекту будівлі, яка за своєю <b>технологічною структурою</b> відповідає рішенням:</p>
+    <svg style="margin-top:auto" width="736" height="190" viewBox="0 0 736 190">
+      <g stroke="#1d1e21" stroke-width="2" fill="none"><path d="M368 64V100M122 100H614M122 100V124M368 100V124M614 100V124"/></g>
+      <rect x="178" y="6" width="380" height="58" fill="#E33C2A"/>
+      <text x="368" y="41" text-anchor="middle" font-size="19" font-weight="700" fill="#fff" letter-spacing="1">ТЕХНОЛОГІЧНА СТРУКТУРА</text>
+      <g fill="#ffffff" stroke="#1d1e21" stroke-width="2"><rect x="2" y="124" width="240" height="62"/><rect x="248" y="124" width="240" height="62"/><rect x="494" y="124" width="240" height="62"/></g>
+      <g font-size="19" fill="#1d1e21" text-anchor="middle" font-weight="600"><text x="122" y="152">АРХІТЕКТУРНО-</text><text x="122" y="172">ПЛАНУВАЛЬНІ</text><text x="368" y="160">КОНСТРУКТОРСЬКІ</text><text x="614" y="160">ІНЖЕНЕРНІ</text></g>
+    </svg>
+    <div class="lbl" style="margin-top:12px;font-size:19px">відповідно до основних технічних напрямків у проектуванні будівель</div>
+  </div>
+</section>
+
+<!-- ================= 16. NINE PRINCIPLES ================= -->
+<section class="sheet" data-sec="§2 Основні принципи">
+  <div class="hd"><div class="kicker rv">§2 · Основні принципи проектування</div><h2 class="h2 rv" style="--d:1">Дев’ять принципів проектування</h2></div>
+  <div class="abs" style="left:150px;top:250px;width:1260px;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:214px;gap:9px">
+    <div class="card pr rv" style="--d:2"><div class="top"><svg class="ico"><use href="#i-target"/></svg><span class="no">01</span></div><h4>Ефективність</h4><p>Підприємство щонайкраще відповідає своєму призначенню</p></div>
+    <div class="card pr rv" style="--d:3"><div class="top"><svg class="ico"><use href="#i-shield"/></svg><span class="no">02</span></div><h4>Надійність</h4><p>Конструкції без ушкоджень протистоять впливам і умовам, у яких перебувають</p></div>
+    <div class="card pr rv" style="--d:4"><div class="top"><svg class="ico"><use href="#i-hourglass"/></svg><span class="no">03</span></div><h4>Довговічність</h4><p>Безвідмовна робота конструкції протягом установленого раціонального терміну</p></div>
+    <div class="card pr rv" style="--d:5"><div class="top"><svg class="ico"><use href="#i-gear"/></svg><span class="no">04</span></div><h4>Технологічність</h4><p>Зручність експлуатації виробничих і торговельних приміщень</p></div>
+    <div class="card pr rv" style="--d:6"><div class="top"><svg class="ico"><use href="#i-compass"/></svg><span class="no">05</span></div><h4>Естетичність</h4><p>Відповідність архітектурному задуму й умовам технічної естетики</p></div>
+    <div class="card pr rv" style="--d:7"><div class="top"><svg class="ico"><use href="#i-coins"/></svg><span class="no">06</span></div><h4>Економічність</h4><p>Мінімальні витрати на спорудження й експлуатацію</p></div>
+    <div class="card pr rv" style="--d:8"><div class="top"><svg class="ico"><use href="#i-safe"/></svg><span class="no">07</span></div><h4>Безпечність</h4><p>Безпека й екологічність наданих послуг</p></div>
+    <div class="card pr rv" style="--d:9"><div class="top"><svg class="ico"><use href="#i-person"/></svg><span class="no">08</span></div><h4>Ергономічність</h4><p>Умови виробництва й обслуговування відповідають гігієнічним, антропометричним, фізіологічним нормам</p></div>
+    <div class="card pr rv" style="--d:10"><div class="top"><svg class="ico"><use href="#i-limit"/></svg><span class="no">09</span></div><h4>Наявність обмежень</h4><p>Обмеження у виборі матеріалів, у взаємозв’язку приміщень</p></div>
+  </div>
+  <div class="abs rv" data-depth="18" style="--d:11;left:1450px;top:250px;width:350px;height:660px;background:var(--ink);color:var(--paper);padding:30px 28px;display:flex;flex-direction:column">
+    <div class="lbl" style="color:#ffb9ae">Важливо</div>
+    <div style="font:600 25px/1.15 var(--display);margin-top:10px">Багато&shy;варіантність</div>
+    <svg style="margin:26px 0" width="294" height="250" viewBox="0 0 294 250" fill="none" stroke="#f2f2f3" stroke-width="2.2">
+      <circle cx="20" cy="125" r="10" fill="#E33C2A" stroke="none"/>
+      <path class="draw" pathLength="1" style="--d:12" d="M30 125C110 125 110 30 190 30H270"/>
+      <path class="draw" pathLength="1" style="--d:13" d="M30 125C110 125 110 90 190 90H270"/>
+      <path class="draw" pathLength="1" style="--d:14" d="M30 125H270"/>
+      <path class="draw" pathLength="1" style="--d:15" d="M30 125C110 125 110 160 190 160H270"/>
+      <path class="draw" pathLength="1" style="--d:16" d="M30 125C110 125 110 220 190 220H270"/>
+      <g fill="#f2f2f3" stroke="none"><circle cx="274" cy="30" r="6"/><circle cx="274" cy="90" r="6"/><circle cx="274" cy="125" r="6"/><circle cx="274" cy="160" r="6"/><circle cx="274" cy="220" r="6"/></g>
+    </svg>
+    <p style="font:400 20.5px/1.45 var(--body);color:#c3c5c9">Для вирішення кожного питання проекту інженер, як правило, має кілька шляхів — <b style="color:#fff">однозначних рішень немає</b>.</p>
+  </div>
+</section>
+
+
+<!-- ================= MULTI-VARIANT ================= -->
+<section class="sheet" data-sec="§2 Основні принципи">
+  <div class="hd"><div class="kicker rv">§2 · Багатоваріантність</div><h2 class="h2 rv" style="--d:1">Два варіанти рішення · заклад на 80 місць</h2></div>
+  <div class="abs card mv rv" style="--d:2;left:150px;top:245px;width:780px;height:565px;padding:26px 30px;display:flex;flex-direction:column">
+    <div class="lbl" style="color:var(--accent)">Варіант А</div>
+    <div class="ptitle" style="margin-top:8px">Капітальна будівля цілорічного функціонування</div>
+    <div class="pdef" style="margin-top:6px">Приклад: ресторан на першому поверсі житлового будинку</div>
+    <svg style="margin:18px 0 14px" width="720" height="150" viewBox="0 0 720 150">
+      <line x1="0" y1="140" x2="720" y2="140" stroke="#1d1e21" stroke-width="2.5"/>
+      <rect x="0" y="141" width="720" height="9" fill="url(#hatch)" opacity=".3"/>
+      <rect x="40" y="6" width="300" height="134" fill="#ffffff" stroke="#1d1e21" stroke-width="2.5"/>
+      <path d="M40 40H340M40 74H340" stroke="#1d1e21" stroke-width="1.3"/>
+      <g fill="#e4e5e8" stroke="#1d1e21" stroke-width="1.2"><rect x="60" y="14" width="34" height="18"/><rect x="132" y="14" width="34" height="18"/><rect x="204" y="14" width="34" height="18"/><rect x="276" y="14" width="34" height="18"/><rect x="60" y="48" width="34" height="18"/><rect x="132" y="48" width="34" height="18"/><rect x="204" y="48" width="34" height="18"/><rect x="276" y="48" width="34" height="18"/></g>
+      <rect class="pp" style="--d:4" x="40" y="80" width="300" height="60" fill="#E33C2A" stroke="#1d1e21" stroke-width="2.5"/>
+      <text x="190" y="117" text-anchor="middle" font-size="19" fill="#fff" font-weight="700" letter-spacing="1">РЕСТОРАН · 80 МІСЦЬ</text>
+      <g class="fd" style="--d:5" fill="#5a5d63" font-size="19"><text x="372" y="40">ЗАЛІЗОБЕТОН · ЦЕГЛА ·</text><text x="372" y="72">ЧЕРЕПАШНИК</text><text x="372" y="104" fill="#E33C2A" font-weight="700">ПРАЦЮЄ ЦІЛИЙ РІК</text></g>
+    </svg>
+    <ul class="bul" style="margin-top:auto"><li>довговічні матеріали — залізобетон, цегла, черепашник</li><li>експлуатація протягом усього року; ресторани — з найбільшою кількістю цілорічних місць</li><li>розміщення на периметрах чи кутових ділянках іноді ускладнює розворот сезонних місць</li></ul>
+  </div>
+  <div class="abs pp" style="--d:5;left:900px;top:482px;width:92px;height:92px;background:var(--ink);color:#fff;display:grid;place-items:center;transform:rotate(45deg);z-index:5"><span style="transform:rotate(-45deg);font:700 22px/1 var(--display);letter-spacing:.06em">АБО</span></div>
+  <div class="abs card mv rv" style="--d:3;left:1020px;top:245px;width:780px;height:565px;padding:26px 30px 26px 44px;display:flex;flex-direction:column">
+    <div class="lbl" style="color:var(--accent)">Варіант Б</div>
+    <div class="ptitle" style="margin-top:8px">Змішане функціонування з сезонними місцями</div>
+    <div class="pdef" style="margin-top:6px">Приклад: кафе в місці масового відпочинку з терасою та верандою</div>
+    <svg style="margin:18px 0 14px" width="710" height="150" viewBox="0 0 710 150">
+      <line x1="0" y1="140" x2="710" y2="140" stroke="#1d1e21" stroke-width="2.5"/>
+      <rect x="0" y="141" width="710" height="9" fill="url(#hatch)" opacity=".3"/>
+      <rect x="20" y="50" width="220" height="90" fill="#ffffff" stroke="#1d1e21" stroke-width="2.5"/>
+      <path d="M10 52L130 16L250 52" fill="none" stroke="#1d1e21" stroke-width="2.5"/>
+      <text x="130" y="92" text-anchor="middle" font-size="19" fill="#1d1e21" font-weight="700">ЦІЛОРІЧНА</text><text x="130" y="118" text-anchor="middle" font-size="19" fill="#1d1e21" font-weight="700">ЧАСТИНА</text>
+      <rect class="fd" style="--d:5" x="250" y="66" width="440" height="74" fill="#fdecea" stroke="#E33C2A" stroke-width="2.2" stroke-dasharray="10 6"/>
+      <use href="#tblS" x="310" y="104" class="pp" style="--d:6"/><use href="#tblS" x="400" y="104" class="pp" style="--d:6"/><use href="#tblS" x="490" y="104" class="pp" style="--d:7"/><use href="#tblS" x="580" y="104" class="pp" style="--d:7"/><use href="#tblS" x="650" y="104" class="pp" style="--d:8"/>
+      <text class="fd" style="--d:8" x="470" y="54" text-anchor="middle" font-size="19" fill="#E33C2A" font-weight="700" letter-spacing="1.5">ТЕРАСА · ВЕРАНДА</text>
+    </svg>
+    <ul class="bul" style="margin-top:auto"><li>сезонні місця на терасах, верандах, експлуатованих покрівлях і відкритих площадках</li><li>полегшені збірно-розбірні конструкції — на складному рельєфі та слабких ґрунтах</li><li>резерв місць на період найбільшого літнього навантаження</li></ul>
+  </div>
+  <div class="abs rv" style="--d:7;left:150px;top:830px;width:1650px;height:76px;background:var(--ink);color:#fff;display:flex;align-items:center;gap:18px;padding:0 28px">
+    <span class="lbl" style="color:#ffb9ae">Критерії вибору</span>
+    <span class="chip acc">ефективність</span><span class="chip acc">економічність</span><span class="chip acc">технологічність</span><span class="chip acc">надійність</span>
+    <span style="margin-left:auto;font:600 22px/1.15 var(--display);text-transform:uppercase;letter-spacing:.03em">→ можливе компромісне рішення</span>
+  </div>
+</section>
+
+<!-- ================= 17. DIVIDER 3 ================= -->
+<section class="sheet" id="sec3" data-sec="§3 Загальні вимоги">
+  <svg class="abs fd" data-depth="-10" data-ds="5" style="left:90px;top:170px" width="760" height="760" viewBox="0 0 760 760">
+    <circle cx="380" cy="380" r="330" fill="none" stroke="#5a5d63" stroke-width="1.4" stroke-dasharray="3 9"/>
+    <path d="M380 20V740M20 380H740" stroke="#5a5d63" stroke-width="1.2" stroke-dasharray="26 6 4 6"/>
+  </svg>
+  <div class="abs slashes fd" style="--d:4;left:160px;top:760px;width:360px"></div>
+  <div class="abs big-n rv" style="left:150px;top:260px">03</div>
+  <div class="abs" style="left:880px;top:250px;width:900px">
+    <div class="kicker tag rv" style="--d:1">Розділ 3 / 3</div>
+    <h2 class="div-t rv" style="--d:2">Загальні вимоги до проектування закладів ресторанного господарства</h2>
+    <ul class="div-list rv" style="--d:3">
+      <li>Класифікація за архітектурно-будівельними ознаками</li><li>Цілорічні, змішані та сезонні підприємства</li><li>Загальні вимоги до проектування ЗРГ</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ================= 18. CLASSIFICATION 1 ================= -->
+<section class="sheet" data-sec="§3 Загальні вимоги">
+  <div class="hd"><div class="kicker rv">§3 · Класифікація · 1 / 2</div><h2 class="h2 rv" style="--d:1">Класифікація підприємств харчування</h2></div>
+  <div class="abs" style="left:150px;top:250px;width:830px">
+    <div class="ptitle rv" style="--d:2;margin-bottom:22px">За термінами функціонування</div>
+    <div class="seas rv" style="--d:3">
+      <div></div><div class="h">Зимовий</div><div class="h">Весняно-осінній</div><div class="h">Літній</div>
+      <div class="rl"><h4>Цілорічні</h4><p>тільки цілорічні місця</p></div>
+      <div class="c"><div class="bar y"></div></div><div class="c"><div class="bar y"></div></div><div class="c"><div class="bar y"></div></div>
+      <div class="rl"><h4>Змішані</h4><p>цілорічні місця + розворот і згортання літніх</p></div>
+      <div class="c"><div class="bar y"></div></div><div class="c"><div class="bar s"></div><div class="bar y"></div></div><div class="c"><div class="bar s"></div><div class="bar y"></div></div>
+      <div class="rl" style="border-bottom:1.5px solid var(--ink)"><h4>Сезонні</h4><p>лише сезонні місця</p></div>
+      <div class="c" style="border-bottom:1.5px solid var(--ink)"><div class="bar off">не працюють</div></div><div class="c" style="border-bottom:1.5px solid var(--ink)"><div class="bar s"></div></div><div class="c" style="border-bottom:1.5px solid var(--ink)"><div class="bar s"></div></div>
+    </div>
+    <div class="leg rv" style="--d:4"><span><i style="background:var(--ink)"></i>цілорічні місця</span><span><i style="background:var(--accent)"></i>сезонні (літні) місця</span></div>
+  </div>
+  <div class="abs" style="left:1040px;top:250px;width:760px">
+    <div class="ptitle rv" style="--d:4;margin-bottom:12px">За способом будівництва</div>
+    <div class="mat rv" style="--d:5">
+      <svg width="150" height="110"><rect x="1" y="1" width="148" height="108" fill="url(#brick)" stroke="#1d1e21" stroke-width="2"/></svg>
+      <div><h4>Капітальні</h4><p>з довговічних матеріалів</p><div class="chips"><span class="chip">залізобетон</span><span class="chip">цегла</span><span class="chip">черепашник</span></div></div>
+    </div>
+    <div class="mat rv" style="--d:6">
+      <svg width="150" height="110"><rect x="1" y="1" width="148" height="108" fill="url(#wood)"/><path d="M1 1H149L1 109Z" fill="url(#brick)"/><rect x="1" y="1" width="148" height="108" fill="none" stroke="#1d1e21" stroke-width="2"/><line x1="149" y1="1" x2="1" y2="109" stroke="#1d1e21" stroke-width="2"/></svg>
+      <div><h4>Змішані</h4><p>будівлі частково з довговічних, частково з полегшених матеріалів</p></div>
+    </div>
+    <div class="mat rv" style="--d:7;border-bottom:1.5px solid var(--ink)">
+      <svg width="150" height="110"><rect x="1" y="1" width="148" height="108" fill="url(#wood)" stroke="#1d1e21" stroke-width="2"/></svg>
+      <div><h4>Полегшені</h4><p>тимчасові споруди з легких матеріалів</p><div class="chips"><span class="chip">дерево</span><span class="chip">метал</span><span class="chip">пластик</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 19. CLASSIFICATION 2 ================= -->
+<section class="sheet" data-sec="§3 Загальні вимоги">
+  <div class="hd"><div class="kicker rv">§3 · Класифікація · 2 / 2</div><h2 class="h2 rv" style="--d:1">Класифікація підприємств харчування</h2></div>
+  <div class="abs" style="left:150px;top:250px;width:700px">
+    <div class="ptitle rv" style="--d:2;margin-bottom:12px">За ступенем рухливості</div>
+    <div class="mob rv" style="--d:3">
+      <svg width="130" height="100" viewBox="0 0 130 100"><rect x="0" y="78" width="130" height="22" fill="url(#hatch)" opacity=".5"/><line x1="0" y1="78" x2="130" y2="78" stroke="#1d1e21" stroke-width="2.5"/><rect x="25" y="28" width="80" height="50" fill="#ffffff" stroke="#1d1e21" stroke-width="3"/><path d="M18 30L65 6L112 30" fill="none" stroke="#1d1e21" stroke-width="3"/><rect x="55" y="52" width="20" height="26" fill="#E33C2A"/></svg>
+      <div><h4>Стаціонарні</h4><p>мають постійне місце розташування</p></div>
+    </div>
+    <div class="mob rv" style="--d:4">
+      <svg width="130" height="100" viewBox="0 0 130 100"><line x1="0" y1="82" x2="130" y2="82" stroke="#1d1e21" stroke-width="2.5"/><g stroke="#1d1e21" stroke-width="3" fill="none"><path d="M22 82V36M108 82V36M14 38L65 14L116 38"/></g><g stroke="#E33C2A" stroke-width="2" stroke-dasharray="6 4" fill="none"><rect x="30" y="42" width="30" height="36"/><rect x="70" y="42" width="30" height="36"/></g><g fill="#1d1e21"><circle cx="22" cy="36" r="4"/><circle cx="108" cy="36" r="4"/><circle cx="65" cy="14" r="4"/></g></svg>
+      <div><h4>Збірно-розбірні</h4><p>частково стаціонарні або тимчасові</p></div>
+    </div>
+    <div class="mob rv" style="--d:5;border-bottom:1.5px solid var(--ink)">
+      <svg width="130" height="100" viewBox="0 0 130 100"><line x1="0" y1="90" x2="130" y2="90" stroke="#1d1e21" stroke-width="2.5"/><rect x="10" y="30" width="96" height="46" fill="#ffffff" stroke="#1d1e21" stroke-width="3"/><rect x="26" y="40" width="44" height="18" fill="#E33C2A"/><path d="M106 60H122V76" fill="none" stroke="#1d1e21" stroke-width="3"/><circle cx="32" cy="80" r="9" fill="#ffffff" stroke="#1d1e21" stroke-width="3"/><circle cx="84" cy="80" r="9" fill="#ffffff" stroke="#1d1e21" stroke-width="3"/></svg>
+      <div><h4>Пересувні</h4></div>
+    </div>
+  </div>
+  <div class="abs" style="left:920px;top:250px;width:880px">
+    <div class="ptitle rv" style="--d:3;margin-bottom:22px">За способом розміщення</div>
+    <svg class="rv" style="--d:4" width="880" height="350" viewBox="0 0 880 350">
+      <line x1="0" y1="320" x2="880" y2="320" stroke="#1d1e21" stroke-width="2.5"/>
+      <rect x="0" y="322" width="880" height="26" fill="url(#hatch)" opacity=".3"/>
+      <!-- built-in -->
+      <g stroke="#1d1e21" stroke-width="2.5" fill="#ffffff"><rect x="50" y="40" width="180" height="280"/></g>
+      <g stroke="#1d1e21" stroke-width="1.3"><path d="M50 96H230M50 152H230M50 208H230"/></g>
+      <g fill="#e4e5e8" stroke="#1d1e21" stroke-width="1.3"><rect x="70" y="56" width="30" height="24"/><rect x="125" y="56" width="30" height="24"/><rect x="180" y="56" width="30" height="24"/><rect x="70" y="112" width="30" height="24"/><rect x="125" y="112" width="30" height="24"/><rect x="180" y="112" width="30" height="24"/><rect x="70" y="168" width="30" height="24"/><rect x="125" y="168" width="30" height="24"/><rect x="180" y="168" width="30" height="24"/></g>
+      <rect class="pp" style="--d:6" x="50" y="264" width="180" height="56" fill="#E33C2A" stroke="#1d1e21" stroke-width="2.5"/>
+      <text x="140" y="298" text-anchor="middle" font-size="19" fill="#fff" font-weight="700" letter-spacing="2">ЗРГ</text>
+      <!-- in block -->
+      <rect x="330" y="90" width="150" height="230" fill="url(#hatch)" fill-opacity=".2" stroke="#1d1e21" stroke-width="2.5"/>
+      <rect x="330" y="90" width="150" height="230" fill="none" stroke="#1d1e21" stroke-width="2.5"/>
+      <text x="405" y="210" text-anchor="middle" font-size="19" fill="#3a3c41" letter-spacing="1">ІНША</text><text x="405" y="226" text-anchor="middle" font-size="19" fill="#3a3c41" letter-spacing="1">БУДІВЛЯ</text>
+      <rect class="pp" style="--d:7" x="480" y="200" width="110" height="120" fill="#E33C2A" stroke="#1d1e21" stroke-width="2.5"/>
+      <text x="535" y="266" text-anchor="middle" font-size="19" fill="#fff" font-weight="700" letter-spacing="2">ЗРГ</text>
+      <!-- standalone -->
+      <rect class="pp" style="--d:8" x="680" y="190" width="170" height="130" fill="#E33C2A" stroke="#1d1e21" stroke-width="2.5"/>
+      <path d="M670 192L765 150L860 192" fill="none" stroke="#1d1e21" stroke-width="2.5"/>
+      <text x="765" y="262" text-anchor="middle" font-size="19" fill="#fff" font-weight="700" letter-spacing="2">ЗРГ</text>
+      <g fill="none" stroke="#5a5d63" stroke-width="2"><circle cx="652" cy="282" r="16"/><path d="M652 298V320"/><circle cx="866" cy="290" r="10"/><path d="M866 300V320"/></g>
+    </svg>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:20px">
+      <div class="rv" style="--d:6"><div style="font:600 21px/1.15 var(--display)">Вбудовані</div><p style="font:400 19px/1.38 var(--body);color:var(--ink2);margin-top:8px">на перших поверхах будівель житлового або громадського призначення</p></div>
+      <div class="rv" style="--d:7"><div style="font:600 21px/1.15 var(--display)">У блоці</div><p style="font:400 19px/1.38 var(--body);color:var(--ink2);margin-top:8px">з будівлями іншого функціонального призначення</p></div>
+      <div class="rv" style="--d:8"><div style="font:600 21px/1.15 var(--display)">Окремо розташовані</div><p style="font:400 19px/1.38 var(--body);color:var(--ink2);margin-top:8px">у самостійних будівлях спеціального призначення</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 20. YEAR-ROUND & MIXED ================= -->
+<section class="sheet" data-sec="§3 Загальні вимоги">
+  <div class="hd"><div class="kicker rv">§3 · Сезонні місця та обслуговування</div><h2 class="h2 rv" style="--d:1">Цілорічні та змішані підприємства</h2></div>
+  <svg class="abs" style="left:150px;top:255px" width="820" height="560" viewBox="0 0 820 560">
+    <rect x="20" y="20" width="180" height="420" fill="url(#hatch)" opacity=".2"/>
+    <path class="draw" pathLength="1" d="M520 360V20H20V440H520V410" fill="none" stroke="#1d1e21" stroke-width="6"/>
+    <path class="draw" pathLength="1" style="--d:1" d="M200 20V200M200 260V440" fill="none" stroke="#1d1e21" stroke-width="4"/>
+    <text transform="translate(110 230) rotate(-90)" text-anchor="middle" font-size="19" letter-spacing="2" fill="#1d1e21">ВИРОБНИЦТВО</text>
+    <text class="fd" style="--d:3" x="300" y="56" text-anchor="middle" font-size="19" letter-spacing="2" fill="#1d1e21">ЦІЛОРІЧНА ЗАЛА</text>
+    <use href="#tblm" x="260" y="120" class="pp" style="--d:4"/><use href="#tblm" x="350" y="120" class="pp" style="--d:4"/>
+    <use href="#tblm" x="260" y="210" class="pp" style="--d:5"/><use href="#tblm" x="350" y="210" class="pp" style="--d:5"/>
+    <use href="#tblm" x="260" y="300" class="pp" style="--d:6"/><use href="#tblm" x="350" y="300" class="pp" style="--d:6"/>
+    <use href="#tblm" x="260" y="390" class="pp" style="--d:7"/>
+    <rect class="pp" style="--d:4" x="430" y="90" width="38" height="250" fill="#E33C2A"/>
+    <text transform="translate(454 215) rotate(-90)" text-anchor="middle" font-size="19" letter-spacing="2" fill="#fff" font-weight="700">РОЗДАВАЛЬНА ЛІНІЯ</text>
+    <!-- terrace -->
+    <rect class="fd" style="--d:6" x="545" y="40" width="255" height="400" fill="#fdecea" stroke="#E33C2A" stroke-width="2.5" stroke-dasharray="12 6"/>
+    <text class="fd" style="--d:7" x="672" y="472" text-anchor="middle" font-size="19" letter-spacing="1.5" fill="#E33C2A" font-weight="700">ТЕРАСА · СЕЗОННІ МІСЦЯ</text>
+    <rect class="pp" style="--d:8" x="552" y="58" width="240" height="40" fill="none" stroke="#E33C2A" stroke-width="2"/>
+    <text class="fd" style="--d:8" x="672" y="84" text-anchor="middle" font-size="19" letter-spacing="0" fill="#E33C2A">ВИНОСНА РОЗДАВАЛЬНА</text>
+    <use href="#tblS" x="610" y="150" class="pp" style="--d:8"/><use href="#tblS" x="720" y="150" class="pp" style="--d:8"/>
+    <use href="#tblS" x="610" y="230" class="pp" style="--d:9"/><use href="#tblS" x="720" y="230" class="pp" style="--d:9"/>
+    <use href="#tblS" x="610" y="310" class="pp" style="--d:10"/><use href="#tblS" x="720" y="310" class="pp" style="--d:10"/>
+    <path class="draw" pathLength="1" style="--d:9" d="M480 330C495 372 520 385 560 385H640" fill="none" stroke="#1d1e21" stroke-width="2.5" stroke-dasharray="1" marker-end="url(#arr)"/>
+    <text class="fd" style="--d:10" x="20" y="500" font-size="19" fill="#5a5d63" letter-spacing="1">ВИХІД ДО СЕЗОННИХ МІСЦЬ — ПОБЛИЗУ РОЗДАВАЛЬНОЇ ЛІНІЇ,</text>
+    <text class="fd" style="--d:10" x="20" y="522" font-size="19" fill="#5a5d63" letter-spacing="1">ПОТОКИ ВІДВІДУВАЧІВ — ГОЛОВНИМИ ПРОХОДАМИ ЗАЛИ</text>
+  </svg>
+  <div class="abs card rv" style="--d:11;left:150px;top:820px;width:820px;padding:14px 20px;font:400 19.5px/1.35 var(--body);color:var(--ink2);box-shadow:none;border-style:dashed">Розрахунок виробничих, складських і адміністративно-побутових приміщень змішаних підприємств — <b>з урахуванням сезонних місць</b>.</div>
+  <div class="abs" style="left:1030px;top:255px;width:770px;display:grid;gap:26px">
+    <div class="blk rv" style="--d:3"><h4><i style="background:var(--ink)"></i>Цілорічні</h4><ul>
+      <li>капітальні будівлі на периметрах чи кутових ділянках забудови — це іноді ускладнює розворот сезонних місць</li>
+      <li>одно- або багатоповерхові; окремо або на перших поверхах будівель і готелів</li></ul></div>
+    <div class="blk rv" style="--d:4"><h4><i style="background:linear-gradient(90deg,var(--ink) 50%,var(--accent) 50%)"></i>Змішані</h4><ul>
+      <li>цілорічні місця — у капітальній частині; їх кількість — з урахуванням рентабельності взимку</li>
+      <li>ресторани — з найбільшою кількістю цілорічних місць</li>
+      <li>сезонні місця — тераси, веранди, експлуатовані покрівлі, відкриті площадки</li></ul></div>
+    <div class="blk rv" style="--d:5"><h4><i style="background:var(--accent)"></i>Обслуговування сезонних місць</h4><ul>
+      <li>самообслуговування — через потокову лінію (у цілорічній залі або в місцях розміщення сезонних місць)</li>
+      <li>офіціанти — з роздавальної цілорічного залу</li>
+      <li>сезонних місць більше, ніж цілорічних → виносні роздавальні; роздавальні в залі — якнайближче до сезонних місць</li></ul></div>
+  </div>
+</section>
+
+<!-- ================= 21. SEASONAL ================= -->
+<section class="sheet" data-sec="§3 Загальні вимоги">
+  <div class="hd"><div class="kicker rv">§3 · Сезонне функціонування</div><h2 class="h2 rv" style="--d:1">Сезонні підприємства</h2></div>
+  <div class="abs" style="left:150px;top:255px;width:800px">
+    <p class="rv" style="--d:2;font:600 29px/1.35 var(--display)">Резерв, за рахунок якого збільшується загальна кількість місць у <span class="acc-t">літній період</span></p>
+    <svg class="rv" style="--d:3;margin-top:34px" width="800" height="380" viewBox="0 0 800 380">
+      <line x1="40" y1="300" x2="790" y2="300" stroke="#1d1e21" stroke-width="2" marker-end="url(#arr)"/>
+      <line x1="40" y1="300" x2="40" y2="20" stroke="#1d1e21" stroke-width="2" marker-end="url(#arr)"/>
+      <text transform="translate(24 170) rotate(-90)" text-anchor="middle" font-size="19" fill="#3a3c41" letter-spacing="1">КІЛЬКІСТЬ МІСЦЬ</text>
+      <rect class="fd" style="--d:4" x="42" y="210" width="740" height="88" fill="#1d1e21"/>
+      <text class="fd" style="--d:5" x="412" y="262" text-anchor="middle" font-size="19" fill="#f2f2f3" letter-spacing="2">ЦІЛОРІЧНІ МІСЦЯ</text>
+      <path class="fd" style="--d:6" d="M190 210C230 210 240 150 300 140S360 60 412 60S500 140 524 140S594 210 634 210Z" fill="#E33C2A"/>
+      <text class="fd" style="--d:7" x="412" y="150" text-anchor="middle" font-size="19" fill="#fff" font-weight="700" letter-spacing="1.5">СЕЗОННІ МІСЦЯ</text>
+      <g class="fd" style="--d:8"><line x1="412" y1="56" x2="412" y2="24" stroke="#E33C2A" stroke-width="1.5" stroke-dasharray="4 3"/><text x="420" y="30" font-size="19" fill="#E33C2A" letter-spacing="1">НАЙБІЛЬШЕ НАВАНТАЖЕННЯ</text></g>
+      <g stroke="#1d1e21" stroke-width="1" stroke-dasharray="3 4"><path d="M190 300V40M300 300V40M524 300V40M634 300V40"/></g>
+      <g font-size="19" fill="#3a3c41" text-anchor="middle" letter-spacing=".5"><text x="115" y="325">ЗИМОВИЙ</text><text x="245" y="325">ВЕСН.-ОСІН.</text><text x="412" y="325">ЛІТНІЙ</text><text x="579" y="325">ВЕСН.-ОСІН.</text><text x="710" y="325">ЗИМОВИЙ</text></g>
+      <text x="40" y="368" font-size="19" fill="#5a5d63" letter-spacing="1.2">СХЕМА · КІЛЬКІСТЬ МІСЦЬ ПРОТЯГОМ РОКУ</text>
+    </svg>
+  </div>
+  <div class="abs" style="left:1010px;top:250px;width:790px">
+    <svg class="rv" data-depth="10" style="--d:3" width="790" height="250" viewBox="0 0 790 250">
+      <g class="fd" style="--d:5" stroke="#E33C2A" stroke-width="2.2" fill="none"><circle cx="720" cy="48" r="22"/><path d="M720 12V4M720 92V84M684 48h-8M764 48h-8M694 22l-6-6M752 80l-6-6M746 22l6-6M688 80l6-6"/></g>
+      <path d="M0 214C120 188 200 236 320 206S560 178 790 220V250H0Z" fill="url(#hatch)" opacity=".28"/>
+      <path class="draw" pathLength="1" d="M0 214C120 188 200 236 320 206S560 178 790 220" fill="none" stroke="#1d1e21" stroke-width="2.5"/>
+      <path class="pp" style="--d:5" d="M150 150L270 70L390 136L510 60L630 146Z" fill="#fdecea" stroke="#1d1e21" stroke-width="3" stroke-linejoin="round"/>
+      <g stroke="#1d1e21" stroke-width="3"><path d="M160 150V212M270 70V198M390 136V202M510 60V196M620 146V206"/></g>
+      <g fill="#E33C2A"><path d="M270 70V44L294 52L270 60Z"/><path d="M510 60V34L534 42L510 50Z"/></g>
+      <use href="#tblS" x="330" y="186" class="pp" style="--d:7"/><use href="#tblS" x="450" y="182" class="pp" style="--d:7"/><use href="#tblS" x="565" y="186" class="pp" style="--d:8"/>
+    </svg>
+    <div style="margin-top:16px">
+      <div class="fact rv" style="--d:4"><div class="lbl">Будівництво</div><div>основний спосіб — <b>полегшений</b></div></div>
+      <div class="fact rv" style="--d:5"><div class="lbl">Розміщення</div><div>території, непридатні для капітальної забудови: складний рельєф, слабкі ґрунти</div></div>
+      <div class="fact rv" style="--d:6"><div class="lbl">Конструкції</div><div>металеві, дерев’яні, тентові та інші полегшені</div></div>
+      <div class="fact rv" style="--d:7;border-bottom:1.5px solid var(--ink)"><div class="lbl">Курорти, місця масового відпочинку</div><div>переважно збірно-розбірні конструкції</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 22. GENERAL REQUIREMENTS ================= -->
+<section class="sheet" data-sec="§3 Загальні вимоги">
+  <div class="hd"><div class="kicker rv">§3 · Загальні вимоги</div><h2 class="h2 rv" style="--d:1">Загальні вимоги до проектування ЗРГ</h2></div>
+  <svg class="abs" style="left:150px;top:250px" width="800" height="640" viewBox="0 0 800 640">
+    <!-- street -->
+    <rect x="0" y="560" width="800" height="70" fill="#e4e5e8"/>
+    <line x1="0" y1="595" x2="800" y2="595" stroke="#ffffff" stroke-width="3" stroke-dasharray="24 16"/>
+    <text x="20" y="585" font-size="19" letter-spacing="2" fill="#3a3c41">ВУЛИЦЯ</text>
+    <!-- building -->
+    <rect class="draw" pathLength="1" x="60" y="200" width="320" height="240" fill="#ffffff" stroke="#1d1e21" stroke-width="6"/>
+    <g stroke="#5a5d63" stroke-width="5"><path d="M120 200h50M240 200h50M380 250v50M60 280v60"/></g>
+    <path d="M190 440h60" stroke="#ffffff" stroke-width="8"/>
+    <path d="M190 440v-40a40 40 0 0 1 40 40" fill="none" stroke="#1d1e21" stroke-width="1.4" stroke-dasharray="4 3"/>
+    <text x="220" y="320" text-anchor="middle" font-size="44" font-weight="700" fill="#1d1e21" class="dsp">ЗРГ</text>
+    <!-- ramp -->
+    <g class="fd" style="--d:3"><rect x="150" y="448" width="140" height="44" fill="none" stroke="#1d1e21" stroke-width="2"/><path d="M160 448v44M175 448v44M190 448v44M205 448v44M220 448v44M235 448v44M250 448v44M265 448v44M280 448v44" stroke="#1d1e21" stroke-width="1"/>
+      <line x1="300" y1="470" x2="300" y2="470"/><text x="300" y="476" font-size="19" fill="#3a3c41" letter-spacing="1">ПАНДУС</text></g>
+    <!-- sign on facade -->
+    <g class="pp" style="--d:4"><rect x="40" y="506" width="330" height="42" fill="#E33C2A"/><text x="205" y="533" text-anchor="middle" font-size="19" fill="#fff" letter-spacing="0" font-weight="700">ТИП · КЛАС · РЕЖИМ РОБОТИ</text></g>
+    <line class="fd" style="--d:4" x1="110" y1="510" x2="110" y2="442" stroke="#E33C2A" stroke-width="1.6" stroke-dasharray="4 3"/>
+    <!-- bins -->
+    <g class="pp" style="--d:5"><rect x="600" y="245" width="90" height="62" fill="#ffffff" stroke="#1d1e21" stroke-width="2.5"/><path d="M600 245l45 31 45-31M600 307l45-31 45 31" stroke="#1d1e21" stroke-width="1.3" fill="none"/></g>
+    <text class="fd" style="--d:5" x="645" y="330" text-anchor="middle" font-size="19" letter-spacing="1" fill="#3a3c41">СМІТТЄЗБІРНИКИ</text>
+    <g class="fd" style="--d:6" stroke="#E33C2A" stroke-width="2" fill="none">
+      <path d="M380 262V250M600 262V250" stroke-width="1.4"/>
+      <line x1="380" y1="276" x2="600" y2="276" marker-start="url(#tickA)" marker-end="url(#tickA)"/>
+    </g>
+    <text class="pp dsp" style="--d:7" x="490" y="262" text-anchor="middle" font-size="30" font-weight="700" fill="#E33C2A">≥ 20 м</text>
+    <!-- parking -->
+    <g class="pp" style="--d:8"><rect x="560" y="390" width="220" height="150" fill="#ffffff" stroke="#1d1e21" stroke-width="2.5"/>
+      <path d="M560 465H780M600 390V430M640 390V430M680 390V430M720 390V430M760 390V430M600 500V540M640 500V540M680 500V540M720 500V540M760 500V540" stroke="#1d1e21" stroke-width="1.4"/>
+      <circle cx="670" cy="465" r="20" fill="#5a5d63"/><text x="670" y="472" text-anchor="middle" font-size="20" font-weight="700" fill="#fff">P</text></g>
+    <g class="fd" style="--d:9" stroke="#5a5d63" stroke-width="2" fill="none">
+      <path d="M380 420H400M560 420H540" stroke-width="1.4"/>
+      <path d="M380 420H456L462 408L474 432L480 420H560" marker-start="url(#tick)" marker-end="url(#tick)"/>
+    </g>
+    <text class="pp dsp" style="--d:10" x="470" y="395" text-anchor="middle" font-size="30" font-weight="700" fill="#5a5d63">≤ 200 м</text>
+    <text x="0" y="22" font-size="19" fill="#5a5d63" letter-spacing="1.2">СХЕМА ДІЛЯНКИ · БЕЗ МАСШТАБУ</text>
+    <text x="0" y="44" font-size="19" fill="#3a3c41" letter-spacing="1">20 м — ВІД ВІКОН І ДВЕРЕЙ ЗРГ ДО ПЛОЩАДОК СМІТТЄЗБИРАЛЬНИКІВ</text>
+    <text x="0" y="64" font-size="19" fill="#3a3c41" letter-spacing="1">200 м — ВІД ЗАКЛАДУ ДО СТОЯНКИ АВТОМОБІЛІВ</text>
+  </svg>
+  <div class="abs" style="left:1010px;top:250px;width:790px">
+    <div class="req rv" style="--d:2"><svg class="ico"><use href="#i-safe"/></svg><p>Безпека життя і здоров’я споживачів, збереження їхніх речей; виконання санітарних вимог, технічних норм і правил, чинних ДСТУ, ГОСТів</p></div>
+    <div class="req rv" style="--d:3"><svg class="ico"><use href="#i-wheel"/></svg><p>Умови для пересування інвалідів на колясках</p></div>
+    <div class="req rv" style="--d:4"><svg class="ico"><use href="#i-utensils"/></svg><p>Виробничі, торговельні, побутові приміщення та обладнання відповідно до типу — за екологічними й санітарно-гігієнічними нормами, правилами техніки безпеки, протипожежними вимогами</p></div>
+    <div class="req rv" style="--d:5"><svg class="ico"><use href="#i-ruler"/></svg><p>Склад і площі приміщень — відповідно до будівельних норм і санітарно-технічних вимог</p></div>
+    <div class="req rv" style="--d:6"><svg class="ico"><use href="#i-plan"/></svg><p>Архітектурно-планувальні рішення та матеріально-технічне оснащення — на принципах раціональної організації виробничо-торговельних процесів</p></div>
+    <div class="req rv" style="--d:7"><svg class="ico"><use href="#i-palette"/></svg><p>Гармонія зовнішнього та внутрішнього оформлення відповідно до типу і класу</p></div>
+    <div class="req rv" style="--d:8;border-bottom:1.5px solid rgba(29,30,33,.25)"><svg class="ico"><use href="#i-sign"/></svg><p>Інформація про тип і клас закладу, режим його роботи — на фасаді</p></div>
+  </div>
+</section>
+
+
+<!-- ================= GLOSSARY ================= -->
+<section class="sheet" id="secR" data-sec="Довідник">
+  <div class="hd"><div class="kicker rv">Довідкові матеріали</div><h2 class="h2 rv" style="--d:1">Глосарій лекції</h2></div>
+  <dl class="abs" style="left:150px;top:250px;width:1650px;display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:repeat(5,auto);gap:0 60px">
+    <div class="gl rv" style="--d:2"><dt>Проектування</dt><dd>Наука і практична діяльність; процес, що розвивається в часі, — інформаційна підготовка доцільної перебудови дійсності.</dd></div>
+    <div class="gl rv" style="--d:3"><dt>Проект</dt><dd>Комплексний технічний документ (текстова й графічна частини, специфікації, кошториси), за яким будують і експлуатують об’єкт.</dd></div>
+    <div class="gl rv" style="--d:4"><dt>Технологічне проектування</dt><dd>Проектування, побудоване на розв’язанні технологічних завдань; спрямоване на розробку технічної характеристики виробництва.</dd></div>
+    <div class="gl rv" style="--d:5"><dt>Технічна характеристика виробництва</dt><dd>Дані про групи приміщень, їх площі, основне й допоміжне устаткування, робочу силу.</dd></div>
+    <div class="gl rv" style="--d:6"><dt>Оптимальне проектування</dt><dd>Математичні методи й програмні засоби для визначення на ЕОМ оптимальних параметрів об’єкта за критеріями (вартість, надійність).</dd></div>
+    <div class="gl rv" style="--d:2"><dt>Функц.-технол. типізація</dt><dd>Зведення підприємств у групу за асортиментом, оснащеністю, методами й рівнем обслуговування, кваліфікацією персоналу, послугами.</dd></div>
+    <div class="gl rv" style="--d:3"><dt>Архіт.-буд. типізація</dt><dd>Добір економічно вигідних типів будівель і їх елементів, зведення їх різноманіття до невеликого числа; основа типових проектів.</dd></div>
+    <div class="gl rv" style="--d:4"><dt>Спеціалізація</dt><dd>Обмеження кола завдань виробничої діяльності підприємства; буває функціональною і технологічною.</dd></div>
+    <div class="gl rv" style="--d:5"><dt>Уніфікація</dt><dd>Забезпечення схожості елементів процесів, обладнання, інвентарю; скорочує число типів і забезпечує взаємозамінність.</dd></div>
+    <div class="gl rv" style="--d:6"><dt>ЄВСМУ</dt><dd>Єдина взаємозалежна система машин і обладнання: теплове, холодильне, роздавальне, допоміжне обладнання модульної системи.</dd></div>
+  </dl>
+</section>
+
+<!-- ================= SELF WORK ================= -->
+<section class="sheet" id="secS" data-sec="Самостійна робота">
+  <div class="hd"><div class="kicker rv">Завдання для самостійного виконання</div><h2 class="h2 rv" style="--d:1">Самостійна робота</h2></div>
+  <div class="abs" style="left:150px;top:250px;width:790px">
+    <div class="rv" style="--d:2;display:flex;align-items:baseline;gap:18px;margin-bottom:22px"><span style="font:700 54px/1 var(--display);color:var(--accent)">01</span><span class="ptitle" style="font-size:32px">Теоретичний аналіз</span></div>
+    <div class="steps">
+      <div class="step rv" style="--d:3">Побудуйте схему взаємозв’язку видів проектування підприємства харчування (технологічне, організаційне, економічне, соціальне, архітектурно-будівельне, інженерне, екологічне) і поясніть, як якість одних розробок впливає на інші.</div>
+      <div class="step rv" style="--d:4">Складіть порівняльну таблицю «Функціональна vs технологічна спеціалізація» з трьома власними прикладами для кожної.</div>
+      <div class="step rv" style="--d:5">Для кожного з дев’яти принципів проектування наведіть приклад конкретного проектного рішення для кафе на 50 місць.</div>
+    </div>
+  </div>
+  <svg class="abs" data-depth="4" style="left:970px;top:250px" width="10" height="640"><line class="draw" pathLength="1" style="--d:2" x1="5" y1="0" x2="5" y2="640" stroke="#1d1e21" stroke-width="2"/></svg>
+  <div class="abs" style="left:1010px;top:250px;width:790px">
+    <div class="rv" style="--d:3;display:flex;align-items:baseline;gap:18px;margin-bottom:22px"><span style="font:700 54px/1 var(--display);color:var(--accent)">02</span><span class="ptitle" style="font-size:32px">Аналіз реального закладу</span></div>
+    <div class="steps">
+      <div class="step rv" style="--d:4">Оберіть заклад ресторанного господарства свого міста та класифікуйте його за терміном функціонування, способом будівництва, ступенем рухливості й способом розміщення.</div>
+      <div class="step rv" style="--d:5">Перевірте відповідність закладу загальним вимогам до проектування ЗРГ і запропонуйте, як усунути виявлені невідповідності.</div>
+      <div class="step rv" style="--d:6">Есе (0,5–1 стор.): «Чому проектування підприємств харчування є багатоваріантним і як обрати оптимальне рішення?»</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= QUIZ 1 ================= -->
+<section class="sheet" id="secQ" data-sec="Контроль знань">
+  <div class="hd"><div class="kicker rv">Контроль знань · 1 / 2</div><h2 class="h2 rv" style="--d:1">Питання для самоперевірки</h2></div>
+  <div class="abs" style="left:150px;top:240px;width:1650px;display:grid;grid-template-columns:1fr 1fr;gap:18px 30px">
+    <div class="qa rv" style="--d:2"><span class="qn">01</span><div><div class="qq">Що є результатом проектування?</div><div class="qans"><span>Відповідь</span>Проект</div></div><span class="qhint">?</span></div>
+    <div class="qa rv" style="--d:3"><span class="qn">02</span><div><div class="qq">Що називають проектом в інженерному проектуванні?</div><div class="qans"><span>Відповідь</span>Комплексний технічний документ: текстова й графічна інформація, специфікації та кошторисні документи</div></div><span class="qhint">?</span></div>
+    <div class="qa rv" style="--d:4"><span class="qn">03</span><div><div class="qq">На розробку чого спрямоване технологічне проектування?</div><div class="qans"><span>Відповідь</span>Технічної характеристики виробництва</div></div><span class="qhint">?</span></div>
+    <div class="qa rv" style="--d:5"><span class="qn">04</span><div><div class="qq">Що входить до технічної характеристики виробництва?</div><div class="qans"><span>Відповідь</span>Групи приміщень, їх площі, устаткування, робоча сила</div></div><span class="qhint">?</span></div>
+    <div class="qa rv" style="--d:6"><span class="qn">05</span><div><div class="qq">Які види проектування є базовими для підприємств харчування?</div><div class="qans"><span>Відповідь</span>Технологічне, організаційне й економічне</div></div><span class="qhint">?</span></div>
+    <div class="qa rv" style="--d:7"><span class="qn">06</span><div><div class="qq">Коли і в якій галузі вперше в широкому масштабі реалізовано автоматизоване оптимальне проектування?</div><div class="qans"><span>Відповідь</span>1957 р., електротехнічна промисловість (серія електродвигунів)</div></div><span class="qhint">?</span></div>
+    <div class="qa rv" style="--d:8"><span class="qn">07</span><div><div class="qq">Які методи лежать в основі методології проектування підприємств харчування?</div><div class="qans"><span>Відповідь</span>Типізація, спеціалізація й уніфікація</div></div><span class="qhint">?</span></div>
+    <div class="qa rv" style="--d:9"><span class="qn">08</span><div><div class="qq">Які два види типізації виділяють у проектуванні підприємств харчування?</div><div class="qans"><span>Відповідь</span>Функціонально-технологічну й архітектурно-будівельну</div></div><span class="qhint">?</span></div>
+  </div>
+  <div class="hint fd" style="--d:10"><kbd>клік</kbd> — відповідь &nbsp;·&nbsp; <kbd>A</kbd> усі відповіді</div>
+</section>
+
+<!-- ================= QUIZ 2 ================= -->
+<section class="sheet" data-sec="Контроль знань">
+  <div class="hd"><div class="kicker rv">Контроль знань · 2 / 2</div><h2 class="h2 rv" style="--d:1">Питання для самоперевірки</h2></div>
+  <div class="abs" style="left:150px;top:240px;width:1650px;display:grid;grid-template-columns:1fr 1fr;gap:18px 30px">
+    <div class="qa rv" style="--d:2"><span class="qn">09</span><div><div class="qq">До якого типу за спеціалізацією належать вареничні та кафе-кондитерські?</div><div class="qans"><span>Відповідь</span>Спеціалізованих</div></div><span class="qhint">?</span></div>
+    <div class="qa rv" style="--d:3"><span class="qn">10</span><div><div class="qq">Виділення м’ясного, гарячого й холодного цехів — це приклад…</div><div class="qans"><span>Відповідь</span>Технологічної спеціалізації</div></div><span class="qhint">?</span></div>
+    <div class="qa rv" style="--d:4"><span class="qn">11</span><div><div class="qq">Завдяки якому методу створено ЄВСМУ?</div><div class="qans"><span>Відповідь</span>Уніфікації</div></div><span class="qhint">?</span></div>
+    <div class="qa rv" style="--d:5"><span class="qn">12</span><div><div class="qq">Який принцип вимагає мінімальних витрат на спорудження й експлуатацію?</div><div class="qans"><span>Відповідь</span>Економічність</div></div><span class="qhint">?</span></div>
+    <div class="qa rv" style="--d:6"><span class="qn">13</span><div><div class="qq">Що означає принцип ергономічності?</div><div class="qans"><span>Відповідь</span>Відповідність умов виробництва й обслуговування гігієнічним, антропометричним, фізіологічним нормам</div></div><span class="qhint">?</span></div>
+    <div class="qa rv" style="--d:7"><span class="qn">14</span><div><div class="qq">Якою має бути відстань від вікон і дверей ЗРГ до площадок сміттєзбиральників?</div><div class="qans"><span>Відповідь</span>Не менше 20 м</div></div><span class="qhint">?</span></div>
+    <div class="qa rv" style="--d:8"><span class="qn">15</span><div><div class="qq">Які підприємства працюють лише у весняно-осінній і літній періоди?</div><div class="qans"><span>Відповідь</span>Сезонні</div></div><span class="qhint">?</span></div>
+    <div class="qa done rv" style="--d:9;background:var(--ink);border-color:var(--ink);color:#fff;cursor:default"><span class="qn" style="color:#ffb9ae">✓</span><div><div class="qq" style="color:#fff">Усі питання пройдено</div><div style="font:400 19px/1.4 var(--body);color:#c3c5c9;margin-top:6px">Поверніться до розділів, де відповіді давалися складно — граф понять у лекції допоможе знайти потрібний матеріал.</div></div></div>
+  </div>
+  <div class="hint fd" style="--d:10"><kbd>клік</kbd> — відповідь &nbsp;·&nbsp; <kbd>A</kbd> усі відповіді</div>
+</section>
+
+<!-- ================= 23. CONCLUSIONS ================= -->
+<section class="sheet" data-sec="Висновки">
+  <div class="hd"><div class="kicker rv">Висновки</div></div>
+  <div class="abs rv" data-depth="14" style="--d:1;left:150px;top:150px;width:1200px;font:600 70px/1.08 var(--display);letter-spacing:.02em;text-transform:uppercase">Проектування — це <span class="acc-t">наука</span> і <span class="acc-t">практична діяльність</span></div>
+  <div class="abs slashes fd" style="--d:6;left:150px;top:380px;width:420px"></div>
+  <div class="stamp" style="left:1440px;top:170px"><span>ТЕМА 1 · ЛЕКЦІЯ 1</span><b>ЛЕКЦІЮ<br>ЗАВЕРШЕНО</b></div>
+  <div class="abs" style="left:150px;top:440px;width:1650px;display:grid;grid-template-columns:1fr 80px 1fr;align-items:stretch">
+    <div class="card rv" style="--d:3;padding:30px 34px">
+      <div style="display:flex;align-items:center;gap:14px"><svg class="ico" style="font-size:40px;color:var(--accent)"><use href="#i-compass"/></svg><span style="font:600 32px/1 var(--display)">Наука</span></div>
+      <ul class="bul" style="margin-top:20px"><li>вивчає питання проектування</li><li>дозволяє використовувати результати досліджень у практичній діяльності</li><li>розглядає проектування як процес, що розвивається в часі</li></ul>
+    </div>
+    <div class="rv" style="--d:4;display:grid;place-items:center;font:700 54px/1 var(--display);color:var(--accent)">+</div>
+    <div class="card rv" style="--d:5;padding:30px 34px">
+      <div style="display:flex;align-items:center;gap:14px"><svg class="ico" style="font-size:40px;color:var(--accent)"><use href="#i-building"/></svg><span style="font:600 32px/1 var(--display)">Практика</span></div>
+      <ul class="bul" style="margin-top:20px"><li>різні об’єкти проектування дозволяють ввести умовну класифікацію</li><li>класифікація характеризує напрямки практичної діяльності з проектування</li></ul>
+    </div>
+  </div>
+  <div class="abs rv" style="--d:7;left:150px;top:820px;font:500 19.5px/1.7 var(--mono);color:var(--ink2)">
+    Використані літературні джерела: [1], [10], [11]<br>
+    <span style="color:var(--accent)">Далі →</span> Лекція 2. Концепція діяльності закладів ресторанного господарства
+  </div>
+</section>
+
+<div class="tape tl"></div><div class="tape tr"></div>
+</div>
+
+<script>
+(function(){
+  if (/[?&]static/.test(location.search)) document.documentElement.classList.add('noanim');
+  var stage = document.getElementById('stage');
+  var sheets = Array.prototype.slice.call(document.querySelectorAll('.sheet'));
+  var N = sheets.length, cur = -1;
+  function pad(n){ return (n < 10 ? '0' : '') + n; }
+  var progMax = 1920 - 96 - 36 - 820;
+  sheets.forEach(function(s, i){
+    var sec = s.getAttribute('data-sec') || '';
+    s.insertAdjacentHTML('beforeend',
+      '<div class="frame"></div>' +
+      '<div class="mlabel">PUET · Тема 1 · Лекція 1 · Нормативно-правові засади проектної діяльності</div>' +
+      '<div class="tb"><div class="l">Дисципліна</div><div class="l">Розділ</div><div class="l">Аркуш</div><div class="l">Аркушів</div>' +
+      '<div class="c">Проектування закладів ресторанного господарства</div><div class="s">' + sec + '</div>' +
+      '<div class="n cur">' + pad(i + 1) + '</div><div class="n">' + pad(N) + '</div></div>' +
+      '<div class="prog" style="width:' + Math.round(progMax * (i + 1) / N) + 'px"></div>');
+  });
+  // ----- parallax: depth layers -----
+  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var plxOn = !reduced && !document.documentElement.classList.contains('noanim');
+  var skip = '.grid,.bgart,.frame,.tb,.prog,.mlabel';
+  function autoDepth(el){
+    if (el.matches('.hd')) return 5;
+    if (el.matches('.big-n')) return 26;
+    if (el.matches('.stamp')) return 20;
+    if (el.matches('.hint')) return 3;
+    if (el.tagName.toLowerCase() === 'svg') return 16;
+    if (el.matches('.card')) return 12;
+    return 9;
+  }
+  function setDepth(el, z){
+    var s = el.closest('.sheet');
+    (s._plx || (s._plx = [])).push({ el: el, z: z });
+    el.classList.add('plx');
+    el.style.setProperty('--z', z);
+    if (el.hasAttribute('data-ds')) el.style.setProperty('--zs', el.getAttribute('data-ds'));
+  }
+  sheets.forEach(function(s, i){
+    var ox = -(40 + (i * 137) % 400), oy = -(40 + (i * 89) % 240);
+    s.insertAdjacentHTML('afterbegin',
+      '<div class="grid plx" style="--z:-5;--zs:2"></div>' +
+      '<svg class="bgart plx" aria-hidden="true" style="--z:-9;--zs:3;left:' + ox + 'px;top:' + oy + 'px" viewBox="0 0 2400 1400"><use href="#bgart"/></svg>');
+    s._plx = [{ el: s.children[0], z: -5 }, { el: s.children[1], z: -9 }];
+    Array.prototype.forEach.call(s.children, function(el){
+      if (el.matches(skip)) return;
+      setDepth(el, el.hasAttribute('data-depth') ? +el.getAttribute('data-depth') : autoDepth(el));
+    });
+    Array.prototype.forEach.call(s.querySelectorAll('[data-depth]'), function(el){
+      if (!el.classList.contains('plx')) setDepth(el, +el.getAttribute('data-depth'));
+    });
+  });
+  var root = document.documentElement, desk = document.getElementById('desk'), fillMode = false;
+  var mx = 0, my = 0, gx = 0, gy = 0, raf = null;
+  function tick(){
+    mx += (gx - mx) * 0.07; my += (gy - my) * 0.07;
+    applyM();
+    raf = (Math.abs(gx - mx) > 0.0005 || Math.abs(gy - my) > 0.0005) ? requestAnimationFrame(tick) : null;
+  }
+  function kick(){ if (!raf) raf = requestAnimationFrame(tick); }
+  var deskgrid = document.getElementById('deskgrid');
+  var dks = Array.prototype.map.call(document.querySelectorAll('.dk'), function(el){ return { el: el, z: +el.style.getPropertyValue('--z') || 0 }; });
+  function px3(v){ return (+v.toFixed(3)) + 'px'; }
+  function applySheet(s, x, y){
+    s._plx.forEach(function(p){
+      p.el.style.translate = 'calc(' + px3(p.z * x * -1) + ' + var(--zs,var(--z,0)) * var(--sx) * 10px) ' + px3(p.z * y * -1);
+    });
+  }
+  function setSx(s, v){ s._plx.forEach(function(p){ p.el.style.setProperty('--sx', v); }); }
+  function applyM(){
+    var x = +mx.toFixed(4), y = +my.toFixed(4);
+    dks.forEach(function(d){
+      d.el.style.translate = 'calc(' + px3(d.z * x * -2) + ' + var(--z,0) * var(--px) * -5px) calc(' + px3(d.z * y * -2) + ' + var(--z,0) * var(--py) * -3px)';
+    });
+    stage.style.translate = px3(x * -4) + ' ' + px3(y * -4);
+    sheets.forEach(function(s, i){ if (i === cur || s.classList.contains('leaving')) applySheet(s, x, y); });
+  }
+  document.addEventListener('mousemove', function(e){
+    if (!plxOn) return;
+    gx = (e.clientX / window.innerWidth - 0.5) * 2;
+    gy = (e.clientY / window.innerHeight - 0.5) * 2;
+    kick();
+  });
+  document.documentElement.addEventListener('mouseleave', function(){ gx = gy = 0; kick(); });
+  function togglePlx(){ plxOn = !plxOn; if (!plxOn) { gx = gy = 0; kick(); } }
+
+  function fit(){
+    var s = Math.min(window.innerWidth / 1920, window.innerHeight / 1080) * (fillMode ? 1 : 0.88);
+    var t = 'translate(-50%,-50%) scale(' + s + ')';
+    stage.style.transform = t;
+    desk.style.transform = t;
+  }
+  function go(n){
+    n = Math.max(0, Math.min(N - 1, n));
+    if (n === cur) return;
+    var dir = n > cur ? 1 : -1, s = sheets[n];
+    if (cur >= 0) {
+      var old = sheets[cur];
+      old.classList.remove('active');
+      old.classList.add('leaving');
+      clearTimeout(old._lt);
+      old._lt = setTimeout(function(){ old.classList.remove('leaving'); }, 700);
+      if (plxOn) setSx(old, -dir);
+    }
+    clearTimeout(s._lt);
+    s.classList.add('leaving');   // un-skip it so the slide-in start value gets computed
+    if (plxOn && cur >= 0) {
+      s._plx.forEach(function(p){ p.el.style.transition = 'none'; });
+      setSx(s, dir);
+      void s.offsetWidth;
+      s._plx.forEach(function(p){ p.el.style.transition = ''; });
+    }
+    cur = n;
+    s.classList.remove('leaving');
+    applySheet(s, +mx.toFixed(4), +my.toFixed(4));
+    s.classList.add('active');
+    setSx(s, 0);
+    if (plxOn) {
+      var ppx = Math.sin(n * 0.9).toFixed(3), ppy = Math.cos(n * 0.7).toFixed(3);
+      dks.forEach(function(d){ d.el.style.setProperty('--px', ppx); d.el.style.setProperty('--py', ppy); });
+    }
+    if (history.replaceState) history.replaceState(null, '', '#' + (cur + 1));
+  }
+  function fromHash(){
+    var h = parseInt((location.hash || '').replace('#', ''), 10);
+    return isNaN(h) ? 0 : h - 1;
+  }
+  window.addEventListener('resize', fit);
+  window.addEventListener('hashchange', function(){ go(fromHash()); });
+  document.addEventListener('keydown', function(e){
+    var k = e.key;
+    if (k === 'ArrowRight' || k === 'ArrowDown' || k === 'PageDown' || k === ' ' || k === 'Enter') { e.preventDefault(); go(cur + 1); }
+    else if (k === 'ArrowLeft' || k === 'ArrowUp' || k === 'PageUp' || k === 'Backspace') { e.preventDefault(); go(cur - 1); }
+    else if (k === 'a' || k === 'A' || k === 'ф' || k === 'Ф') {
+      var cards = sheets[cur].querySelectorAll('.qa:not(.done)'), anyClosed = false;
+      Array.prototype.forEach.call(cards, function(c){ if (!c.classList.contains('open')) anyClosed = true; });
+      Array.prototype.forEach.call(cards, function(c){ c.classList.toggle('open', anyClosed); });
+    }
+    else if (k === 'Home') go(0);
+    else if (k === 'End') go(N - 1);
+    else if (k === 'p' || k === 'P' || k === 'з' || k === 'З') togglePlx();
+    else if (k === 'z' || k === 'Z' || k === 'я' || k === 'Я') { fillMode = !fillMode; fit(); }
+    else if (k === 'f' || k === 'F' || k === 'а' || k === 'А') {
+      if (!document.fullscreenElement) { if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen(); }
+      else if (document.exitFullscreen) document.exitFullscreen();
+    }
+  });
+  document.addEventListener('click', function(e){
+    var q = e.target.closest('.qa');
+    if (q) { if (!q.classList.contains('done')) q.classList.toggle('open'); return; }
+    var g = e.target.closest('[data-go]');
+    if (g) { var t = document.getElementById(g.getAttribute('data-go')); if (t) go(sheets.indexOf(t)); return; }
+    if (window.getSelection && String(window.getSelection()).length) return;
+    if (e.clientX < window.innerWidth * 0.3) go(cur - 1); else go(cur + 1);
+  });
+  var tx = null, ty = null;
+  document.addEventListener('touchstart', function(e){ tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, {passive:true});
+  document.addEventListener('touchend', function(e){
+    if (tx === null) return;
+    var dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) go(cur + (dx < 0 ? 1 : -1));
+    tx = null;
+  });
+  fit();
+  go(fromHash());
+})();
+</script>
+</body>
+</html>
